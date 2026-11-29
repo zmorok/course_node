@@ -1363,4 +1363,8 @@ Object.assign(english, {
   'После отправки содержимое версии изменить нельзя.':
     'Once submitted, the version contents cannot be changed.',
   'Скрыт автором': 'Hidden by author',
+  'Адресат (заказчик):': 'Target (customer):',
+  'Адресат (исполнитель):': 'Target (freelancer):',
+  'Заявитель (заказчик):': 'Reporter (customer):',
+  'Заявитель (исполнитель):': 'Reporter (freelancer):',
 });

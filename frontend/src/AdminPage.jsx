@@ -460,6 +460,7 @@ function SanctionFields({ value, onChange, allowNone = false, prefix }) {
             <label htmlFor={`${prefix}-reason`}>{t('Обоснование санкции')}</label>
             <textarea
               id={`${prefix}-reason`}
+              className="textarea-fixed"
               rows={3}
               required
               maxLength={5000}
@@ -716,6 +717,7 @@ function AdminUser({ id }) {
                           <textarea
                             required
                             id="unblock-reason"
+                            className="textarea-fixed"
                             maxLength={5000}
                             value={unblock}
                             onChange={(event) => setUnblock(event.target.value)}
@@ -1077,6 +1079,7 @@ function AdminComplaint({ id, user }) {
                           <label htmlFor="resolution-note">{t('Итоговое обоснование')}</label>
                           <textarea
                             id="resolution-note"
+                            className="textarea-fixed"
                             rows={4}
                             maxLength={5000}
                             required
@@ -1087,30 +1090,56 @@ function AdminComplaint({ id, user }) {
                         {decision === 'resolve' && (
                           <>
                             <div className="admin-action-grid">
-                              <div>
-                                <h3>
-                                  {t('Заказчик: ')}
-                                  {name(data.customer)}
-                                </h3>
-                                <SanctionFields
-                                  prefix="customer-action"
-                                  value={customerAction}
-                                  onChange={setCustomerAction}
-                                  allowNone
-                                />
-                              </div>
-                              <div>
-                                <h3>
-                                  {t('Исполнитель: ')}
-                                  {name(data.freelancer)}
-                                </h3>
-                                <SanctionFields
-                                  prefix="freelancer-action"
-                                  value={freelancerAction}
-                                  onChange={setFreelancerAction}
-                                  allowNone
-                                />
-                              </div>
+                              {(() => {
+                                const targetIsCustomer = c.targetId === data.customer.id;
+                                const targetUser = targetIsCustomer
+                                  ? data.customer
+                                  : data.freelancer;
+                                const reporterUser = targetIsCustomer
+                                  ? data.freelancer
+                                  : data.customer;
+
+                                return (
+                                  <>
+                                    <div>
+                                      <h3>
+                                        {targetIsCustomer
+                                          ? t('Адресат (заказчик): ')
+                                          : t('Адресат (исполнитель): ')}
+                                        {name(targetUser)}
+                                      </h3>
+                                      <SanctionFields
+                                        prefix={
+                                          targetIsCustomer ? 'customer-action' : 'freelancer-action'
+                                        }
+                                        value={targetIsCustomer ? customerAction : freelancerAction}
+                                        onChange={
+                                          targetIsCustomer ? setCustomerAction : setFreelancerAction
+                                        }
+                                        allowNone
+                                      />
+                                    </div>
+                                    <div>
+                                      <h3>
+                                        {targetIsCustomer
+                                          ? t('Заявитель (исполнитель): ')
+                                          : t('Заявитель (заказчик): ')}
+                                        {name(reporterUser)}
+                                      </h3>
+                                      <SanctionFields
+                                        prefix={
+                                          targetIsCustomer ? 'freelancer-action' : 'customer-action'
+                                        }
+                                        value={targetIsCustomer ? freelancerAction : customerAction}
+                                        onChange={
+                                          targetIsCustomer ? setFreelancerAction : setCustomerAction
+                                        }
+                                        allowNone
+                                      />
+                                    </div>
+                                  </>
+                                );
+                              })()}
                             </div>
                             <p className="profile-help">
                               {t(
