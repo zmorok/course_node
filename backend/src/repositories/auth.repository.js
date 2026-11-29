@@ -1,7 +1,11 @@
 import { createAuditRepository } from './audit.repository.js';
 import { databaseNow, lockRows, userInclude } from './database-tools.js';
 
-const publicUser = (row) => (row?.profile ? { ...row, ...row.profile, id: row.id } : undefined);
+const authProfileInclude = { profile: { include: { avatar: true } } };
+const publicUser = (row) =>
+  row?.profile
+    ? { ...row, ...row.profile, id: row.id, avatar_file_id: row.profile.avatar?.file_id ?? null }
+    : undefined;
 
 export function createAuthRepository(database) {
   return {
@@ -28,7 +32,7 @@ export function createAuthRepository(database) {
       return publicUser(
         await database.users.findFirst({
           where: { email: { equals: email, mode: 'insensitive' } },
-          include: { profile: true },
+          include: authProfileInclude,
         }),
       );
     },
@@ -38,7 +42,7 @@ export function createAuthRepository(database) {
       await lockRows(database, 'users', [id]);
 
       return publicUser(
-        await database.users.findUnique({ where: { id }, include: { profile: true } }),
+        await database.users.findUnique({ where: { id }, include: authProfileInclude }),
       );
     },
 
@@ -64,7 +68,7 @@ export function createAuthRepository(database) {
       });
 
       return publicUser(
-        await database.users.findUnique({ where: { id: user.id }, include: { profile: true } }),
+        await database.users.findUnique({ where: { id: user.id }, include: authProfileInclude }),
       );
     },
 
@@ -100,7 +104,7 @@ export function createAuthRepository(database) {
 
       const current = await database.auth_refresh_tokens.findUnique({
         where: { token_hash: tokenHash },
-        include: { session: { include: { user: userInclude } } },
+        include: { session: { include: { user: { include: authProfileInclude } } } },
       });
       const user = publicUser(current?.session.user);
 
@@ -149,7 +153,7 @@ export function createAuthRepository(database) {
           revoked_at: null,
           expires_at: { gt: await databaseNow(database) },
         },
-        include: { user: userInclude },
+        include: { user: { include: authProfileInclude } },
       });
 
       return publicUser(session?.user);

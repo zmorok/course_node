@@ -4,6 +4,7 @@ import { ErrorMessage } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
 import { FileLink } from './PortfolioPanel.jsx';
+import { Icon } from './Icon.jsx';
 
 const getProposalStatusLabels = () => ({
   PENDING: t('Ожидает решения'),
@@ -81,7 +82,7 @@ export function Agreement({ order }) {
   );
 }
 
-function ProposalCard({ proposal, onChange }) {
+function ProposalCard({ proposal, onChange, compact = false }) {
   const [action, setAction] = useState(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -113,23 +114,19 @@ function ProposalCard({ proposal, onChange }) {
     setError(null);
   };
 
-  return (
-    <article className="proposal-card">
-      <div className="project-card-top">
-        <span className={`project-status status-${proposal.status.toLowerCase()}`}>
-          {proposal.expired ? t('Срок истёк') : getProposalStatusLabels()[proposal.status]}
-        </span>
-        <span className="proposal-created">{formatDate(proposal.createdAt)}</span>
-      </div>
-      <h3>
-        {proposal.project.status === 'OPEN' ? (
+  const statusLabel = proposal.expired
+    ? t('Срок истёк')
+    : getProposalStatusLabels()[proposal.status];
+
+  const details = (
+    <>
+      {compact && proposal.project.status === 'OPEN' && (
+        <p className="proposal-item-link">
           <Link className="text-link" href={`/projects/${proposal.project.id}`}>
-            {proposal.project.title}
+            {proposal.project.title} ↗
           </Link>
-        ) : (
-          proposal.project.title
-        )}
-      </h3>
+        </p>
+      )}
       <p className="proposal-parties">
         <Link href={`/users/${proposal.freelancer.id}`}>
           {proposal.freelancer.firstName} {proposal.freelancer.lastName}
@@ -240,11 +237,55 @@ function ProposalCard({ proposal, onChange }) {
         </form>
       )}
       <ErrorMessage error={error} />
+    </>
+  );
+
+  if (compact) {
+    return (
+      <details className="audit-item compact-entry-item">
+        <summary className="audit-item-summary">
+          <span className="audit-item-main">
+            <span className="audit-item-title">{proposal.project.title}</span>
+            <span
+              className={`project-status status-${proposal.status.toLowerCase()} audit-item-badge`}
+            >
+              {statusLabel}
+            </span>
+          </span>
+          <span className="audit-item-meta">
+            <span className="compact-entry-price">{formatPrice(proposal.offeredPrice)}</span>
+            <span className="audit-item-date">{formatDate(proposal.createdAt)}</span>
+            <Icon name="chevron-down" className="audit-item-chevron" />
+          </span>
+        </summary>
+        <div className="audit-item-body">{details}</div>
+      </details>
+    );
+  }
+
+  return (
+    <article className="proposal-card">
+      <div className="project-card-top">
+        <span className={`project-status status-${proposal.status.toLowerCase()}`}>
+          {statusLabel}
+        </span>
+        <span className="proposal-created">{formatDate(proposal.createdAt)}</span>
+      </div>
+      <h3>
+        {proposal.project.status === 'OPEN' ? (
+          <Link className="text-link" href={`/projects/${proposal.project.id}`}>
+            {proposal.project.title}
+          </Link>
+        ) : (
+          proposal.project.title
+        )}
+      </h3>
+      {details}
     </article>
   );
 }
 
-function ProposalList({ path, onChange, pendingOnly = false, revision }) {
+function ProposalList({ path, onChange, pendingOnly = false, compact = false, revision }) {
   const [status, setStatus] = useState(pendingOnly ? 'PENDING' : '');
   const [page, setPage] = useState(1);
   const [attempt, setAttempt] = useState(0);
@@ -358,9 +399,17 @@ function ProposalList({ path, onChange, pendingOnly = false, revision }) {
                   : t('Откликов пока нет. Здесь появятся предложения и история решений.')}
             </p>
           )}
-          {data.items.map((proposal) => (
-            <ProposalCard key={proposal.id} proposal={proposal} onChange={changed} />
-          ))}
+          {compact ? (
+            <div className="audit-list">
+              {data.items.map((proposal) => (
+                <ProposalCard key={proposal.id} proposal={proposal} onChange={changed} compact />
+              ))}
+            </div>
+          ) : (
+            data.items.map((proposal) => (
+              <ProposalCard key={proposal.id} proposal={proposal} onChange={changed} />
+            ))
+          )}
           {data.total > 0 && (
             <nav className="project-pagination" aria-label={t('Страницы откликов')}>
               {page > 1 && (
@@ -605,18 +654,14 @@ export function OwnProposalsPage({ user }) {
     <>
       <div className="profile-page-heading">
         <div>
-          <p className="eyebrow">{t('Предложения и договорённости')}</p>
           <h1>{t('Мои отклики')}</h1>
-          <p className="profile-help">
-            {t('Следите за решениями заказчиков и возвращайтесь к согласованным условиям.')}
-          </p>
         </div>
         <Link className="button-link" href="/projects">
           {t('Найти проект ↗')}
         </Link>
       </div>
       <section className="profile-card">
-        <ProposalList path="/me/proposals" />
+        <ProposalList path="/me/proposals" compact />
       </section>
     </>
   );

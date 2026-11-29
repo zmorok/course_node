@@ -14,6 +14,69 @@ import { AuthPanel, AccountPanel } from './AuthPanel.jsx';
 import { authenticate, restoreSession, logout, api } from './api.js';
 
 const lazyPage = (load, name) => lazy(() => load().then((module) => ({ default: module[name] })));
+
+function HeaderUserAvatar({ user }) {
+  const isPublic = user.role === 'CLIENT' && user.status === 'ACTIVE';
+  const [src, setSrc] = useState(
+    user.avatarFileId && isPublic ? `/api/files/${user.avatarFileId}` : null,
+  );
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+
+    if (!user.avatarFileId) {
+      setSrc(null);
+
+      return undefined;
+    }
+
+    if (isPublic) {
+      setSrc(`/api/files/${user.avatarFileId}`);
+
+      return undefined;
+    }
+
+    let active = true;
+    let objectUrl = null;
+
+    api(`/files/${user.avatarFileId}`, { responseType: 'blob' })
+      .then((blob) => {
+        if (!active) {
+          return;
+        }
+
+        objectUrl = URL.createObjectURL(blob);
+        setSrc(objectUrl);
+      })
+      .catch(() => {
+        if (active) {
+          setSrc(null);
+        }
+      });
+
+    return () => {
+      active = false;
+
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [user.avatarFileId, isPublic]);
+
+  return (
+    <span className="header-user-avatar" aria-hidden="true">
+      {src && !failed ? (
+        <img src={src} alt="" onError={() => setFailed(true)} />
+      ) : (
+        <>
+          {user.firstName.slice(0, 1)}
+          {user.lastName.slice(0, 1)}
+        </>
+      )}
+    </span>
+  );
+}
 const ProfilePage = lazyPage(() => import('./ProfilePage.jsx'), 'ProfilePage');
 const PublicProfilePage = lazyPage(() => import('./ProfilePage.jsx'), 'PublicProfilePage');
 const ProjectListPage = lazyPage(() => import('./ProjectPages.jsx'), 'ProjectListPage');
@@ -369,11 +432,22 @@ function App() {
               <NotificationLink key={user.id} current={ownNotifications} />
             )}
             <Link
-              className="secondary button-link workspace-link"
+              className={`secondary button-link workspace-link${user ? ' header-user-link' : ''}`}
               href={user ? '/me/profile' : '/'}
             >
-              {user ? t('Личный кабинет') : t('Войти')}
-              <Icon name="user" />
+              {user ? (
+                <>
+                  <span className="header-user-name">
+                    {[user.lastName, user.firstName, user.middleName].filter(Boolean).join(' ')}
+                  </span>
+                  <HeaderUserAvatar user={user} />
+                </>
+              ) : (
+                <>
+                  {t('Войти')}
+                  <Icon name="user" />
+                </>
+              )}
             </Link>
             <MobileNavigation user={user} />
           </div>

@@ -200,6 +200,7 @@ export function ProfilePage({ user, onUserChange }) {
         username: result.profile.username,
         firstName: result.profile.firstName,
         lastName: result.profile.lastName,
+        middleName: result.profile.middleName,
       });
     } catch (error) {
       setProfileError(error);
@@ -534,7 +535,10 @@ export function ProfilePage({ user, onUserChange }) {
           {isClient && (
             <AvatarEditor
               fileId={profile.avatarFileId}
-              onChange={(avatarFileId) => setProfile((previous) => ({ ...previous, avatarFileId }))}
+              onChange={(avatarFileId) => {
+                setProfile((previous) => ({ ...previous, avatarFileId }));
+                onUserChange({ ...user, avatarFileId });
+              }}
             />
           )}
           {isClient && (

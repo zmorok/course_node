@@ -113,7 +113,7 @@ export function OrderListPage({ user }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
-  const [status, setStatus] = useState(params.get('status') ?? '');
+  const status = params.get('status') ?? '';
 
   useEffect(() => {
     if (user.role !== 'CLIENT') {
@@ -178,11 +178,7 @@ export function OrderListPage({ user }) {
     <>
       <div className="profile-page-heading">
         <div>
-          <p className="eyebrow">{t('Согласованная работа')}</p>
           <h1>{t('Заказы')}</h1>
-          <p className="profile-help">
-            {t('Работа в процессе и история договорённостей — в двух режимах одного аккаунта.')}
-          </p>
         </div>
         <Link className="text-link" href="/projects">
           {t('Каталог проектов ↗')}
@@ -218,32 +214,21 @@ export function OrderListPage({ user }) {
           </Link>
         </nav>
         <div className="order-toolbar">
-          <form
-            noValidate
-            onSubmit={(event) => {
-              event.preventDefault();
-              navigate(buildOrderListUrl(mode, scope, 1, status));
-            }}
-          >
-            <div className="field">
-              <label htmlFor="order-status">{t('Статус заказа')}</label>
-              <select
-                id="order-status"
-                value={status}
-                onChange={(event) => setStatus(event.target.value)}
-              >
-                <option value="">{t('Все статусы')}</option>
-                {(scope === 'history' ? historyStatuses : active).map((value) => (
-                  <option key={value} value={value}>
-                    {statuses()[value]}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <button className="secondary" type="submit">
-              {t('Применить')}
-            </button>
-          </form>
+          <div className="field">
+            <label htmlFor="order-status">{t('Статус заказа')}</label>
+            <select
+              id="order-status"
+              value={status}
+              onChange={(event) => navigate(buildOrderListUrl(mode, scope, 1, event.target.value))}
+            >
+              <option value="">{t('Все статусы')}</option>
+              {(scope === 'history' ? historyStatuses : active).map((value) => (
+                <option key={value} value={value}>
+                  {statuses()[value]}
+                </option>
+              ))}
+            </select>
+          </div>
           <button
             className="text-button"
             disabled={loading}

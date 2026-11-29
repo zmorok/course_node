@@ -17,6 +17,8 @@ function toPublicUser(user) {
     status: isAccountBlocked(user) ? 'BLOCKED' : 'ACTIVE',
     firstName: user.first_name,
     lastName: user.last_name,
+    middleName: user.middle_name ?? null,
+    avatarFileId: user.avatar_file_id ?? null,
   };
 }
 

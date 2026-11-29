@@ -5,6 +5,7 @@ import { ErrorMessage } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
 import { Agreement } from './ProposalPages.jsx';
+import { Icon } from './Icon.jsx';
 
 const getInvitationStatusLabels = () => ({
   PENDING: t('Ожидает ответа'),
@@ -308,7 +309,7 @@ export function InvitationComposer({ profile, user }) {
   );
 }
 
-function InvitationCard({ invitation, onChange }) {
+function InvitationCard({ invitation, onChange, compact = false }) {
   const [action, setAction] = useState(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -334,23 +335,19 @@ function InvitationCard({ invitation, onChange }) {
     }
   }
 
-  return (
-    <article className="proposal-card">
-      <div className="project-card-top">
-        <span className={`project-status status-${invitation.status.toLowerCase()}`}>
-          {invitation.expired ? t('Срок истёк') : getInvitationStatusLabels()[invitation.status]}
-        </span>
-        <span className="proposal-created">{formatDate(invitation.createdAt)}</span>
-      </div>
-      <h3>
-        {invitation.project.status === 'OPEN' ? (
+  const statusLabel = invitation.expired
+    ? t('Срок истёк')
+    : getInvitationStatusLabels()[invitation.status];
+
+  const details = (
+    <>
+      {compact && invitation.project.status === 'OPEN' && (
+        <p className="proposal-item-link">
           <Link className="text-link" href={`/projects/${invitation.project.id}`}>
-            {invitation.project.title}
+            {invitation.project.title} ↗
           </Link>
-        ) : (
-          invitation.project.title
-        )}
-      </h3>
+        </p>
+      )}
       <p className="proposal-parties">
         <Link href={`/users/${invitation.customer.id}`}>
           {invitation.customer.firstName} {invitation.customer.lastName}
@@ -455,11 +452,55 @@ function InvitationCard({ invitation, onChange }) {
         </form>
       )}
       <ErrorMessage error={error} />
+    </>
+  );
+
+  if (compact) {
+    return (
+      <details className="audit-item compact-entry-item">
+        <summary className="audit-item-summary">
+          <span className="audit-item-main">
+            <span className="audit-item-title">{invitation.project.title}</span>
+            <span
+              className={`project-status status-${invitation.status.toLowerCase()} audit-item-badge`}
+            >
+              {statusLabel}
+            </span>
+          </span>
+          <span className="audit-item-meta">
+            <span className="compact-entry-price">{formatPrice(invitation.offeredPrice)}</span>
+            <span className="audit-item-date">{formatDate(invitation.createdAt)}</span>
+            <Icon name="chevron-down" className="audit-item-chevron" />
+          </span>
+        </summary>
+        <div className="audit-item-body">{details}</div>
+      </details>
+    );
+  }
+
+  return (
+    <article className="proposal-card">
+      <div className="project-card-top">
+        <span className={`project-status status-${invitation.status.toLowerCase()}`}>
+          {statusLabel}
+        </span>
+        <span className="proposal-created">{formatDate(invitation.createdAt)}</span>
+      </div>
+      <h3>
+        {invitation.project.status === 'OPEN' ? (
+          <Link className="text-link" href={`/projects/${invitation.project.id}`}>
+            {invitation.project.title}
+          </Link>
+        ) : (
+          invitation.project.title
+        )}
+      </h3>
+      {details}
     </article>
   );
 }
 
-export function InvitationList({ path, revision }) {
+export function InvitationList({ path, compact = false, revision }) {
   const [data, setData] = useState(null);
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
@@ -558,16 +599,32 @@ export function InvitationList({ path, revision }) {
                 : t('Приглашений пока нет. Здесь появятся предложения и ответы на них.')}
             </p>
           )}
-          {data.items.map((invitation) => (
-            <InvitationCard
-              key={invitation.id}
-              invitation={invitation}
-              onChange={(value) => {
-                setCompleted(value);
-                setAttempt((attempt) => attempt + 1);
-              }}
-            />
-          ))}
+          {compact ? (
+            <div className="audit-list">
+              {data.items.map((invitation) => (
+                <InvitationCard
+                  key={invitation.id}
+                  invitation={invitation}
+                  compact
+                  onChange={(value) => {
+                    setCompleted(value);
+                    setAttempt((attempt) => attempt + 1);
+                  }}
+                />
+              ))}
+            </div>
+          ) : (
+            data.items.map((invitation) => (
+              <InvitationCard
+                key={invitation.id}
+                invitation={invitation}
+                onChange={(value) => {
+                  setCompleted(value);
+                  setAttempt((attempt) => attempt + 1);
+                }}
+              />
+            ))
+          )}
           {data.total > 0 && (
             <nav className="project-pagination" aria-label={t('Страницы приглашений')}>
               {page > 1 && (
@@ -623,7 +680,6 @@ export function OwnInvitationsPage({ user }) {
     <>
       <div className="profile-page-heading">
         <div>
-          <p className="eyebrow">{t('Предложение начать вместе')}</p>
           <h1>{t('Приглашения')}</h1>
           <p className="profile-help">
             {box === 'sent'
@@ -644,7 +700,7 @@ export function OwnInvitationsPage({ user }) {
             {t('Отправленные')}
           </Link>
         </nav>
-        <InvitationList key={box} path={`/me/invitations?box=${box}`} />
+        <InvitationList key={box} path={`/me/invitations?box=${box}`} compact />
       </section>
     </>
   );
