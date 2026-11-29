@@ -784,103 +784,160 @@ function ComplaintContext({ id }) {
               {t('Записей: ')}
               {remote.data.total}
             </p>
-            {remote.data.items.map((item) => (
-              <article className="complaint-card" key={item.id}>
-                {section === 'submissions' ? (
-                  <>
-                    <h3>
-                      {t('Версия ')}
-                      {item.version} · {submissionStatuses()[item.status]}
-                    </h3>
-                    <p className="public-description">{item.comment}</p>
-                    <p className="profile-help">
-                      {t('Передана ')}
-                      {formatDate(item.createdAt)}
-                      {item.reviewedAt && t(' · Рассмотрена {0}', [formatDate(item.reviewedAt)])}
-                    </p>
-                    {item.reviewComment && (
-                      <p className="public-description">
-                        {t('Решение: ')}
-                        {item.reviewComment}
-                      </p>
-                    )}
-                    {item.links.map((link) => (
-                      <p key={link}>
-                        <Link
-                          className="text-link"
-                          href={link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {link} ↗
-                        </Link>
-                      </p>
-                    ))}
-                    {item.files.length > 0 && (
-                      <div className="attachment-preview-list">
-                        {item.files.map((file) => (
-                          <FileLink key={file.id} file={file} privateFile preview />
-                        ))}
-                      </div>
-                    )}
-                  </>
-                ) : section === 'deadline-requests' ? (
-                  <>
-                    <h3>
-                      {formatDate(item.previousDeadlineAt)} → {formatDate(item.proposedDeadlineAt)}
-                    </h3>
-                    <p>
-                      {deadlineStatuses()[item.status]} · {formatDate(item.createdAt)}
-                    </p>
-                    <p className="public-description">{item.reason}</p>
-                    {item.decisionReason && (
-                      <p className="public-description">
-                        {t('Решение: ')}
-                        {reasonText(item.decisionReason)}
-                      </p>
-                    )}
-                    <p className="profile-help">
-                      {t('Рассмотрено ')}
-                      {formatDate(item.decidedAt)}
-                    </p>
-                  </>
-                ) : section === 'events' ? (
-                  <>
-                    <h3>{eventNames()[item.event_type] ?? item.event_type}</h3>
-                    <p className="profile-help">
-                      {formatDate(item.created_at)} ·{' '}
-                      {item.first_name ? `${item.first_name} ${item.last_name}` : t('Система')}
-                    </p>
-                    {item.metadata.version && (
-                      <p>
-                        {t('Версия ')}
-                        {item.metadata.version}
-                      </p>
-                    )}
-                    {item.metadata.reason && (
-                      <p className="public-description">{reasonText(item.metadata.reason)}</p>
-                    )}
-                    {item.metadata.proposedDeadlineAt && (
-                      <p>
-                        {formatDate(item.metadata.previousDeadlineAt)} →{' '}
-                        {formatDate(item.metadata.proposedDeadlineAt)}
-                      </p>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <strong>
-                      {item.rating} / 5 {item.deleted_at && t('· Скрыт автором')}
-                    </strong>
-                    <p className="public-description">{item.text}</p>
-                    <p className="profile-help">{formatDate(item.created_at)}</p>
-                    <Link className="text-link" href={`/admin/users/${item.author_id}`}>
-                      {t('Автор отзыва ↗')}
-                    </Link>
-                  </>
-                )}
-              </article>
-            ))}
+            {remote.data.items.length > 0 && (
+              <div className="audit-list">
+                {remote.data.items.map((item) => (
+                  <details className="audit-item compact-entry-item" key={item.id}>
+                    <summary className="audit-item-summary">
+                      <span className="audit-item-main">
+                        {section === 'submissions' ? (
+                          <>
+                            <span className="audit-item-title">
+                              {t('Версия ')}
+                              {item.version}
+                            </span>
+                            <span
+                              className={`project-status status-${item.status.toLowerCase()} audit-item-badge`}
+                            >
+                              {submissionStatuses()[item.status]}
+                            </span>
+                          </>
+                        ) : section === 'deadline-requests' ? (
+                          <>
+                            <span className="audit-item-title">
+                              {formatDate(item.previousDeadlineAt)} →{' '}
+                              {formatDate(item.proposedDeadlineAt)}
+                            </span>
+                            <span
+                              className={`project-status status-${item.status.toLowerCase()} audit-item-badge`}
+                            >
+                              {deadlineStatuses()[item.status]}
+                            </span>
+                          </>
+                        ) : section === 'events' ? (
+                          <span className="audit-item-title">
+                            {eventNames()[item.event_type] ?? item.event_type}
+                          </span>
+                        ) : (
+                          <>
+                            <strong className="review-rating audit-item-badge">
+                              {item.rating} / 5
+                            </strong>
+                            <span className="audit-item-title">
+                              {item.text.length > 70 ? `${item.text.slice(0, 70)}…` : item.text}
+                            </span>
+                            {item.deleted_at && (
+                              <span className="project-status audit-item-badge">
+                                {t('Скрыт автором')}
+                              </span>
+                            )}
+                          </>
+                        )}
+                      </span>
+                      <span className="audit-item-meta">
+                        {section === 'events' && (
+                          <span className="audit-item-actor">
+                            {item.first_name
+                              ? `${item.first_name} ${item.last_name}`
+                              : t('Система')}
+                          </span>
+                        )}
+                        <span className="audit-item-date">
+                          {formatDate(item.createdAt ?? item.created_at)}
+                        </span>
+                        <Icon name="chevron-down" className="audit-item-chevron" />
+                      </span>
+                    </summary>
+                    <div className="audit-item-body">
+                      {section === 'submissions' ? (
+                        <>
+                          <p className="public-description">{item.comment}</p>
+                          <p className="profile-help">
+                            {t('Передана ')}
+                            {formatDate(item.createdAt)}
+                            {item.reviewedAt &&
+                              t(' · Рассмотрена {0}', [formatDate(item.reviewedAt)])}
+                          </p>
+                          {item.reviewComment && (
+                            <p className="public-description">
+                              {t('Решение: ')}
+                              {item.reviewComment}
+                            </p>
+                          )}
+                          {item.links.map((link) => (
+                            <p key={link}>
+                              <Link
+                                className="text-link"
+                                href={link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                {link} ↗
+                              </Link>
+                            </p>
+                          ))}
+                          {item.files.length > 0 && (
+                            <div className="attachment-preview-list">
+                              {item.files.map((file) => (
+                                <FileLink key={file.id} file={file} privateFile preview />
+                              ))}
+                            </div>
+                          )}
+                        </>
+                      ) : section === 'deadline-requests' ? (
+                        <>
+                          <p className="public-description">{item.reason}</p>
+                          {item.decisionReason && (
+                            <p className="public-description">
+                              {t('Решение: ')}
+                              {reasonText(item.decisionReason)}
+                            </p>
+                          )}
+                          {item.decidedAt && (
+                            <p className="profile-help">
+                              {t('Рассмотрено ')}
+                              {formatDate(item.decidedAt)}
+                            </p>
+                          )}
+                        </>
+                      ) : section === 'events' ? (
+                        <>
+                          <p className="profile-help">
+                            {formatDate(item.created_at)} ·{' '}
+                            {item.first_name
+                              ? `${item.first_name} ${item.last_name}`
+                              : t('Система')}
+                          </p>
+                          {item.metadata.version && (
+                            <p>
+                              {t('Версия ')}
+                              {item.metadata.version}
+                            </p>
+                          )}
+                          {item.metadata.reason && (
+                            <p className="public-description">{reasonText(item.metadata.reason)}</p>
+                          )}
+                          {item.metadata.proposedDeadlineAt && (
+                            <p>
+                              {formatDate(item.metadata.previousDeadlineAt)} →{' '}
+                              {formatDate(item.metadata.proposedDeadlineAt)}
+                            </p>
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          <p className="public-description">{item.text}</p>
+                          <p className="profile-help">{formatDate(item.created_at)}</p>
+                          <Link className="text-link" href={`/admin/users/${item.author_id}`}>
+                            {t('Автор отзыва ↗')}
+                          </Link>
+                        </>
+                      )}
+                    </div>
+                  </details>
+                ))}
+              </div>
+            )}
             {!remote.data.total && <p className="portfolio-empty">{t('Записей пока нет.')}</p>}
             <Pages data={remote.data} onPage={setPage} />
           </>

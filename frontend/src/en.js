@@ -1362,4 +1362,5 @@ Object.assign(english, {
   'До 8 файлов по 10 МБ.': 'Up to 8 files, 10 MB each.',
   'После отправки содержимое версии изменить нельзя.':
     'Once submitted, the version contents cannot be changed.',
+  'Скрыт автором': 'Hidden by author',
 });
