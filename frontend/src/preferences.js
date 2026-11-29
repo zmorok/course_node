@@ -35,8 +35,6 @@ export function applyPreferences() {
 
   document.documentElement.lang = getLanguage();
   document.documentElement.dataset.theme = getTheme();
-  document.title =
-    getLanguage() === 'en' ? 'Workify — projects and orders' : 'Workify — проекты и заказы';
 }
 
 function notify() {
