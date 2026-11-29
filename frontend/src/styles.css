@@ -1663,6 +1663,10 @@ summary {
 .order-summary {
   grid-column: 2;
   grid-row: 1/3;
+  position: sticky;
+  top: 106px;
+  max-height: calc(100dvh - 130px);
+  overflow-y: auto;
 }
 
 .order-primary-actions {
@@ -2705,6 +2709,7 @@ pre.audit-details {
   }
 
   .profile-summary,
+  .order-summary,
   .admin-filter-sidebar,
   .project-filters-sticky {
     position: static;
