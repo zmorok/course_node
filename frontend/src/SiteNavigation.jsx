@@ -12,15 +12,16 @@ const publicItems = () => [
 function workspaceItems(user) {
   return user?.role === 'ADMIN'
     ? [
-        ['/', t('Аккаунт'), 'folder'],
+        ['/me/profile', t('Мой профиль'), 'user'],
         ['/admin/users', t('Пользователи'), 'user'],
         ['/admin/users/new', t('Создать пользователя'), 'plus'],
         ['/admin/complaints', t('Жалобы'), 'exclamation-circle'],
         ['/admin/audit', t('Журнал аудита'), 'document-text'],
-        ['/me/profile', t('Мой профиль'), 'user'],
+        null,
+        ['/', t('Аккаунт'), 'cog-6-tooth'],
       ]
     : [
-        ['/', t('Аккаунт'), 'folder'],
+        ['/me/profile', t('Мой профиль'), 'user'],
         ['/me/projects', t('Мои проекты'), 'folder'],
         ['/me/proposals', t('Мои отклики'), 'document-text'],
         ['/me/invitations', t('Приглашения'), 'paper-clip'],
@@ -29,7 +30,8 @@ function workspaceItems(user) {
         ['/me/complaints', t('Жалобы'), 'exclamation-circle'],
         ['/me/warnings', t('Предупреждения'), 'information-circle'],
         ['/me/notifications', t('Уведомления'), 'bell'],
-        ['/me/profile', t('Мой профиль'), 'user'],
+        null,
+        ['/', t('Аккаунт'), 'cog-6-tooth'],
       ];
 }
 
@@ -86,9 +88,13 @@ export function WorkspaceNavigation({ user }) {
   return (
     <aside className="workspace-sidebar">
       <nav aria-label={t('Личный кабинет')}>
-        {workspaceItems(user).map((item) => (
-          <NavLink key={item[0]} item={item} icon scrollTop />
-        ))}
+        {workspaceItems(user).map((item, index) =>
+          item ? (
+            <NavLink key={item[0]} item={item} icon scrollTop />
+          ) : (
+            <hr key={`divider-${index}`} className="workspace-nav-divider" />
+          ),
+        )}
       </nav>
     </aside>
   );
@@ -134,9 +140,12 @@ export function MobileNavigation({ user }) {
       </summary>
       <nav className="mobile-menu" aria-label={t('Мобильная навигация')}>
         {[...publicItems(), ...(user ? workspaceItems(user) : [['/', t('Войти'), 'user']])].map(
-          (item) => (
-            <NavLink key={item[0]} item={item} icon scrollTop />
-          ),
+          (item, index) =>
+            item ? (
+              <NavLink key={item[0]} item={item} icon scrollTop />
+            ) : (
+              <hr key={`divider-${index}`} className="workspace-nav-divider" />
+            ),
         )}
       </nav>
     </details>

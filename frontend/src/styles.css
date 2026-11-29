@@ -499,6 +499,12 @@ small {
   flex-basis: 20px;
 }
 
+.workspace-nav-divider {
+  border: 0;
+  border-top: 1px solid var(--wf-border-default);
+  margin: 6px 8px;
+}
+
 .profile-main {
   display: block;
   min-width: 0;
