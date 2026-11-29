@@ -1,5 +1,6 @@
 import { Link } from './Navigation.jsx';
 import { uiMessage, t, locale } from './i18n.js';
+import { Icon } from './Icon.jsx';
 import { Pagination as CommonPagination, ErrorMessage } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
@@ -315,6 +316,7 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab }) {
               <label htmlFor="submission-comment">{t('Комментарий к результату')}</label>
               <textarea
                 id="submission-comment"
+                className="textarea-fixed"
                 required
                 maxLength={5000}
                 rows={4}
@@ -326,6 +328,7 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab }) {
               <label htmlFor="submission-links">{t('Ссылки на результат')}</label>
               <textarea
                 id="submission-links"
+                className="textarea-fixed"
                 rows={2}
                 value={draft.links}
                 onChange={(event) => setDraft({ ...draft, links: event.target.value })}
@@ -363,9 +366,9 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab }) {
               />
             </label>
             <p className="profile-help">
-              {t(
-                'Добавьте хотя бы один файл или ссылку. До 8 файлов по 10 МБ. Вложения доступны только участникам заказа.',
-              )}
+              {t('Добавьте хотя бы один файл или ссылку.')}
+              <br />
+              {t('До 8 файлов по 10 МБ.')}
             </p>
             <ErrorMessage error={libraryError} />
             {draft.files.length < 8 && freeFiles.length > 0 && (
@@ -383,11 +386,7 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab }) {
                 ))}
               </details>
             )}
-            <p className="profile-help">
-              {t(
-                'После отправки содержимое версии изменить нельзя. Отмена формы оставит загруженные файлы в вашем личном списке файлов.',
-              )}
-            </p>
+            <p className="profile-help">{t('После отправки содержимое версии изменить нельзя.')}</p>
             <div className="proposal-actions">
               <button type="submit">{busy ? t('Отправляем…') : t('Передать на проверку')}</button>
               <button
@@ -418,143 +417,159 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab }) {
           {!submissions.items.length && (
             <p className="portfolio-empty">{t('Результаты ещё не переданы на проверку.')}</p>
           )}
-          {submissions.items.map((item) => (
-            <article className="order-work-item" key={item.id}>
-              <div className="project-card-top">
-                <h3>
-                  {t('Версия ')}
-                  {item.version}
-                </h3>
-                <span className={`project-status status-${item.status.toLowerCase()}`}>
-                  {getSubmissionStatusLabels()[item.status]}
-                </span>
-              </div>
-              <p className="order-closed">{formatDate(item.createdAt)}</p>
-              <p className="public-description">{item.comment}</p>
-              {item.links.length > 0 && (
-                <ul className="portfolio-links">
-                  {item.links.map((link, index) => (
-                    <li key={`${index}-${link}`}>
-                      <Link href={link} target="_blank" rel="noopener noreferrer">
-                        {link} ↗
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <div className="attachment-list">
-                {item.files.map((file) => (
-                  <FileLink key={file.id} file={file} privateFile />
-                ))}
-              </div>
-              {item.reviewedAt && (
-                <div className="order-review-note">
-                  <strong>
-                    {item.status === 'ACCEPTED'
-                      ? t('Заказчик принял версию')
-                      : t('Замечания заказчика')}
-                  </strong>
-                  <p className="public-description">
-                    {item.reviewComment ?? t('Работа принята без дополнительных замечаний.')}
-                  </p>
-                  <small>{formatDate(item.reviewedAt)}</small>
-                </div>
-              )}
-              {item.id === order.lastSubmission?.id &&
-                item.status === 'SUBMITTED' &&
-                order.permissions.acceptSubmission && (
-                  <>
-                    {!review ? (
-                      <div className="proposal-actions">
-                        <button
-                          disabled={locked}
-                          onClick={() => {
-                            setReview({ kind: 'accept', id: item.id, comment: '' });
-                            setError(null);
-                          }}
-                        >
-                          {t('Принять результат')}
-                        </button>
-                        <button
-                          className="secondary"
-                          disabled={locked}
-                          onClick={() => {
-                            setReview({ kind: 'revision', id: item.id, comment: '' });
-                            setError(null);
-                          }}
-                        >
-                          {t('Запросить доработку')}
-                        </button>
+          {submissions.items.length > 0 && (
+            <div className="audit-list">
+              {submissions.items.map((item) => (
+                <details className="audit-item compact-entry-item" key={item.id}>
+                  <summary className="audit-item-summary">
+                    <span className="audit-item-main">
+                      <span className="audit-item-title">
+                        {t('Версия ')}
+                        {item.version}
+                      </span>
+                      <span
+                        className={`project-status status-${item.status.toLowerCase()} audit-item-badge`}
+                      >
+                        {getSubmissionStatusLabels()[item.status]}
+                      </span>
+                    </span>
+                    <span className="audit-item-meta">
+                      <span className="audit-item-date">{formatDate(item.createdAt)}</span>
+                      <Icon name="chevron-down" className="audit-item-chevron" />
+                    </span>
+                  </summary>
+                  <div className="audit-item-body">
+                    <p className="public-description">{item.comment}</p>
+                    {item.links.length > 0 && (
+                      <ul className="portfolio-links">
+                        {item.links.map((link, index) => (
+                          <li key={`${index}-${link}`}>
+                            <Link href={link} target="_blank" rel="noopener noreferrer">
+                              {link} ↗
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <div className="attachment-list">
+                      {item.files.map((file) => (
+                        <FileLink key={file.id} file={file} privateFile />
+                      ))}
+                    </div>
+                    {item.reviewedAt && (
+                      <div className="order-review-note">
+                        <strong>
+                          {item.status === 'ACCEPTED'
+                            ? t('Заказчик принял версию')
+                            : t('Замечания заказчика')}
+                        </strong>
+                        <p className="public-description">
+                          {item.reviewComment ?? t('Работа принята без дополнительных замечаний.')}
+                        </p>
+                        <small>{formatDate(item.reviewedAt)}</small>
                       </div>
-                    ) : (
-                      review.id === item.id && (
-                        <form
-                          noValidate
-                          className="order-work-form"
-                          onSubmit={(event) => {
-                            event.preventDefault();
-                            sendOrderCommand(
-                              `submissions/${review.id}/${review.kind}`,
-                              review.comment ? { comment: review.comment } : {},
-                              review.kind === 'accept'
-                                ? t('Результат принят. Заказ и проект завершены.')
-                                : t('Замечания переданы исполнителю. Ожидаем новую версию.'),
-                              () => setReview(null),
-                            );
-                          }}
-                        >
-                          <fieldset disabled={locked}>
-                            <legend>
-                              {review.kind === 'accept'
-                                ? t('Принять версию {0}?', [item.version])
-                                : t('Доработка версии {0}', [item.version])}
-                            </legend>
-                            {review.kind === 'accept' && (
-                              <p className="profile-help">
-                                {t('Заказ и проект будут завершены. Решение сохранится в истории.')}
-                              </p>
-                            )}
-                            <div className="field">
-                              <label htmlFor="submission-review">
-                                {review.kind === 'accept'
-                                  ? t('Комментарий к приёмке (необязательно)')
-                                  : t('Замечания к доработке')}
-                              </label>
-                              <textarea
-                                id="submission-review"
-                                required={review.kind === 'revision'}
-                                maxLength={5000}
-                                rows={3}
-                                value={review.comment}
-                                onChange={(event) =>
-                                  setReview({ ...review, comment: event.target.value })
-                                }
-                              />
-                            </div>
+                    )}
+                    {item.id === order.lastSubmission?.id &&
+                      item.status === 'SUBMITTED' &&
+                      order.permissions.acceptSubmission && (
+                        <>
+                          {!review ? (
                             <div className="proposal-actions">
-                              <button type="submit">
-                                {busy
-                                  ? t('Сохраняем…')
-                                  : review.kind === 'accept'
-                                    ? t('Подтвердить приёмку')
-                                    : t('Отправить замечания')}
+                              <button
+                                disabled={locked}
+                                onClick={() => {
+                                  setReview({ kind: 'accept', id: item.id, comment: '' });
+                                  setError(null);
+                                }}
+                              >
+                                {t('Принять результат')}
                               </button>
                               <button
-                                type="button"
                                 className="secondary"
-                                onClick={() => setReview(null)}
+                                disabled={locked}
+                                onClick={() => {
+                                  setReview({ kind: 'revision', id: item.id, comment: '' });
+                                  setError(null);
+                                }}
                               >
-                                {t('Назад')}
+                                {t('Запросить доработку')}
                               </button>
                             </div>
-                          </fieldset>
-                        </form>
-                      )
-                    )}
-                  </>
-                )}
-            </article>
-          ))}
+                          ) : (
+                            review.id === item.id && (
+                              <form
+                                noValidate
+                                className="order-work-form"
+                                onSubmit={(event) => {
+                                  event.preventDefault();
+                                  sendOrderCommand(
+                                    `submissions/${review.id}/${review.kind}`,
+                                    review.comment ? { comment: review.comment } : {},
+                                    review.kind === 'accept'
+                                      ? t('Результат принят. Заказ и проект завершены.')
+                                      : t('Замечания переданы исполнителю. Ожидаем новую версию.'),
+                                    () => setReview(null),
+                                  );
+                                }}
+                              >
+                                <fieldset disabled={locked}>
+                                  <legend>
+                                    {review.kind === 'accept'
+                                      ? t('Принять версию {0}?', [item.version])
+                                      : t('Доработка версии {0}', [item.version])}
+                                  </legend>
+                                  {review.kind === 'accept' && (
+                                    <p className="profile-help">
+                                      {t(
+                                        'Заказ и проект будут завершены. Решение сохранится в истории.',
+                                      )}
+                                    </p>
+                                  )}
+                                  <div className="field">
+                                    <label htmlFor="submission-review">
+                                      {review.kind === 'accept'
+                                        ? t('Комментарий к приёмке (необязательно)')
+                                        : t('Замечания к доработке')}
+                                    </label>
+                                    <textarea
+                                      id="submission-review"
+                                      className="textarea-fixed"
+                                      required={review.kind === 'revision'}
+                                      maxLength={5000}
+                                      rows={3}
+                                      value={review.comment}
+                                      onChange={(event) =>
+                                        setReview({ ...review, comment: event.target.value })
+                                      }
+                                    />
+                                  </div>
+                                  <div className="proposal-actions">
+                                    <button type="submit">
+                                      {busy
+                                        ? t('Сохраняем…')
+                                        : review.kind === 'accept'
+                                          ? t('Подтвердить приёмку')
+                                          : t('Отправить замечания')}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="secondary"
+                                      onClick={() => setReview(null)}
+                                    >
+                                      {t('Назад')}
+                                    </button>
+                                  </div>
+                                </fieldset>
+                              </form>
+                            )
+                          )}
+                        </>
+                      )}
+                  </div>
+                </details>
+              ))}
+            </div>
+          )}
           <Pages
             data={submissions}
             page={submissionPage}
@@ -595,6 +610,7 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab }) {
               <label htmlFor="order-deadline-reason">{t('Причина изменения срока')}</label>
               <textarea
                 id="order-deadline-reason"
+                className="textarea-fixed"
                 required
                 maxLength={1000}
                 rows={3}
@@ -730,6 +746,7 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab }) {
                                 </label>
                                 <textarea
                                   id="deadline-decision-reason"
+                                  className="textarea-fixed"
                                   required={deadlineDecision.kind === 'reject'}
                                   maxLength={1000}
                                   rows={3}

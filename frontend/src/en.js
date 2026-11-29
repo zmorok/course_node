@@ -1358,4 +1358,8 @@ Object.assign(english, {
     'Only images are supported: PNG, JPEG, GIF, BMP and WebP',
   'Отзыв о заказчике': 'Review of customer',
   'Отзыв об исполнителе': 'Review of freelancer',
+  'Добавьте хотя бы один файл или ссылку.': 'Add at least one file or link.',
+  'До 8 файлов по 10 МБ.': 'Up to 8 files, 10 MB each.',
+  'После отправки содержимое версии изменить нельзя.':
+    'Once submitted, the version contents cannot be changed.',
 });

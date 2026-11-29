@@ -167,6 +167,7 @@ export function OrderHistoryPanel({ order, onChange, section = 'all' }) {
                     <label htmlFor="order-cancel-reason">{t('Причина отмены заказа')}</label>
                     <textarea
                       id="order-cancel-reason"
+                      className="textarea-fixed"
                       required
                       maxLength={1000}
                       rows={3}
