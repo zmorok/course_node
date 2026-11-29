@@ -22,9 +22,13 @@ export class ApiError extends Error {
   constructor(status, data) {
     super();
     this.sourceMessage =
-      data?.error?.message ?? data?.message ?? 'Сервис временно недоступен. Повторите позже';
+      data?.error?.message ??
+      data?.message ??
+      (status === 413
+        ? 'Максимальный размер файла — 10 МБ'
+        : 'Сервис временно недоступен. Повторите позже');
     this.status = status;
-    this.code = data?.error?.code;
+    this.code = data?.error?.code ?? (status === 413 ? 'FILE_TOO_LARGE' : undefined);
     this.sourceDetails = data?.error?.details ?? [];
   }
   get message() {

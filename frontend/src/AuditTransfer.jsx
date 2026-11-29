@@ -1,7 +1,7 @@
 import { getLocation } from './navigation.js';
 import { uiMessage, t, locale } from './i18n.js';
 import React, { useState } from 'react';
-import { api } from './api.js';
+import { ApiError, api } from './api.js';
 import { useRemote, RemoteState, Pages, ErrorMessage } from './Ui.jsx';
 
 export function ImportedAudit() {
@@ -75,6 +75,20 @@ export function AuditTransfer({ showArchive, onToggleArchive, onImported, compac
     event.target.value = '';
 
     if (!file) {
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      setError(
+        new ApiError(413, {
+          error: {
+            code: 'INVALID_AUDIT_UPLOAD',
+            message: 'Отправьте один JSON-файл размером до 2 МБ',
+          },
+        }),
+      );
+      setNotice('');
+
       return;
     }
 

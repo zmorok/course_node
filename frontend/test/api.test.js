@@ -25,6 +25,13 @@ async function client(context, responses) {
 
     assert(next, 'Unexpected extra HTTP request');
 
+    if (next.rawBody !== undefined) {
+      return new Response(next.rawBody, {
+        status: next.status,
+        headers: { 'Content-Type': next.contentType ?? 'text/html' },
+      });
+    }
+
     return new Response(JSON.stringify(next.body), {
       status: next.status,
       headers: { 'Content-Type': 'application/json' },
@@ -176,4 +183,24 @@ test('binary downloads retain authorization and JSON errors still use the safe e
   await assert.rejects(app.api('/files/missing', { responseType: 'blob' }), {
     code: 'FILE_NOT_FOUND',
   });
+});
+test('non-JSON 413 responses and oversized file uploads show the file size limit message', async (context) => {
+  const app = await client(context, [
+    { status: 413, rawBody: '<html>413 Request Entity Too Large</html>' },
+  ]);
+
+  await assert.rejects(app.api('/files', { method: 'POST', body: new FormData() }), {
+    status: 413,
+    code: 'FILE_TOO_LARGE',
+    message: 'Максимальный размер файла — 10 МБ',
+  });
+
+  const files = await import(`../src/files.js?test=${randomUUID()}`);
+
+  await assert.rejects(files.uploadFile({ name: 'huge.png', size: files.MAX_FILE_BYTES + 1 }), {
+    status: 413,
+    code: 'FILE_TOO_LARGE',
+    message: 'Максимальный размер файла — 10 МБ',
+  });
+  assert.equal(app.calls.length, 1);
 });
