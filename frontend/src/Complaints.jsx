@@ -1,6 +1,7 @@
 import { navigate, getLocation } from './navigation.js';
 import { Link } from './Navigation.jsx';
 import { uiMessage, t, locale } from './i18n.js';
+import { Icon } from './Icon.jsx';
 import { StatusBadge } from './Ui.jsx';
 import { Pagination, ErrorMessage } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
@@ -183,13 +184,9 @@ function ComplaintActions({ complaint, onSaved }) {
   );
 }
 
-function ComplaintCard({ complaint, onSaved }) {
-  return (
-    <article className="complaint-card">
-      <div className="project-card-top">
-        <h3>{complaint.reason}</h3>
-        <StatusBadge status={complaint.status} labels={statuses()} />
-      </div>
+function ComplaintCard({ complaint, onSaved, compact = false, detailHref }) {
+  const body = (
+    <>
       <p className="profile-help">
         {complaint.participantMode === 'customer' ? t('Как заказчик') : t('Как исполнитель')}
         {t(' · Подана ')}
@@ -220,10 +217,45 @@ function ComplaintCard({ complaint, onSaved }) {
           <small>{formatDate(complaint.resolvedAt)}</small>
         </div>
       )}
-      <Link className="text-link review-order" href={`/orders/${complaint.order.id}`}>
-        {complaint.order.title} ↗
-      </Link>
+      <div className="proposal-actions">
+        <Link className="text-link" href={`/orders/${complaint.order.id}`}>
+          {complaint.order.title} ↗
+        </Link>
+        {detailHref && (
+          <Link className="text-link" href={detailHref}>
+            {t('Открыть жалобу ↗')}
+          </Link>
+        )}
+      </div>
       <ComplaintActions complaint={complaint} onSaved={onSaved} />
+    </>
+  );
+
+  if (compact) {
+    return (
+      <details className="audit-item compact-entry-item">
+        <summary className="audit-item-summary">
+          <span className="audit-item-main">
+            <span className="audit-item-title">{complaint.reason}</span>
+            <StatusBadge status={complaint.status} labels={statuses()} />
+          </span>
+          <span className="audit-item-meta">
+            <span className="audit-item-date">{formatDate(complaint.createdAt)}</span>
+            <Icon name="chevron-down" className="audit-item-chevron" />
+          </span>
+        </summary>
+        <div className="audit-item-body">{body}</div>
+      </details>
+    );
+  }
+
+  return (
+    <article className="complaint-card">
+      <div className="project-card-top">
+        <h3>{complaint.reason}</h3>
+        <StatusBadge status={complaint.status} labels={statuses()} />
+      </div>
+      {body}
     </article>
   );
 }
@@ -640,17 +672,19 @@ export function ComplaintsPage({ user, complaintId }) {
                 {t('Найдено жалоб: ')}
                 {data.total}
               </p>
-              {data.items.map((item) => (
-                <div key={item.id}>
-                  <ComplaintCard
-                    complaint={item}
-                    onSaved={() => setAttempt((value) => value + 1)}
-                  />
-                  <Link className="text-link" href={`/me/complaints/${item.id}`}>
-                    {t('Открыть жалобу ↗')}
-                  </Link>
+              {data.items.length > 0 && (
+                <div className="audit-list">
+                  {data.items.map((item) => (
+                    <ComplaintCard
+                      key={item.id}
+                      complaint={item}
+                      compact
+                      detailHref={`/me/complaints/${item.id}`}
+                      onSaved={() => setAttempt((value) => value + 1)}
+                    />
+                  ))}
                 </div>
-              ))}
+              )}
               {!data.items.length && (
                 <p className="portfolio-empty">
                   {t(
@@ -794,30 +828,42 @@ export function WarningsPage({ user }) {
             {t('Найдено решений: ')}
             {data.total}
           </p>
-          {data.items.map((item) => (
-            <article className="complaint-card" key={item.id}>
-              <div className="project-card-top">
-                <h2>{types[item.type]}</h2>
-                <span className="project-status">
-                  {item.complaintId ? t('По результатам жалобы') : t('Отдельное решение')}
-                </span>
-              </div>
-              <p className="public-description">{item.message}</p>
-              <p className="profile-help">
-                {formatDate(item.createdAt)}
-                {t(' · Администратор: ')}
-                {item.admin.firstName} {item.admin.lastName}
-              </p>
-              <p className="profile-help">
-                {item.expiresAt
-                  ? t('Срок: до {0}{1}', [
-                      formatDate(item.expiresAt),
-                      new Date(item.expiresAt) <= new Date() ? t(' · Истёк') : '',
-                    ])
-                  : t('Конечный срок не указан')}
-              </p>
-            </article>
-          ))}
+          {data.items.length > 0 && (
+            <div className="audit-list">
+              {data.items.map((item) => (
+                <details className="audit-item compact-entry-item" key={item.id}>
+                  <summary className="audit-item-summary">
+                    <span className="audit-item-main">
+                      <span className="audit-item-title">{types[item.type]}</span>
+                      <span className="project-status audit-item-badge">
+                        {item.complaintId ? t('По результатам жалобы') : t('Отдельное решение')}
+                      </span>
+                    </span>
+                    <span className="audit-item-meta">
+                      <span className="audit-item-date">{formatDate(item.createdAt)}</span>
+                      <Icon name="chevron-down" className="audit-item-chevron" />
+                    </span>
+                  </summary>
+                  <div className="audit-item-body">
+                    <p className="public-description">{item.message}</p>
+                    <p className="profile-help">
+                      {formatDate(item.createdAt)}
+                      {t(' · Администратор: ')}
+                      {item.admin.firstName} {item.admin.lastName}
+                    </p>
+                    <p className="profile-help">
+                      {item.expiresAt
+                        ? t('Срок: до {0}{1}', [
+                            formatDate(item.expiresAt),
+                            new Date(item.expiresAt) <= new Date() ? t(' · Истёк') : '',
+                          ])
+                        : t('Конечный срок не указан')}
+                    </p>
+                  </div>
+                </details>
+              ))}
+            </div>
+          )}
           {!data.items.length && (
             <p className="portfolio-empty">{t('У вас пока нет предупреждений или ограничений.')}</p>
           )}

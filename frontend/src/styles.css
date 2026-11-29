@@ -2335,7 +2335,8 @@ summary {
 
 .complaint-item .audit-item-main .project-status,
 .compact-entry-item .audit-item-main .project-status,
-.compact-entry-item .audit-item-main .order-overdue {
+.compact-entry-item .audit-item-main .order-overdue,
+.compact-entry-item .audit-item-main .review-rating {
   padding: 2px 8px;
   font-size: 12px;
   line-height: 16px;

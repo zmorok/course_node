@@ -1,6 +1,7 @@
 import { getLocation } from './navigation.js';
 import { Link } from './Navigation.jsx';
 import { uiMessage, t, locale } from './i18n.js';
+import { Icon } from './Icon.jsx';
 import { Pagination as CommonPagination, ErrorMessage } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
@@ -26,18 +27,14 @@ const average = (value) =>
         }),
       ]);
 
-function ReviewCard({ review }) {
-  return (
-    <article className="review-card">
-      <div className="project-card-top">
-        <strong className="review-rating" aria-label={t('Оценка {0} из 5', [review.rating])}>
-          {review.rating} / 5
-        </strong>
-        <span className="order-mode">
+function ReviewCard({ review, compact = false }) {
+  const body = (
+    <>
+      {compact && (
+        <p className="order-mode">
           {review.recipientMode === 'customer' ? t('Отзыв о заказчике') : t('Отзыв об исполнителе')}
-        </span>
-        {review.deletedAt && <span className="project-status">{t('Скрыт вами')}</span>}
-      </div>
+        </p>
+      )}
       <p className="public-description">{review.text}</p>
       {(review.files ?? []).map((file) => (
         <div key={file.id}>
@@ -81,6 +78,50 @@ function ReviewCard({ review }) {
             : t('После отменённого заказа')}
         </p>
       )}
+    </>
+  );
+
+  if (compact) {
+    return (
+      <details className="audit-item compact-entry-item">
+        <summary className="audit-item-summary">
+          <span className="audit-item-main">
+            <span className="audit-item-title">
+              {review.order.title ||
+                `${review.author.firstName} ${review.author.lastName} → ${review.recipient.firstName} ${review.recipient.lastName}`}
+            </span>
+            <strong
+              className="review-rating audit-item-badge"
+              aria-label={t('Оценка {0} из 5', [review.rating])}
+            >
+              {review.rating} / 5
+            </strong>
+            {review.deletedAt && (
+              <span className="project-status audit-item-badge">{t('Скрыт вами')}</span>
+            )}
+          </span>
+          <span className="audit-item-meta">
+            <span className="audit-item-date">{formatDate(review.createdAt)}</span>
+            <Icon name="chevron-down" className="audit-item-chevron" />
+          </span>
+        </summary>
+        <div className="audit-item-body">{body}</div>
+      </details>
+    );
+  }
+
+  return (
+    <article className="review-card">
+      <div className="project-card-top">
+        <strong className="review-rating" aria-label={t('Оценка {0} из 5', [review.rating])}>
+          {review.rating} / 5
+        </strong>
+        <span className="order-mode">
+          {review.recipientMode === 'customer' ? t('Отзыв о заказчике') : t('Отзыв об исполнителе')}
+        </span>
+        {review.deletedAt && <span className="project-status">{t('Скрыт вами')}</span>}
+      </div>
+      {body}
     </article>
   );
 }
@@ -622,9 +663,13 @@ export function MyReviewsPage({ user }) {
             {t('Найдено отзывов: ')}
             {data.total}
           </p>
-          {data.items.map((review) => (
-            <ReviewCard key={review.id} review={review} />
-          ))}
+          {data.items.length > 0 && (
+            <div className="audit-list">
+              {data.items.map((review) => (
+                <ReviewCard key={review.id} review={review} compact />
+              ))}
+            </div>
+          )}
           {!data.items.length && (
             <p className="portfolio-empty">
               {t(
