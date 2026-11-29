@@ -1337,4 +1337,5 @@ Object.assign(english, {
   'Действительно сохранить работу?': 'Are you sure you want to save this work?',
   'Обновить жалобы': 'Refresh complaints',
   'Мои предупреждения': 'My warnings',
+  'Мои приглашения': 'My invitations',
 });

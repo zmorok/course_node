@@ -680,14 +680,9 @@ export function OwnInvitationsPage({ user }) {
     <>
       <div className="profile-page-heading">
         <div>
-          <h1>{t('Приглашения')}</h1>
-          <p className="profile-help">
-            {box === 'sent'
-              ? t('Ответы исполнителей на ваши предложения.')
-              : t('Заказчики предлагают вам свои проекты.')}
-          </p>
+          <h1>{t('Мои приглашения')}</h1>
         </div>
-        <Link className="text-link" href="/freelancers">
+        <Link className="button-link" href="/freelancers">
           {t('Найти исполнителя ↗')}
         </Link>
       </div>

@@ -885,7 +885,7 @@ footer {
 .profile-page-heading {
   display: flex;
   justify-content: space-between;
-  align-items: start;
+  align-items: center;
   gap: 24px;
   margin-bottom: 24px;
 }

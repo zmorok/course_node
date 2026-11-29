@@ -178,9 +178,9 @@ export function OrderListPage({ user }) {
     <>
       <div className="profile-page-heading">
         <div>
-          <h1>{t('Заказы')}</h1>
+          <h1>{t('Мои заказы')}</h1>
         </div>
-        <Link className="text-link" href="/projects">
+        <Link className="button-link" href="/projects">
           {t('Каталог проектов ↗')}
         </Link>
       </div>

@@ -567,7 +567,7 @@ export function MyReviewsPage({ user }) {
         <div>
           <h1>{t('Мои отзывы')}</h1>
         </div>
-        <Link className="text-link" href="/me/orders?scope=history">
+        <Link className="button-link" href="/me/orders?scope=history">
           {t('История заказов ↗')}
         </Link>
       </div>

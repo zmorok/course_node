@@ -570,7 +570,7 @@ export function ComplaintsPage({ user, complaintId }) {
           <h1>{complaintId ? t('Поданная жалоба') : t('Мои жалобы')}</h1>
         </div>
         <Link
-          className="text-link"
+          className={complaintId ? 'text-link' : 'button-link'}
           href={complaintId ? '/me/complaints' : '/me/orders?scope=history'}
         >
           {complaintId ? t('← К моим жалобам') : t('История заказов ↗')}
