@@ -2005,6 +2005,18 @@ summary {
   align-items: end;
 }
 
+.reviews-tabs-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.reviews-tabs-toolbar .invitation-tabs {
+  margin-bottom: 0;
+}
+
 .order-toolbar form,
 .order-filter {
   display: flex;

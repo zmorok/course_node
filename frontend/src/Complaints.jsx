@@ -549,11 +549,11 @@ export function ComplaintsPage({ user, complaintId }) {
     );
   }
 
-  function listUrl(nextMode = mode, page = 1) {
+  function listUrl(nextMode = mode, page = 1, nextStatus = status) {
     const next = new URLSearchParams({ mode: nextMode });
 
-    if (status) {
-      next.set('status', status);
+    if (nextStatus) {
+      next.set('status', nextStatus);
     }
 
     if (page > 1) {
@@ -567,11 +567,7 @@ export function ComplaintsPage({ user, complaintId }) {
     <>
       <div className="profile-page-heading">
         <div>
-          <p className="eyebrow">{t('Обращения к администратору')}</p>
           <h1>{complaintId ? t('Поданная жалоба') : t('Мои жалобы')}</h1>
-          <p className="profile-help">
-            {t('Здесь только ваши обращения, ход рассмотрения и итоговое обоснование.')}
-          </p>
         </div>
         <Link
           className="text-link"
@@ -593,43 +589,41 @@ export function ComplaintsPage({ user, complaintId }) {
               </Link>
             ))}
           </nav>
-          <form
-            noValidate
-            className="order-filter"
-            action="/me/complaints"
-            onSubmit={(event) => {
-              event.preventDefault();
-
-              const query = new URLSearchParams(new FormData(event.currentTarget));
-
-              if (!query.get('status')) {
-                query.delete('status');
-              }
-
-              navigate(`/me/complaints?${query}`);
-            }}
-          >
-            <input type="hidden" name="mode" value={mode} />
-            <label htmlFor="complaint-status">{t('Статус жалобы')}</label>
-            <select id="complaint-status" name="status" defaultValue={status}>
-              <option value="">{t('Все статусы')}</option>
-              {Object.entries(statuses()).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-            <button className="secondary">{t('Применить')}</button>
-          </form>
+          <div className="order-toolbar">
+            <div className="field">
+              <label htmlFor="complaint-status">{t('Статус жалобы')}</label>
+              <select
+                id="complaint-status"
+                value={status}
+                onChange={(event) => navigate(listUrl(mode, 1, event.target.value))}
+              >
+                <option value="">{t('Все статусы')}</option>
+                {Object.entries(statuses()).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button
+              className="text-button"
+              disabled={loading}
+              onClick={() => setAttempt((value) => value + 1)}
+            >
+              {t('Обновить жалобы')}
+            </button>
+          </div>
         </section>
       )}
-      <button
-        className="text-button"
-        disabled={loading}
-        onClick={() => setAttempt((value) => value + 1)}
-      >
-        {t('Обновить мои жалобы')}
-      </button>
+      {complaintId && (
+        <button
+          className="text-button"
+          disabled={loading}
+          onClick={() => setAttempt((value) => value + 1)}
+        >
+          {t('Обновить жалобу')}
+        </button>
+      )}
       {loading ? (
         <section className="profile-card" role="status">
           {t('Загружаем жалобы…')}
@@ -756,50 +750,40 @@ export function WarningsPage({ user }) {
     <>
       <div className="profile-page-heading">
         <div>
-          <p className="eyebrow">{t('Решения администратора')}</p>
-          <h1>{t('Предупреждения')}</h1>
-          <p className="profile-help">
-            {t(
-              'История предупреждений и ограничений вашего аккаунта. Этот раздел доступен только для чтения.',
-            )}
-          </p>
+          <h1>{t('Мои предупреждения')}</h1>
         </div>
-        <button
-          className="text-button"
-          disabled={loading}
-          onClick={() => setAttempt((value) => value + 1)}
-        >
-          {t('Обновить предупреждения')}
-        </button>
       </div>
       <section className="profile-card order-controls">
-        <form
-          noValidate
-          className="order-filter"
-          action="/me/warnings"
-          onSubmit={(event) => {
-            event.preventDefault();
-
-            const query = new URLSearchParams(new FormData(event.currentTarget));
-
-            if (!query.get('type')) {
-              query.delete('type');
-            }
-
-            navigate(`/me/warnings?${query}`);
-          }}
-        >
-          <label htmlFor="warning-type">{t('Тип решения')}</label>
-          <select name="type" id="warning-type" defaultValue={type}>
-            <option value="">{t('Все решения')}</option>
-            {Object.entries(types).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-          <button className="secondary">{t('Применить')}</button>
-        </form>
+        <div className="order-toolbar">
+          <div className="field">
+            <label htmlFor="warning-type">{t('Тип решения')}</label>
+            <select
+              id="warning-type"
+              value={type}
+              onChange={(event) =>
+                navigate(
+                  event.target.value
+                    ? `/me/warnings?type=${encodeURIComponent(event.target.value)}`
+                    : '/me/warnings',
+                )
+              }
+            >
+              <option value="">{t('Все решения')}</option>
+              {Object.entries(types).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button
+            className="text-button"
+            disabled={loading}
+            onClick={() => setAttempt((value) => value + 1)}
+          >
+            {t('Обновить предупреждения')}
+          </button>
+        </div>
       </section>
       {loading ? (
         <section className="profile-card" role="status">

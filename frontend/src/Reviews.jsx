@@ -565,11 +565,7 @@ export function MyReviewsPage({ user }) {
     <>
       <div className="profile-page-heading">
         <div>
-          <p className="eyebrow">{t('Работа глазами участников')}</p>
           <h1>{t('Мои отзывы')}</h1>
-          <p className="profile-help">
-            {t('Полученные и написанные отзывы в двух режимах одного аккаунта.')}
-          </p>
         </div>
         <Link className="text-link" href="/me/orders?scope=history">
           {t('История заказов ↗')}
@@ -587,27 +583,29 @@ export function MyReviewsPage({ user }) {
             </Link>
           ))}
         </nav>
-        <nav className="invitation-tabs" aria-label={t('Направление отзывов')}>
-          <Link
-            href={listUrl(mode, 'received')}
-            aria-current={direction === 'received' ? 'page' : undefined}
+        <div className="reviews-tabs-toolbar">
+          <nav className="invitation-tabs" aria-label={t('Направление отзывов')}>
+            <Link
+              href={listUrl(mode, 'received')}
+              aria-current={direction === 'received' ? 'page' : undefined}
+            >
+              {t('Полученные')}
+            </Link>
+            <Link
+              href={listUrl(mode, 'written')}
+              aria-current={direction === 'written' ? 'page' : undefined}
+            >
+              {t('Написанные')}
+            </Link>
+          </nav>
+          <button
+            className="text-button"
+            disabled={loading}
+            onClick={() => setAttempt((value) => value + 1)}
           >
-            {t('Полученные')}
-          </Link>
-          <Link
-            href={listUrl(mode, 'written')}
-            aria-current={direction === 'written' ? 'page' : undefined}
-          >
-            {t('Написанные')}
-          </Link>
-        </nav>
-        <button
-          className="text-button"
-          disabled={loading}
-          onClick={() => setAttempt((value) => value + 1)}
-        >
-          {t('Обновить мои отзывы')}
-        </button>
+            {t('Обновить отзывы')}
+          </button>
+        </div>
       </section>
       {loading ? (
         <div className="profile-card" role="status">
