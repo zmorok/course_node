@@ -34,7 +34,7 @@ function ReviewCard({ review }) {
           {review.rating} / 5
         </strong>
         <span className="order-mode">
-          {review.recipientMode === 'customer' ? t('Оценка заказчика') : t('Оценка исполнителя')}
+          {review.recipientMode === 'customer' ? t('Отзыв о заказчике') : t('Отзыв об исполнителе')}
         </span>
         {review.deletedAt && <span className="project-status">{t('Скрыт вами')}</span>}
       </div>

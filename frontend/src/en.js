@@ -1356,4 +1356,6 @@ Object.assign(english, {
     'Include materials that will help clarify the situation.',
   'Поддерживаются только изображения: PNG, JPEG, GIF, BMP и WebP':
     'Only images are supported: PNG, JPEG, GIF, BMP and WebP',
+  'Отзыв о заказчике': 'Review of customer',
+  'Отзыв об исполнителе': 'Review of freelancer',
 });
