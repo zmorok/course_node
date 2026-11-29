@@ -115,26 +115,32 @@ export function AdminAccountEditor({ user, onSaved }) {
         </div>
       )}
       {removing && (
-        <form noValidate onSubmit={remove}>
+        <form noValidate className="admin-delete-form" onSubmit={remove}>
           <fieldset disabled={busy}>
-            <p>
+            <p className="profile-help">
               {t(
                 'Аккаунт будет закрыт, сессии завершены, личные данные очищены. История заказов и аудита сохранится.',
               )}
             </p>
-            <label>
-              {t('Причина удаления')}
+            <div className="field">
+              <label htmlFor="admin-delete-reason">{t('Причина удаления')}</label>
               <textarea
+                id="admin-delete-reason"
+                className="textarea-fixed"
+                rows={3}
                 required
                 maxLength={1000}
+                placeholder={t('Укажите причину удаления аккаунта')}
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
               />
-            </label>
-            <button>{t('Подтвердить удаление')}</button>
-            <button type="button" onClick={() => setRemoving(false)}>
-              {t('Отмена')}
-            </button>
+            </div>
+            <div className="proposal-actions">
+              <button>{t('Подтвердить удаление')}</button>
+              <button type="button" className="secondary" onClick={() => setRemoving(false)}>
+                {t('Отмена')}
+              </button>
+            </div>
           </fieldset>
         </form>
       )}

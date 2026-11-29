@@ -104,6 +104,7 @@ export function createFileRepository(database) {
         { ref_project_files: { some: { parent: { status: 'OPEN', customer: client } } } },
         ...(admin
           ? [
+              { ref_profile_files: { isNot: null } },
               { ref_complaint_files: { some: {} } },
               { ref_order_files: { some: { parent: { complaints: { some: {} } } } } },
               {

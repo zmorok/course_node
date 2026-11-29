@@ -2012,6 +2012,55 @@ summary {
   margin: 0;
 }
 
+.admin-user-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.admin-user-card-details {
+  min-width: 0;
+  flex: 1;
+}
+
+.admin-user-card-avatar {
+  display: grid;
+  place-items: center;
+  width: 176px;
+  height: 176px;
+  flex: 0 0 176px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--wf-brand-subtle);
+  color: var(--wf-brand-default);
+  font-size: 54px;
+  line-height: 1;
+  font-weight: 600;
+}
+
+.admin-user-card-avatar-compact {
+  width: 112px;
+  height: 112px;
+  flex: 0 0 112px;
+  font-size: 36px;
+}
+
+.admin-user-card-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.textarea-fixed {
+  resize: none;
+}
+
+.admin-delete-form .proposal-actions {
+  margin-top: 16px;
+}
+
 .complaint-item-order {
   font-size: 15px;
   line-height: 22px;
@@ -2576,6 +2625,19 @@ pre.audit-details {
   .audit-item-meta {
     width: 100%;
     justify-content: space-between;
+  }
+
+  .admin-user-card-header {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .admin-user-card-avatar {
+    width: 96px;
+    height: 96px;
+    flex: 0 0 96px;
+    font-size: 30px;
   }
 
   .portfolio-form,

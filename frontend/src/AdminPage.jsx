@@ -56,6 +56,69 @@ const reasonNames = () => ({
 const reasonText = (value) => reasonNames()[value] ?? value;
 const name = (user) => `${user.firstName} ${user.lastName}`;
 
+function AdminAvatar({ user, className }) {
+  const isPublic = user.role === 'CLIENT' && user.status === 'ACTIVE';
+  const [src, setSrc] = useState(
+    user.avatarFileId && isPublic ? `/api/files/${user.avatarFileId}` : null,
+  );
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+
+    if (!user.avatarFileId) {
+      setSrc(null);
+
+      return undefined;
+    }
+
+    if (isPublic) {
+      setSrc(`/api/files/${user.avatarFileId}`);
+
+      return undefined;
+    }
+
+    let active = true;
+    let objectUrl = null;
+
+    api(`/files/${user.avatarFileId}`, { responseType: 'blob' })
+      .then((blob) => {
+        if (!active) {
+          return;
+        }
+
+        objectUrl = URL.createObjectURL(blob);
+        setSrc(objectUrl);
+      })
+      .catch(() => {
+        if (active) {
+          setSrc(null);
+        }
+      });
+
+    return () => {
+      active = false;
+
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [user.avatarFileId, isPublic]);
+
+  return (
+    <div className={className} aria-hidden="true">
+      {src && !failed ? (
+        <img src={src} alt="" onError={() => setFailed(true)} />
+      ) : (
+        <>
+          {user.firstName.slice(0, 1)}
+          {user.lastName.slice(0, 1)}
+        </>
+      )}
+    </div>
+  );
+}
+
 function useCommand(onSaved) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -98,11 +161,12 @@ function useCommand(onSaved) {
 }
 
 export function FilterForm({ path, fields, advancedFields = [] }) {
-  const params = new URLSearchParams(getLocation().search);
+  const search = getLocation().search;
+  const params = new URLSearchParams(search);
   const [expanded, setExpanded] = useState(false);
   const hasAdvancedActive = advancedFields.some(([key]) => Boolean(params.get(key)));
 
-  function renderField([key, label, options, type, placeholder]) {
+  function renderField([key, label, options, type, placeholder, emptyLabel]) {
     const value =
       params.get(key) ?? (key === 'sort' ? 'newest' : key === 'assignment' ? 'all' : '');
     const local =
@@ -119,7 +183,7 @@ export function FilterForm({ path, fields, advancedFields = [] }) {
         <label htmlFor={`admin-${key}`}>{label}</label>
         {options ? (
           <select id={`admin-${key}`} name={key} defaultValue={value}>
-            <option value="">{t('Все')}</option>
+            <option value="">{emptyLabel ?? t('Все')}</option>
             {options.map(([id, text]) => (
               <option key={id} value={id}>
                 {text}
@@ -142,6 +206,7 @@ export function FilterForm({ path, fields, advancedFields = [] }) {
 
   return (
     <form
+      key={search}
       noValidate
       className="admin-filters"
       action={path}
@@ -325,16 +390,7 @@ function AdminList({ kind }) {
                   <div className="admin-user-list">
                     {remote.data.items.map((item) => (
                       <article className="admin-user-row" key={item.id}>
-                        <div className="admin-user-avatar" aria-hidden="true">
-                          {item.avatarFileId ? (
-                            <img src={`/api/files/${item.avatarFileId}`} alt="" />
-                          ) : (
-                            <>
-                              {item.firstName.slice(0, 1)}
-                              {item.lastName.slice(0, 1)}
-                            </>
-                          )}
-                        </div>
+                        <AdminAvatar user={item} className="admin-user-avatar" />
                         <div className="admin-user-info">
                           <div className="admin-user-top">
                             <h2>
@@ -502,78 +558,90 @@ function AdminUser({ id }) {
         {user && (
           <>
             <section className="profile-card order-controls">
-              <h2>{name(user)}</h2>
-              <p>
-                @{user.username} · {user.email}
-              </p>
-              <p className="profile-help">
-                {user.role === 'ADMIN'
-                  ? t('Администратор')
-                  : user.status === 'BLOCKED'
-                    ? t('Клиент заблокирован')
-                    : t('Клиент активен')}
-                {t(' · Зарегистрирован ')}
-                {formatDate(user.createdAt)}
-              </p>
-              {user.phone && (
-                <p className="profile-help">
-                  {t('Контакт: ')}
-                  {user.phone}
-                </p>
-              )}
-              {user.blockReason && (
-                <div className="order-review-note">
-                  <p className="public-description">{user.blockReason}</p>
-                  <small>
-                    {t('Блокировка: ')}
-                    {formatDate(user.blockedAt)} —{' '}
-                    {user.blockedUntil ? formatDate(user.blockedUntil) : t('без конечного срока')}
-                  </small>
-                </div>
-              )}
-              {user.role !== 'ADMIN' && (
-                <>
-                  <p className="profile-help">
-                    {t('Оценки: заказчик ')}
-                    {user.customerRating ?? '—'}
-                    {t(', исполнитель ')}
-                    {user.freelancerRating ?? '—'}
+              <div className="admin-user-card-header">
+                <div className="admin-user-card-details">
+                  <h2>{name(user)}</h2>
+                  <p>
+                    @{user.username} · {user.email}
                   </p>
-                  <Link className="text-link" href={`/admin/complaints?userId=${id}`}>
-                    {t('Все жалобы с участием клиента ↗')}
-                  </Link>
-                </>
-              )}
-              <ErrorMessage error={command.error} />
-              <p role="status" className="save-message">
-                {t(command.message)}
-              </p>
-              {user.role === 'CLIENT' && (
-                <>
-                  <div className="proposal-actions">
-                    <button
-                      className="secondary"
-                      disabled={command.busy}
-                      onClick={() => {
-                        setDraft({ type: 'WARNING', reason: '', expiresAt: '' });
-                        setConfirmUnblock(false);
-                      }}
-                    >
-                      {t('Применить меру')}
-                    </button>
-                    {user.status === 'BLOCKED' && (
+                  <p className="profile-help">
+                    {user.role === 'ADMIN'
+                      ? t('Администратор')
+                      : user.status === 'BLOCKED'
+                        ? t('Клиент заблокирован')
+                        : t('Клиент активен')}
+                    {t(' · Зарегистрирован ')}
+                    {formatDate(user.createdAt)}
+                  </p>
+                  {user.phone && (
+                    <p className="profile-help">
+                      {t('Контакт: ')}
+                      {user.phone}
+                    </p>
+                  )}
+                  {user.blockReason && (
+                    <div className="order-review-note">
+                      <p className="public-description">{user.blockReason}</p>
+                      <small>
+                        {t('Блокировка: ')}
+                        {formatDate(user.blockedAt)} —{' '}
+                        {user.blockedUntil
+                          ? formatDate(user.blockedUntil)
+                          : t('без конечного срока')}
+                      </small>
+                    </div>
+                  )}
+                  {user.role !== 'ADMIN' && (
+                    <>
+                      <p className="profile-help">
+                        {t('Оценки: заказчик ')}
+                        {user.customerRating ?? '—'}
+                        {t(', исполнитель ')}
+                        {user.freelancerRating ?? '—'}
+                      </p>
+                      <Link className="text-link" href={`/admin/complaints?userId=${id}`}>
+                        {t('Все жалобы с участием клиента ↗')}
+                      </Link>
+                    </>
+                  )}
+                  <ErrorMessage error={command.error} />
+                  <p role="status" className="save-message">
+                    {t(command.message)}
+                  </p>
+                  {user.role === 'CLIENT' && (
+                    <div className="proposal-actions">
                       <button
-                        className="text-button"
+                        className="secondary"
                         disabled={command.busy}
                         onClick={() => {
-                          setConfirmUnblock(true);
-                          setDraft(null);
+                          setDraft({ type: 'WARNING', reason: '', expiresAt: '' });
+                          setConfirmUnblock(false);
                         }}
                       >
-                        {t('Разблокировать')}
+                        {t('Применить меру')}
                       </button>
-                    )}
-                  </div>
+                      {user.status === 'BLOCKED' && (
+                        <button
+                          className="text-button"
+                          disabled={command.busy}
+                          onClick={() => {
+                            setConfirmUnblock(true);
+                            setDraft(null);
+                          }}
+                        >
+                          {t('Разблокировать')}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+                <AdminAvatar
+                  user={user}
+                  className={`admin-user-card-avatar${user.role === 'ADMIN' ? ' admin-user-card-avatar-compact' : ''}`}
+                />
+              </div>
+              {user.role === 'CLIENT' && (
+                <>
                   {draft && (
                     <form
                       noValidate

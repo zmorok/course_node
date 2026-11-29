@@ -23,6 +23,7 @@ const userData = ({ profile, ...row }, now) => ({
   ...row,
   ...profile,
   id: row.id,
+  avatar_file_id: profile?.avatar?.file_id ?? null,
   status:
     row.status === 'BLOCKED' && (!row.blocked_until || row.blocked_until > now)
       ? 'BLOCKED'
@@ -52,7 +53,11 @@ export function createAdminRepository(database) {
       if (query.status === 'ACTIVE')
         where.OR = [{ status: 'ACTIVE' }, { blocked_until: { lte: now } }];
 
-      const options = { where, include: { profile: true }, orderBy: newest };
+      const options = {
+        where,
+        include: { profile: { include: { avatar: true } } },
+        orderBy: newest,
+      };
 
       if (query.search || query.sort === 'name') {
         let rows = (await database.users.findMany(options)).map((row) => userData(row, now));
@@ -86,7 +91,10 @@ export function createAdminRepository(database) {
 
     // метод получения аккаунта с профилем, рейтингами и актуальным состоянием блокировки
     async user(id) {
-      const row = await database.users.findUnique({ where: { id }, include: { profile: true } });
+      const row = await database.users.findUnique({
+        where: { id },
+        include: { profile: { include: { avatar: true } } },
+      });
 
       if (!row?.profile) return undefined;
 
