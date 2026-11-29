@@ -36,8 +36,9 @@ docker compose up --build -d --wait --remove-orphans
 - [Каталог открытых проектов](http://localhost:5173/projects).
 - [Поиск исполнителей](http://localhost:5173/freelancers).
 - [Свои заказы](http://localhost:5173/me/orders) – после входа как CLIENT.
-- [Проверка backend и БД](http://localhost:3000/api/health).
+- [Проверка backend и БД](http://localhost:13000/api/health).
 - [Проверка API через Nginx](http://localhost:5173/api/health).
+- PostgreSQL для DataGrip – `127.0.0.1:55432`, БД и пользователь `workify`, пароль `POSTGRES_PASSWORD` из `.env`.
 
 Стек Docker Compose называется `workify_course`, контейнеры – `postgres_course`, `backend_course` и `proxy_course`, образ бэкенда – `workify_course_backend`.
 
@@ -85,7 +86,7 @@ Smoke-проверка сборки, API, сохранности volumes и во
 node scripts/test-infrastructure.mjs
 ```
 
-Скрипт использует `compose.yaml` вместе с локальным файлом дополнений `compose-test.yaml`. При отсутствии этот файл создаётся автоматически и исключается из Git. Для тестов нужен Docker Compose 2.24.4 или новее. Тестовые имена контейнеров, БД, случайные порты и отдельная сборка фронтенда заданы в дополнениях; обычный запуск приложения использует только `compose.yaml`.
+Скрипт использует `compose.yaml` вместе с локальным файлом дополнений `compose-test.yaml`. При отсутствии этот файл создаётся автоматически и исключается из Git. Для тестов нужен Docker Compose 2.24.4 или новее. Тестовые имена контейнеров, БД, случайные порты и отдельная сборка фронтенда заданы в дополнениях. При обычном запуске Compose также читает `compose.override.yaml`, который публикует PostgreSQL на локальном порту 55432.
 
 Перед созданием контейнеров скрипт проверяет, что имена и тома принадлежат временному проекту `workify-smoke-*`, порты назначаются автоматически, а Nginx читает тестовую сборку. Рабочие контейнеры и тома `workify` не используются. После проверок удаляются только ресурсы этого временного проекта.
 
