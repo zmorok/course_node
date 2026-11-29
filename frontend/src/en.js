@@ -1341,4 +1341,7 @@ Object.assign(english, {
   'Мои уведомления': 'My notifications',
   'Обновить': 'Refresh',
   'Всего: {0}': 'Total: {0}',
+  'Профиль': 'Profile',
+  'Проекты': 'Projects',
+  'Отклики': 'Proposals',
 });

@@ -12,7 +12,7 @@ const publicItems = () => [
 function workspaceItems(user) {
   return user?.role === 'ADMIN'
     ? [
-        ['/me/profile', t('Мой профиль'), 'user'],
+        ['/me/profile', t('Профиль'), 'user'],
         ['/admin/users', t('Пользователи'), 'user'],
         ['/admin/users/new', t('Создать пользователя'), 'plus'],
         ['/admin/complaints', t('Жалобы'), 'exclamation-circle'],
@@ -21,9 +21,9 @@ function workspaceItems(user) {
         ['/', t('Аккаунт'), 'cog-6-tooth'],
       ]
     : [
-        ['/me/profile', t('Мой профиль'), 'user'],
-        ['/me/projects', t('Мои проекты'), 'folder'],
-        ['/me/proposals', t('Мои отклики'), 'document-text'],
+        ['/me/profile', t('Профиль'), 'user'],
+        ['/me/projects', t('Проекты'), 'folder'],
+        ['/me/proposals', t('Отклики'), 'document-text'],
         ['/me/invitations', t('Приглашения'), 'paper-clip'],
         ['/me/orders', t('Заказы'), 'archive-box'],
         ['/me/reviews', t('Отзывы'), 'star'],
