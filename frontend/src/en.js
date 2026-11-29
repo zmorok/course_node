@@ -1338,4 +1338,7 @@ Object.assign(english, {
   'Обновить жалобы': 'Refresh complaints',
   'Мои предупреждения': 'My warnings',
   'Мои приглашения': 'My invitations',
+  'Мои уведомления': 'My notifications',
+  'Обновить': 'Refresh',
+  'Всего: {0}': 'Total: {0}',
 });

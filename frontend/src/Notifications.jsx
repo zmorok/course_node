@@ -104,38 +104,36 @@ export function NotificationsPage() {
     <>
       <div className="profile-page-heading">
         <div>
-          <p className="eyebrow">{t('События рабочего пространства')}</p>
-          <h1>{t('Уведомления')}</h1>
-          <p className="profile-help">
-            {t('Отклики, приглашения, работа над заказами и решения по жалобам.')}
-          </p>
+          <h1>{t('Мои уведомления')}</h1>
         </div>
-        <button
-          className="secondary"
-          disabled={busy}
-          onClick={() => remote.reload().catch(() => {})}
-        >
-          {t('Обновить список')}
-        </button>
       </div>
       <section className="profile-card">
-        <nav className="invitation-tabs" aria-label={t('Фильтр уведомлений')}>
-          {[
-            ['all', t('Все')],
-            ['unread', t('Непрочитанные')],
-            ['read', t('Прочитанные')],
-          ].map(([id, label]) => (
-            <Link
-              key={id}
-              className="text-link"
-              href={`/me/notifications?read=${id}`}
-              aria-current={filter === id ? 'page' : undefined}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <div className="proposal-actions">
+        <div className="reviews-tabs-toolbar">
+          <nav className="invitation-tabs" aria-label={t('Фильтр уведомлений')}>
+            {[
+              ['all', t('Все')],
+              ['unread', t('Непрочитанные')],
+              ['read', t('Прочитанные')],
+            ].map(([id, label]) => (
+              <Link
+                key={id}
+                className="text-link"
+                href={`/me/notifications?read=${id}`}
+                aria-current={filter === id ? 'page' : undefined}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <button
+            className="text-button"
+            disabled={busy}
+            onClick={() => remote.reload().catch(() => {})}
+          >
+            {t('Обновить')}
+          </button>
+        </div>
+        <div className="notifications-meta-row">
           <p className="profile-help">
             {remote.data
               ? t('Непрочитанных: {0}', [remote.data.unreadCount])
@@ -159,6 +157,9 @@ export function NotificationsPage() {
       <RemoteState remote={remote}>
         {remote.data && (
           <section className="profile-card">
+            <p className="profile-help" role="status">
+              {t('Всего: {0}', [remote.data.total])}
+            </p>
             {!remote.data.total && (
               <div className="portfolio-empty">
                 <h2>
@@ -167,36 +168,52 @@ export function NotificationsPage() {
                 <p>{t('Новые события появятся здесь автоматически.')}</p>
               </div>
             )}
-            {remote.data.items.map((item) => (
-              <article
-                className={`complaint-card notification-card ${!item.readAt ? 'notification-unread' : ''}`}
-                key={item.id}
-              >
-                <div className="project-card-top">
-                  <h2>{notificationTitle(item)}</h2>
-                  <span className="project-status">
-                    {item.readAt ? t('Прочитано') : t('Новое')}
-                  </span>
-                </div>
-                <p className="profile-help">{new Date(item.createdAt).toLocaleString(locale())}</p>
-                <div className="proposal-actions">
-                  {item.href && (
-                    <Link className="text-link" href={item.href}>
-                      {t('Открыть событие →')}
-                    </Link>
-                  )}
-                  {!item.readAt && (
-                    <button
-                      className="text-button"
-                      disabled={busy}
-                      onClick={() => mark(`/me/notifications/${item.id}/read`)}
-                    >
-                      {t('Отметить прочитанным')}
-                    </button>
-                  )}
-                </div>
-              </article>
-            ))}
+            {remote.data.items.length > 0 && (
+              <div className="audit-list">
+                {remote.data.items.map((item) => (
+                  <details
+                    className={`audit-item compact-entry-item notification-item${!item.readAt ? ' notification-unread' : ''}`}
+                    key={item.id}
+                  >
+                    <summary className="audit-item-summary">
+                      <span className="audit-item-main">
+                        <span className="audit-item-title">{notificationTitle(item)}</span>
+                        <span className="project-status audit-item-badge">
+                          {item.readAt ? t('Прочитано') : t('Новое')}
+                        </span>
+                      </span>
+                      <span className="audit-item-meta">
+                        <span className="audit-item-date">
+                          {new Date(item.createdAt).toLocaleString(locale())}
+                        </span>
+                        <Icon name="chevron-down" className="audit-item-chevron" />
+                      </span>
+                    </summary>
+                    <div className="audit-item-body">
+                      <p className="profile-help">
+                        {new Date(item.createdAt).toLocaleString(locale())}
+                      </p>
+                      <div className="proposal-actions">
+                        {item.href && (
+                          <Link className="text-link" href={item.href}>
+                            {t('Открыть событие →')}
+                          </Link>
+                        )}
+                        {!item.readAt && (
+                          <button
+                            className="text-button"
+                            disabled={busy}
+                            onClick={() => mark(`/me/notifications/${item.id}/read`)}
+                          >
+                            {t('Отметить прочитанным')}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </details>
+                ))}
+              </div>
+            )}
             <Pages data={remote.data} onPage={listPage} />
           </section>
         )}
