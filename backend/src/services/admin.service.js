@@ -30,6 +30,7 @@ const toUserDto = (row) => ({
   description: row.description,
   firstName: row.first_name,
   lastName: row.last_name,
+  avatarFileId: row.avatar_file_id ?? null,
   headline: row.headline,
   phone: row.phone,
   createdAt: row.created_at,

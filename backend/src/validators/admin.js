@@ -24,6 +24,7 @@ export const adminUserQuery = object(
 
 const queue = object(
   {
+    search: search(),
     id: optional(uuid()),
     status: optional(oneOf(['NEW', 'IN_REVIEW', 'RESOLVED', 'REJECTED'])),
     reporter: search(),

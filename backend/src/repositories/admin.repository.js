@@ -128,6 +128,7 @@ export function createAdminRepository(database) {
     // метод получения очереди жалоб с фильтрами по заказу, участникам и назначению
     async queue(actorId, query) {
       const where = {};
+      const and = [];
 
       for (const [key, col] of Object.entries({
         id: 'id',
@@ -146,11 +147,49 @@ export function createAdminRepository(database) {
 
       if (query.reason) where.reason = contains(query.reason);
 
-      if (query.userId) where.OR = [{ reporter_id: query.userId }, { target_id: query.userId }];
+      if (query.userId)
+        and.push({ OR: [{ reporter_id: query.userId }, { target_id: query.userId }] });
 
-      if (query.assignment === 'mine') where.AND = [{ assigned_admin_id: actorId }];
+      if (query.assignment === 'mine') and.push({ assigned_admin_id: actorId });
 
-      if (query.assignment === 'unassigned') where.AND = [{ assigned_admin_id: null }];
+      if (query.assignment === 'unassigned') and.push({ assigned_admin_id: null });
+
+      if (query.search) {
+        const term = query.search.trim();
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(term);
+
+        if (isUuid) {
+          and.push({
+            OR: [
+              { id: term },
+              { order_id: term },
+              { assigned_admin_id: term },
+              { reporter_id: term },
+              { target_id: term },
+              { order: { project_id: term } },
+              { order: { project: { category_id: term } } },
+            ],
+          });
+        } else {
+          const login = term.startsWith('@') ? term.slice(1) : term;
+
+          and.push({
+            OR: [
+              { reason: contains(term) },
+              { description: contains(term) },
+              { order: { title_snapshot: contains(term) } },
+              { reporter: { username: contains(login) } },
+              { target: { username: contains(login) } },
+              { reporter: { profile: { first_name: contains(term) } } },
+              { reporter: { profile: { last_name: contains(term) } } },
+              { target: { profile: { first_name: contains(term) } } },
+              { target: { profile: { last_name: contains(term) } } },
+            ],
+          });
+        }
+      }
+
+      if (and.length) where.AND = and;
 
       if (query.createdFrom || query.createdTo)
         where.created_at = {

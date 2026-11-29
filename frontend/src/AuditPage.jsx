@@ -45,11 +45,7 @@ const entities = () => ({
   portfolio: t('Портфолио'),
 });
 const fields = () => [
-  ['search', t('Поиск по участнику, действию или объекту')],
-  ['actorId', t('ID автора действия')],
-  ['action', t('Код действия')],
-  ['entityType', t('Тип объекта')],
-  ['entityId', t('ID объекта')],
+  ['search', t('Поиск'), null, 'text', t('Участник, действие или объект')],
   ['createdFrom', t('Дата с'), null, 'datetime-local'],
   ['createdTo', t('Дата до'), null, 'datetime-local'],
   [
@@ -60,6 +56,12 @@ const fields = () => [
       ['oldest', t('Сначала старые')],
     ],
   ],
+];
+const advancedFields = () => [
+  ['actorId', t('ID автора действия')],
+  ['action', t('Код действия')],
+  ['entityType', t('Тип объекта')],
+  ['entityId', t('ID объекта')],
 ];
 
 function AuditList() {
@@ -179,7 +181,7 @@ function AuditList() {
               setShowArchive(true);
             }}
           />
-          <FilterForm path="/admin/audit" fields={fields()} />
+          <FilterForm path="/admin/audit" fields={fields()} advancedFields={advancedFields()} />
         </aside>
       </div>
     </>
