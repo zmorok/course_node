@@ -25,11 +25,9 @@ export function PasswordChange() {
     }
 
     if (!valid || passwordsMismatch) {
-      setError({
-        message: uiMessage(
-          passwordsMismatch ? 'Новые пароли не совпадают' : 'Проверьте заполнение полей',
-        ),
-      });
+      if (passwordsMismatch) {
+        setError({ message: uiMessage('Новые пароли не совпадают') });
+      }
 
       return;
     }

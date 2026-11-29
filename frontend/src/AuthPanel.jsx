@@ -107,15 +107,7 @@ export function AuthPanel({ onAuthenticate, restoring, notice }) {
     }
 
     if (details.length > 0) {
-      const onlyMismatch =
-        mismatch && details.length === 1 && details[0].field === 'body.confirmPassword';
-
-      setProblem({
-        message: onlyMismatch
-          ? uiMessage('Пароли не совпадают')
-          : uiMessage('Проверьте заполнение полей'),
-        details,
-      });
+      setProblem({ fieldOnly: true, details });
 
       return;
     }
@@ -168,7 +160,7 @@ export function AuthPanel({ onAuthenticate, restoring, notice }) {
         <p role="status">{t('Восстанавливаем сессию…')}</p>
       ) : (
         <>
-          <ErrorMessage error={problem} />
+          {!problem?.fieldOnly && <ErrorMessage error={problem} />}
           {!problem && notice && (
             <p className="form-notice" role="status">
               {t(notice)}
