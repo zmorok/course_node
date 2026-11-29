@@ -21,6 +21,7 @@ const environment = {
   APP_DB_PASSWORD: randomBytes(32).toString('hex'),
   AUTH_JWT_SECRET: randomBytes(32).toString('hex'),
   AUTH_COOKIE_SECURE: 'false',
+  POSTGRES_PORT: '0',
   WORKIFY_BUNDLE_DIR: bundleDirectory,
 };
 const prefix = ['compose', '--project-name', project, '--env-file', '.env.example',

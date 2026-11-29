@@ -10,6 +10,8 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-workify}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set database password in .env}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set app password in .env}
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-55432}:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
