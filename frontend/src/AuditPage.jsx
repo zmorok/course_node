@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { AuditTransfer, ImportedAudit } from './AuditTransfer.jsx';
 import { FilterForm } from './AdminPage.jsx';
 import { Pages, listPage, useRemote, RemoteState } from './Ui.jsx';
+import { Icon } from './Icon.jsx';
 
 const labels = () => ({
   AUTH_REGISTERED: t('Регистрация'),
@@ -62,7 +63,13 @@ const fields = () => [
 ];
 
 function AuditList() {
-  const remote = useRemote(`/admin/audit${getLocation().search}`);
+  const params = new URLSearchParams(getLocation().search);
+
+  if (!params.has('pageSize')) {
+    params.set('pageSize', '24');
+  }
+
+  const remote = useRemote(`/admin/audit?${params}`);
   const [showArchive, setShowArchive] = useState(false);
   const [archiveVersion, setArchiveVersion] = useState(0);
 
@@ -86,55 +93,74 @@ function AuditList() {
                   {t('Найдено событий: ')}
                   {remote.data.total}
                 </p>
-                {remote.data.items.map((item) => (
-                  <article className="complaint-card" key={item.id}>
-                    <div className="project-card-top">
-                      <h2>{labels()[item.action] ?? item.action}</h2>
-                      <span className="project-status">
-                        {entities()[item.entityType] ?? item.entityType}
-                      </span>
-                    </div>
-                    <p className="profile-help">
-                      {new Date(item.createdAt).toLocaleString(locale())} ·{' '}
-                      {item.actor ? (
-                        <Link className="text-link" href={`/admin/users/${item.actor.id}`}>
-                          {item.actor.firstName} {item.actor.lastName} · @{item.actor.username}
-                        </Link>
-                      ) : (
-                        t('Система')
-                      )}
-                    </p>
-                    <p className="profile-help">
-                      {t('Код: ')}
-                      {item.action}
-                      {t(' · Объект: ')}
-                      {item.entityId ?? '—'}
-                    </p>
-                    {item.ip && (
-                      <p className="profile-help">
-                        {t('Адрес соединения: ')}
-                        {item.ip}
-                      </p>
-                    )}
-                    <details className="audit-details">
-                      <summary>{t('Данные события')}</summary>
-                      {item.oldData && (
-                        <>
-                          <h3>{t('До изменения')}</h3>
-                          <pre>{JSON.stringify(item.oldData, null, 2)}</pre>
-                        </>
-                      )}
-                      {item.newData && (
-                        <>
-                          <h3>{t('После изменения')}</h3>
-                          <pre>{JSON.stringify(item.newData, null, 2)}</pre>
-                        </>
-                      )}
-                      <h3>{t('Дополнительные данные')}</h3>
-                      <pre>{JSON.stringify(item.metadata, null, 2)}</pre>
+                <div className="audit-list">
+                  {remote.data.items.map((item) => (
+                    <details className="audit-item" key={item.id}>
+                      <summary className="audit-item-summary">
+                        <span className="audit-item-main">
+                          <span className="audit-item-title">
+                            {labels()[item.action] ?? item.action}
+                          </span>
+                          <span className="project-status audit-item-badge">
+                            {entities()[item.entityType] ?? item.entityType}
+                          </span>
+                        </span>
+                        <span className="audit-item-meta">
+                          <span className="audit-item-actor">
+                            {item.actor
+                              ? `${item.actor.firstName} ${item.actor.lastName}`
+                              : t('Система')}
+                          </span>
+                          <span className="audit-item-date">
+                            {new Date(item.createdAt).toLocaleString(locale())}
+                          </span>
+                          <Icon name="chevron-down" className="audit-item-chevron" />
+                        </span>
+                      </summary>
+                      <div className="audit-item-body">
+                        <p className="profile-help">
+                          {new Date(item.createdAt).toLocaleString(locale())} ·{' '}
+                          {item.actor ? (
+                            <Link className="text-link" href={`/admin/users/${item.actor.id}`}>
+                              {item.actor.firstName} {item.actor.lastName} · @{item.actor.username}
+                            </Link>
+                          ) : (
+                            t('Система')
+                          )}
+                        </p>
+                        <p className="profile-help">
+                          {t('Код: ')}
+                          {item.action}
+                          {t(' · Объект: ')}
+                          {item.entityId ?? '—'}
+                        </p>
+                        {item.ip && (
+                          <p className="profile-help">
+                            {t('Адрес соединения: ')}
+                            {item.ip}
+                          </p>
+                        )}
+                        <details className="audit-details">
+                          <summary>{t('Данные события')}</summary>
+                          {item.oldData && (
+                            <>
+                              <h3>{t('До изменения')}</h3>
+                              <pre>{JSON.stringify(item.oldData, null, 2)}</pre>
+                            </>
+                          )}
+                          {item.newData && (
+                            <>
+                              <h3>{t('После изменения')}</h3>
+                              <pre>{JSON.stringify(item.newData, null, 2)}</pre>
+                            </>
+                          )}
+                          <h3>{t('Дополнительные данные')}</h3>
+                          <pre>{JSON.stringify(item.metadata, null, 2)}</pre>
+                        </details>
+                      </div>
                     </details>
-                  </article>
-                ))}
+                  ))}
+                </div>
                 {!remote.data.total && (
                   <p className="portfolio-empty">{t('По выбранным фильтрам событий нет.')}</p>
                 )}

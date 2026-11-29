@@ -704,9 +704,13 @@ function ComplaintContext({ id }) {
                         </Link>
                       </p>
                     ))}
-                    {item.files.map((file) => (
-                      <FileLink key={file.id} file={file} privateFile />
-                    ))}
+                    {item.files.length > 0 && (
+                      <div className="attachment-preview-list">
+                        {item.files.map((file) => (
+                          <FileLink key={file.id} file={file} privateFile preview />
+                        ))}
+                      </div>
+                    )}
                   </>
                 ) : section === 'deadline-requests' ? (
                   <>
@@ -842,9 +846,13 @@ function AdminComplaint({ id, user }) {
                 />
               </p>
               <p className="public-description">{c.description}</p>
-              {c.files.map((file) => (
-                <FileLink key={file.id} file={file} privateFile />
-              ))}
+              {c.files.length > 0 && (
+                <div className="attachment-preview-list">
+                  {c.files.map((file) => (
+                    <FileLink key={file.id} file={file} privateFile preview />
+                  ))}
+                </div>
+              )}
               {c.resolutionNote && (
                 <div className="order-review-note">
                   <strong>{t('Итог рассмотрения')}</strong>
@@ -991,9 +999,13 @@ function AdminComplaint({ id, user }) {
                   {formatDate(data.order.completedAt)}
                 </p>
               )}
-              {data.order.files.map((file) => (
-                <FileLink key={file.id} file={file} privateFile />
-              ))}
+              {data.order.files.length > 0 && (
+                <div className="attachment-preview-list">
+                  {data.order.files.map((file) => (
+                    <FileLink key={file.id} file={file} privateFile preview />
+                  ))}
+                </div>
+              )}
               <h3>
                 {data.order.source.type === 'proposal'
                   ? t('Принятый отклик')
@@ -1022,9 +1034,13 @@ function AdminComplaint({ id, user }) {
                   {t(' · Желаемый срок: ')}
                   {formatDate(data.project.desired_deadline_at)}
                 </p>
-                {data.project.files.map((file) => (
-                  <FileLink key={file.id} file={file} privateFile />
-                ))}
+                {data.project.files.length > 0 && (
+                  <div className="attachment-preview-list">
+                    {data.project.files.map((file) => (
+                      <FileLink key={file.id} file={file} privateFile preview />
+                    ))}
+                  </div>
+                )}
               </details>
               <div className="proposal-actions">
                 <UserLink user={data.customer} />

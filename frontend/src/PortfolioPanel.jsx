@@ -1,11 +1,15 @@
 import { Link } from './Navigation.jsx';
 import { uiMessage, t, locale } from './i18n.js';
 import { ErrorMessage } from './Ui.jsx';
+import { Icon } from './Icon.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
 import { uploadFile as upload } from './files.js';
 
 const accept = '.png,.jpg,.jpeg,.webp,.gif,.bmp,.pdf,.txt,.docx,.zip,.mp4';
+const imageName = /\.(png|jpe?g|webp|gif|bmp)$/i;
+const textName = /\.(txt|md|log|csv|json)$/i;
+const videoName = /\.(mp4|webm|mov)$/i;
 const sizeLabel = (size) =>
   size < 1024 * 1024
     ? t('{0} КБ', [Math.max(1, Math.ceil(size / 1024))])
@@ -19,9 +23,62 @@ const empty = () => ({
   files: [],
 });
 
-export function FileLink({ file, privateFile = false }) {
+export function FileLink({ file, privateFile = false, preview = false }) {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [thumbUrl, setThumbUrl] = useState(null);
+  const [textSnippet, setTextSnippet] = useState('');
+  const isImage = Boolean(
+    file.mimeType?.startsWith('image/') || imageName.test(file.originalName ?? ''),
+  );
+  const isText = Boolean(
+    file.mimeType?.startsWith('text/') || textName.test(file.originalName ?? ''),
+  );
+  const isVideo = Boolean(
+    file.mimeType?.startsWith('video/') || videoName.test(file.originalName ?? ''),
+  );
+
+  useEffect(() => {
+    if (!preview || (!isImage && !isText)) {
+      return;
+    }
+
+    if (isImage && !privateFile) {
+      setThumbUrl(`/api/files/${file.id}`);
+
+      return;
+    }
+
+    let active = true;
+    let objectUrl = null;
+
+    api(`/files/${file.id}`, { responseType: 'blob' })
+      .then(async (blob) => {
+        if (!active) {
+          return;
+        }
+
+        if (isImage) {
+          objectUrl = URL.createObjectURL(blob);
+          setThumbUrl(objectUrl);
+        } else if (isText) {
+          const text = (await blob.text()).replace(/\s+/g, ' ').trim();
+
+          if (active && text) {
+            setTextSnippet(text.length > 140 ? `${text.slice(0, 140)}…` : text);
+          }
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [file.id, isImage, isText, preview, privateFile]);
 
   async function download(event) {
     if (!privateFile) {
@@ -46,6 +103,41 @@ export function FileLink({ file, privateFile = false }) {
     } finally {
       setBusy(false);
     }
+  }
+
+  if (preview) {
+    return (
+      <div className={`attachment-preview${isImage ? ' attachment-preview-image' : ''}`}>
+        <Link
+          className="attachment-preview-link"
+          href={`/api/files/${file.id}`}
+          target={privateFile ? undefined : '_blank'}
+          rel="noopener noreferrer"
+          onClick={download}
+          aria-disabled={busy}
+        >
+          {isImage ? (
+            <span className="attachment-thumb">
+              {thumbUrl ? <img src={thumbUrl} alt={file.originalName} /> : <Icon name="photo" />}
+            </span>
+          ) : (
+            <span className="attachment-file-icon" aria-hidden="true">
+              <Icon name={isVideo ? 'film' : 'document-text'} />
+            </span>
+          )}
+          <span className="attachment-preview-meta">
+            <span className="attachment-preview-name">
+              {busy ? t('Загружаем…') : file.originalName}
+            </span>
+            <small>{sizeLabel(file.sizeBytes)}</small>
+            {!isImage && textSnippet && (
+              <span className="attachment-text-snippet">{textSnippet}</span>
+            )}
+          </span>
+        </Link>
+        <ErrorMessage error={error} />
+      </div>
+    );
   }
 
   return (

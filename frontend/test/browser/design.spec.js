@@ -480,10 +480,12 @@ for (const width of [1440, 768, 390, 320]) {
         await expect(page.getByRole('alert')).toHaveCount(0);
 
         if (path === '/admin/audit') {
+          await page.locator('.audit-item > summary').first().click();
           await page
             .getByText(preferences.language === 'ru' ? 'Данные события' : 'Event data', {
               exact: true,
             })
+            .first()
             .click();
         }
 

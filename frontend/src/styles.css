@@ -1170,6 +1170,106 @@ summary {
   color: var(--wf-text-muted);
 }
 
+.attachment-preview-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+
+.attachment-preview {
+  min-width: 0;
+}
+
+.attachment-preview-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--wf-border-default);
+  border-radius: 10px;
+  background: var(--wf-surface-subtle);
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.attachment-preview-link:hover {
+  border-color: var(--wf-brand-default);
+  background: var(--wf-brand-subtle);
+  color: var(--wf-text-primary);
+}
+
+.attachment-thumb,
+.attachment-file-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--wf-border-default);
+  background: var(--wf-surface-card);
+  color: var(--wf-brand-default);
+}
+
+.attachment-thumb {
+  width: 56px;
+  height: 44px;
+}
+
+.attachment-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.attachment-file-icon {
+  width: 40px;
+  height: 40px;
+}
+
+.attachment-file-icon .icon,
+.attachment-thumb .icon {
+  width: 20px;
+  height: 20px;
+  flex-basis: 20px;
+}
+
+.attachment-preview-meta {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.attachment-preview-name {
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--wf-brand-default);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attachment-preview-meta small {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--wf-text-muted);
+}
+
+.attachment-text-snippet {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--wf-text-secondary);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
 .file-choice {
   display: block;
   margin: 8px 0;
@@ -1890,6 +1990,104 @@ summary {
   min-width: 0;
 }
 
+.audit-list {
+  display: grid;
+  border-top: 1px solid var(--wf-border-default);
+  margin-top: 8px;
+}
+
+.audit-item {
+  border-bottom: 1px solid var(--wf-border-default);
+  min-width: 0;
+}
+
+.audit-item-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 8px;
+  margin: 0 -8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.audit-item-summary::-webkit-details-marker {
+  display: none;
+}
+
+.audit-item-summary:hover {
+  background: var(--wf-surface-subtle);
+}
+
+.audit-item-main {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-width: 0;
+}
+
+.audit-item-title {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--wf-text-primary);
+}
+
+.audit-item-badge {
+  padding: 2px 8px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.audit-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--wf-text-secondary);
+}
+
+.audit-item-actor {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.audit-item-date {
+  color: var(--wf-text-muted);
+  white-space: nowrap;
+}
+
+.audit-item-chevron {
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
+  color: var(--wf-text-muted);
+  transition: transform 0.15s ease;
+}
+
+.audit-item[open] > .audit-item-summary .audit-item-chevron {
+  transform: rotate(180deg);
+}
+
+.audit-item-body {
+  padding: 6px 0 14px;
+}
+
+.audit-item-body .profile-help {
+  margin-bottom: 6px;
+}
+
+.audit-details {
+  margin-top: 8px;
+}
+
 .audit-details pre,
 pre.audit-details {
   max-width: 100%;
@@ -2265,6 +2463,21 @@ pre.audit-details {
 
   .attachment-row {
     flex-wrap: wrap;
+  }
+
+  .attachment-preview-list {
+    grid-template-columns: 1fr;
+  }
+
+  .audit-item-summary {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .audit-item-meta {
+    width: 100%;
+    justify-content: space-between;
   }
 
   .portfolio-form,

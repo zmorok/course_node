@@ -5,15 +5,15 @@ import { api } from './api.js';
 import { ErrorMessage } from './Ui.jsx';
 
 const fields = () => [
-  ['firstName', t('Имя'), 100],
-  ['lastName', t('Фамилия'), 100],
-  ['middleName', t('Отчество'), 100],
-  ['username', t('Имя пользователя'), 40],
-  ['email', 'Email', 254, 'email'],
-  ['phone', t('Телефон'), 30],
-  ['headline', t('Специализация'), 200],
-  ['city', t('Город'), 100],
-  ['country', t('Страна'), 100],
+  ['firstName', t('Имя'), 100, 'text', t('Введите имя')],
+  ['lastName', t('Фамилия'), 100, 'text', t('Введите фамилию')],
+  ['middleName', t('Отчество'), 100, 'text', t('Введите отчество')],
+  ['username', t('Имя пользователя'), 40, 'text', t('a-z, 0-9, _, от 3 симв.')],
+  ['email', 'Email', 254, 'email', 'name@example.com'],
+  ['phone', t('Телефон'), 30, 'tel', '+375 29 000-00-00'],
+  ['headline', t('Специализация'), 200, 'text', t('Например, Frontend-разработчик')],
+  ['city', t('Город'), 100, 'text', t('Введите город')],
+  ['country', t('Страна'), 100, 'text', t('Введите страну')],
 ];
 
 export function AdminAccountEditor({ user, onSaved }) {
@@ -142,12 +142,13 @@ export function AdminAccountEditor({ user, onSaved }) {
         <form noValidate onSubmit={save}>
           <fieldset disabled={busy}>
             <div className={creating ? 'profile-fields admin-create-fields' : 'profile-fields'}>
-              {fields().map(([key, label, max, type = 'text']) => (
+              {fields().map(([key, label, max, type = 'text', placeholder]) => (
                 <div className="field" key={key}>
                   <label htmlFor={`admin-edit-${key}`}>{label}</label>
                   <input
                     id={`admin-edit-${key}`}
                     type={type}
+                    placeholder={placeholder}
                     maxLength={max}
                     required={['firstName', 'lastName', 'email', 'username'].includes(key)}
                     value={draft[key]}
@@ -186,6 +187,9 @@ export function AdminAccountEditor({ user, onSaved }) {
                 <input
                   id="admin-edit-password"
                   type="password"
+                  placeholder={
+                    creating ? t('От 12 до 128 символов') : t('Оставьте пустым, чтобы не менять')
+                  }
                   autoComplete="new-password"
                   required={creating}
                   minLength={12}

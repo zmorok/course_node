@@ -22,18 +22,14 @@ const fieldDefinitions = (isClient = true) => [
         ['country', t('Страна'), 100, 'text', 'country-name'],
         ['description', t('О себе'), 5000],
       ]
-    : [
-        ['city', t('Город'), 100, 'text', 'address-level2'],
-        ['country', t('Страна'), 100, 'text', 'country-name'],
-        ['phone', t('Телефон'), 30, 'tel', 'tel'],
-      ]),
+    : []),
 ];
 const asForm = (profile, isClient = true) =>
   Object.fromEntries(fieldDefinitions(isClient).map(([name]) => [name, profile[name] ?? '']));
 const sameIds = (left, right) =>
   left.length === right.length && left.every((id) => right.includes(id));
 
-function ProfileIdentity({ profile, showHeadline = true, children }) {
+function ProfileIdentity({ profile, showHeadline = true, showLocation = true, children }) {
   return (
     <>
       <div className="profile-avatar" aria-hidden="true">
@@ -57,7 +53,7 @@ function ProfileIdentity({ profile, showHeadline = true, children }) {
       )}
       <p className="profile-handle">@{profile.username}</p>
       {showHeadline && profile.headline && <p className="profile-headline">{profile.headline}</p>}
-      {(profile.city || profile.country) && (
+      {showLocation && (profile.city || profile.country) && (
         <p className="profile-location">
           {[profile.city, profile.country].filter(Boolean).join(', ')}
         </p>
@@ -265,11 +261,13 @@ export function ProfilePage({ user, onUserChange }) {
           <div className="profile-editor" hidden={tab !== 'data'}>
             <section className="profile-card" aria-labelledby="profile-data-title">
               <h2 id="profile-data-title">{t('Личные данные')}</h2>
-              <p className="profile-help">
-                {t(
-                  'Email и телефон скрыты в публичном профиле. Для смены email потребуется текущий пароль.',
-                )}
-              </p>
+              {isClient && (
+                <p className="profile-help">
+                  {t(
+                    'Email и телефон скрыты в публичном профиле. Для смены email потребуется текущий пароль.',
+                  )}
+                </p>
+              )}
               <Problems problem={profileError} />
               <form noValidate onSubmit={saveProfile}>
                 <fieldset disabled={busy}>
@@ -481,7 +479,7 @@ export function ProfilePage({ user, onUserChange }) {
           className="profile-card profile-summary"
           aria-label={t('Сохранённые данные профиля')}
         >
-          <ProfileIdentity profile={profile} showHeadline={isClient}>
+          <ProfileIdentity profile={profile} showHeadline={isClient} showLocation={isClient}>
             <span className="role-badge">{isClient ? t('Клиент') : t('Администратор')}</span>
           </ProfileIdentity>
           {isClient && (
