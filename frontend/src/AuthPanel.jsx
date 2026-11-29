@@ -248,7 +248,7 @@ export function AuthPanel({ onAuthenticate, restoring, notice }) {
   );
 }
 
-export function AccountPanel({ user, onLogout, onRefresh }) {
+export function AccountPanel({ user, onLogout }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -257,11 +257,7 @@ export function AccountPanel({ user, onLogout, onRefresh }) {
     setMessage('');
 
     try {
-      const result = await action();
-
-      if (result) {
-        setMessage(result);
-      }
+      await action();
     } catch (error) {
       setMessage(error.message);
     } finally {
@@ -279,13 +275,7 @@ export function AccountPanel({ user, onLogout, onRefresh }) {
       <h2 id="account-title">
         {user.firstName} {user.lastName}
       </h2>
-      {user.role !== 'ADMIN' && <p className="account-username">@{user.username}</p>}
       <p className="account-email">{user.email}</p>
-      {user.role !== 'ADMIN' && (
-        <div className="account-info">
-          {t('Вы можете быть заказчиком и исполнителем. Заполните профиль и укажите свои навыки.')}
-        </div>
-      )}
       <div className="account-actions">
         <Link className="secondary button-link" href="/me/profile">
           {t('Мой профиль')}
@@ -298,14 +288,6 @@ export function AccountPanel({ user, onLogout, onRefresh }) {
             <Link className="secondary button-link" href="/me/orders">
               {t('Мои заказы')}
             </Link>
-            <button
-              type="button"
-              className="secondary"
-              disabled={busy}
-              onClick={() => run(onRefresh)}
-            >
-              {t('Обновить данные')}
-            </button>
           </>
         )}
         {user.role === 'ADMIN' && (

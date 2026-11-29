@@ -289,17 +289,7 @@ function App() {
           aria-label={t('Аккаунт Workify')}
         >
           {user ? (
-            <AccountPanel
-              user={user}
-              onLogout={logout}
-              onRefresh={async () => {
-                const result = await api('/auth/me');
-
-                setUser(result.user);
-
-                return uiMessage('Данные аккаунта обновлены');
-              }}
-            />
+            <AccountPanel user={user} onLogout={logout} />
           ) : (
             <AuthPanel
               restoring={restoring}
