@@ -1,9 +1,9 @@
 import { getLocation } from './navigation.js';
 import { Link } from './Navigation.jsx';
 import { t, locale } from './i18n.js';
-import React from 'react';
-import { AuditTransfer } from './AuditTransfer.jsx';
-import { AdminNavigation, FilterForm } from './AdminPage.jsx';
+import React, { useState } from 'react';
+import { AuditTransfer, ImportedAudit } from './AuditTransfer.jsx';
+import { FilterForm } from './AdminPage.jsx';
 import { Pages, listPage, useRemote, RemoteState } from './Ui.jsx';
 
 const labels = () => ({
@@ -63,98 +63,106 @@ const fields = () => [
 
 function AuditList() {
   const remote = useRemote(`/admin/audit${getLocation().search}`);
+  const [showArchive, setShowArchive] = useState(false);
+  const [archiveVersion, setArchiveVersion] = useState(0);
 
   return (
     <>
       <div className="profile-page-heading">
         <div>
-          <p className="eyebrow">{t('Неизменяемая история действий')}</p>
           <h1>{t('Журнал аудита')}</h1>
-          <p className="profile-help">
-            {t('Действия с аккаунтами, проектами, договорённостями и решениями администратора.')}
-          </p>
         </div>
         <button className="text-button" onClick={() => remote.reload().catch(() => {})}>
           {t('Обновить журнал')}
         </button>
       </div>
-      <section className="profile-card order-controls">
-        <FilterForm path="/admin/audit" fields={fields()} />
-      </section>
-      <RemoteState remote={remote}>
-        {remote.data && (
-          <section className="profile-card">
-            <p className="profile-help" role="status">
-              {t('Найдено событий: ')}
-              {remote.data.total}
-            </p>
-            {remote.data.items.map((item) => (
-              <article className="complaint-card" key={item.id}>
-                <div className="project-card-top">
-                  <h2>{labels()[item.action] ?? item.action}</h2>
-                  <span className="project-status">
-                    {entities()[item.entityType] ?? item.entityType}
-                  </span>
-                </div>
-                <p className="profile-help">
-                  {new Date(item.createdAt).toLocaleString(locale())} ·{' '}
-                  {item.actor ? (
-                    <Link className="text-link" href={`/admin/users/${item.actor.id}`}>
-                      {item.actor.firstName} {item.actor.lastName} · @{item.actor.username}
-                    </Link>
-                  ) : (
-                    t('Система')
-                  )}
+      <div className="admin-list-layout">
+        <div className="admin-list-main">
+          {showArchive && <ImportedAudit key={archiveVersion} />}
+          <RemoteState remote={remote}>
+            {remote.data && (
+              <section className="profile-card">
+                <p className="profile-help" role="status">
+                  {t('Найдено событий: ')}
+                  {remote.data.total}
                 </p>
-                <p className="profile-help">
-                  {t('Код: ')}
-                  {item.action}
-                  {t(' · Объект: ')}
-                  {item.entityId ?? '—'}
-                </p>
-                {item.ip && (
-                  <p className="profile-help">
-                    {t('Адрес соединения: ')}
-                    {item.ip}
-                  </p>
+                {remote.data.items.map((item) => (
+                  <article className="complaint-card" key={item.id}>
+                    <div className="project-card-top">
+                      <h2>{labels()[item.action] ?? item.action}</h2>
+                      <span className="project-status">
+                        {entities()[item.entityType] ?? item.entityType}
+                      </span>
+                    </div>
+                    <p className="profile-help">
+                      {new Date(item.createdAt).toLocaleString(locale())} ·{' '}
+                      {item.actor ? (
+                        <Link className="text-link" href={`/admin/users/${item.actor.id}`}>
+                          {item.actor.firstName} {item.actor.lastName} · @{item.actor.username}
+                        </Link>
+                      ) : (
+                        t('Система')
+                      )}
+                    </p>
+                    <p className="profile-help">
+                      {t('Код: ')}
+                      {item.action}
+                      {t(' · Объект: ')}
+                      {item.entityId ?? '—'}
+                    </p>
+                    {item.ip && (
+                      <p className="profile-help">
+                        {t('Адрес соединения: ')}
+                        {item.ip}
+                      </p>
+                    )}
+                    <details className="audit-details">
+                      <summary>{t('Данные события')}</summary>
+                      {item.oldData && (
+                        <>
+                          <h3>{t('До изменения')}</h3>
+                          <pre>{JSON.stringify(item.oldData, null, 2)}</pre>
+                        </>
+                      )}
+                      {item.newData && (
+                        <>
+                          <h3>{t('После изменения')}</h3>
+                          <pre>{JSON.stringify(item.newData, null, 2)}</pre>
+                        </>
+                      )}
+                      <h3>{t('Дополнительные данные')}</h3>
+                      <pre>{JSON.stringify(item.metadata, null, 2)}</pre>
+                    </details>
+                  </article>
+                ))}
+                {!remote.data.total && (
+                  <p className="portfolio-empty">{t('По выбранным фильтрам событий нет.')}</p>
                 )}
-                <details className="audit-details">
-                  <summary>{t('Данные события')}</summary>
-                  {item.oldData && (
-                    <>
-                      <h3>{t('До изменения')}</h3>
-                      <pre>{JSON.stringify(item.oldData, null, 2)}</pre>
-                    </>
-                  )}
-                  {item.newData && (
-                    <>
-                      <h3>{t('После изменения')}</h3>
-                      <pre>{JSON.stringify(item.newData, null, 2)}</pre>
-                    </>
-                  )}
-                  <h3>{t('Дополнительные данные')}</h3>
-                  <pre>{JSON.stringify(item.metadata, null, 2)}</pre>
-                </details>
-              </article>
-            ))}
-            {!remote.data.total && (
-              <p className="portfolio-empty">{t('По выбранным фильтрам событий нет.')}</p>
+                <Pages data={remote.data} onPage={listPage} />
+              </section>
             )}
-            <Pages data={remote.data} onPage={listPage} />
-          </section>
-        )}
-      </RemoteState>
+          </RemoteState>
+        </div>
+        <aside className="profile-card admin-filter-sidebar" aria-label={t('Фильтры')}>
+          <AuditTransfer
+            compact
+            showArchive={showArchive}
+            onToggleArchive={() => setShowArchive((value) => !value)}
+            onImported={() => {
+              setArchiveVersion((value) => value + 1);
+              setShowArchive(true);
+            }}
+          />
+          <FilterForm path="/admin/audit" fields={fields()} />
+        </aside>
+      </div>
     </>
   );
 }
 
 export function AuditPage({ user }) {
   return user.role === 'ADMIN' ? (
-    <>
-      <AdminNavigation />
-      <AuditTransfer />
-      <AuditList />
-    </>
+    <AuditList />
   ) : (
     <section className="profile-card">
       <h1>{t('Журнал доступен администратору')}</h1>

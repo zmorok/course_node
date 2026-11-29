@@ -213,6 +213,17 @@ function App() {
     }
 
     if (ownNotifications && user) {
+      if (user.role === 'ADMIN') {
+        return (
+          <section className="profile-card">
+            <h1>{t('Уведомления доступны клиенту')}</h1>
+            <Link className="text-link" href="/admin/complaints">
+              {t('Очередь жалоб')}
+            </Link>
+          </section>
+        );
+      }
+
       return <NotificationsPage key={user.id} />;
     }
 
@@ -364,7 +375,9 @@ function App() {
           <SiteNavigation />
           <div className="header-actions">
             <Preferences />
-            {user && <NotificationLink key={user.id} current={ownNotifications} />}
+            {user && user.role !== 'ADMIN' && (
+              <NotificationLink key={user.id} current={ownNotifications} />
+            )}
             <Link
               className="secondary button-link workspace-link"
               href={user ? '/me/profile' : '/'}

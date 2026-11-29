@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { api } from './api.js';
 import { useRemote, RemoteState, Pages, ErrorMessage } from './Ui.jsx';
 
-function ImportedAudit() {
+export function ImportedAudit() {
   const [page, setPage] = useState(1);
   const remote = useRemote(`/admin/audit/imported?page=${page}`);
 
@@ -38,12 +38,14 @@ function ImportedAudit() {
   );
 }
 
-export function AuditTransfer() {
+export function AuditTransfer({ showArchive, onToggleArchive, onImported, compact = false }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState('');
-  const [show, setShow] = useState(false);
-  const [version, setVersion] = useState(0);
+  const [internalShow, setInternalShow] = useState(false);
+  const [internalVersion, setInternalVersion] = useState(0);
+  const managed = typeof onToggleArchive === 'function';
+  const show = managed ? Boolean(showArchive) : internalShow;
 
   async function download() {
     setBusy(true);
@@ -93,8 +95,13 @@ export function AuditTransfer() {
           result.duplicates,
         ]),
       );
-      setVersion((value) => value + 1);
-      setShow(true);
+
+      if (managed) {
+        onImported?.();
+      } else {
+        setInternalVersion((value) => value + 1);
+        setInternalShow(true);
+      }
     } catch (problem) {
       setError(problem);
     } finally {
@@ -102,31 +109,48 @@ export function AuditTransfer() {
     }
   }
 
-  return (
+  const content = (
     <>
-      <section className="profile-card">
-        <h2>{t('Обмен журналом аудита')}</h2>
+      <h2 className={compact ? 'admin-filters-title' : undefined}>{t('Обмен журналом аудита')}</h2>
+      {!compact && (
         <p className="profile-help">
           {t(
             'Экспорт учитывает текущие фильтры: до 5000 событий и 2 МБ. Импорт принимает JSON Workify и прежней WPF-версии; повторные события не добавляются.',
           )}
         </p>
-        <div className="proposal-actions">
-          <button disabled={busy} onClick={download}>
-            {t('Экспортировать JSON')}
-          </button>
-          <label className="upload-label">
-            {t('Импортировать JSON')}
-            <input type="file" accept=".json,application/json" disabled={busy} onChange={upload} />
-          </label>
-          <button className="secondary" onClick={() => setShow((value) => !value)}>
-            {show ? t('Скрыть архив') : t('Открыть импортированный архив')}
-          </button>
-        </div>
-        <ErrorMessage error={error} />
-        <p role="status">{t(notice)}</p>
-      </section>
-      {show && <ImportedAudit key={version} />}
+      )}
+      <div className={compact ? 'admin-audit-transfer-actions' : 'proposal-actions'}>
+        <button disabled={busy} onClick={download}>
+          {t('Экспортировать JSON')}
+        </button>
+        <label className="upload-label">
+          {t('Импортировать JSON')}
+          <input type="file" accept=".json,application/json" disabled={busy} onChange={upload} />
+        </label>
+        <button
+          className="secondary"
+          onClick={() => (managed ? onToggleArchive() : setInternalShow((value) => !value))}
+        >
+          {show ? t('Скрыть архив') : t('Открыть импортированный архив')}
+        </button>
+      </div>
+      <ErrorMessage error={error} />
+      {notice && (
+        <p role="status" className="save-message">
+          {t(notice)}
+        </p>
+      )}
+    </>
+  );
+
+  if (compact) {
+    return <div className="admin-audit-transfer">{content}</div>;
+  }
+
+  return (
+    <>
+      <section className="profile-card">{content}</section>
+      {show && <ImportedAudit key={internalVersion} />}
     </>
   );
 }

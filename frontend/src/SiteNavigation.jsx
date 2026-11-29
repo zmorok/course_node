@@ -17,7 +17,6 @@ function workspaceItems(user) {
         ['/admin/users/new', t('Создать пользователя'), 'plus'],
         ['/admin/complaints', t('Жалобы'), 'exclamation-circle'],
         ['/admin/audit', t('Журнал аудита'), 'document-text'],
-        ['/me/notifications', t('Уведомления'), 'bell'],
         ['/me/profile', t('Мой профиль'), 'user'],
       ]
     : [

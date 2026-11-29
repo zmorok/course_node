@@ -103,7 +103,7 @@ export function AdminAccountEditor({ user, onSaved }) {
   }
 
   return (
-    <section className="profile-card">
+    <section className={`profile-card${creating ? ' admin-account-create' : ''}`}>
       <Heading>{creating ? t('Создать пользователя') : t('Управление аккаунтом')}</Heading>
       <ErrorMessage error={error} />
       {!open && !removing && (
@@ -141,7 +141,7 @@ export function AdminAccountEditor({ user, onSaved }) {
       {open && (
         <form noValidate onSubmit={save}>
           <fieldset disabled={busy}>
-            <div className="profile-fields">
+            <div className={creating ? 'profile-fields admin-create-fields' : 'profile-fields'}>
               {fields().map(([key, label, max, type = 'text']) => (
                 <div className="field" key={key}>
                   <label htmlFor={`admin-edit-${key}`}>{label}</label>
@@ -200,15 +200,19 @@ export function AdminAccountEditor({ user, onSaved }) {
                 />
               </div>
             </div>
-            <p className="profile-help">
-              {t('Смена роли, email или пароля завершит действующие сессии пользователя.')}
-            </p>
-            <button>{busy ? t('Сохраняем…') : t('Сохранить пользователя')}</button>
             {!creating && (
-              <button type="button" onClick={() => setOpen(false)}>
-                {t('Отмена')}
-              </button>
+              <p className="profile-help">
+                {t('Смена роли, email или пароля завершит действующие сессии пользователя.')}
+              </p>
             )}
+            <div className="profile-form-actions">
+              <button>{busy ? t('Сохраняем…') : t('Сохранить пользователя')}</button>
+              {!creating && (
+                <button type="button" className="secondary" onClick={() => setOpen(false)}>
+                  {t('Отмена')}
+                </button>
+              )}
+            </div>
           </fieldset>
         </form>
       )}

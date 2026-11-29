@@ -279,15 +279,13 @@ export function AccountPanel({ user, onLogout, onRefresh }) {
       <h2 id="account-title">
         {user.firstName} {user.lastName}
       </h2>
-      <p className="account-username">@{user.username}</p>
+      {user.role !== 'ADMIN' && <p className="account-username">@{user.username}</p>}
       <p className="account-email">{user.email}</p>
-      <div className="account-info">
-        {user.role === 'ADMIN'
-          ? t(
-              'Рассматривайте жалобы, изучайте историю заказов и управляйте ограничениями клиентов.',
-            )
-          : t('Вы можете быть заказчиком и исполнителем. Заполните профиль и укажите свои навыки.')}
-      </div>
+      {user.role !== 'ADMIN' && (
+        <div className="account-info">
+          {t('Вы можете быть заказчиком и исполнителем. Заполните профиль и укажите свои навыки.')}
+        </div>
+      )}
       <div className="account-actions">
         <Link className="secondary button-link" href="/me/profile">
           {t('Мой профиль')}

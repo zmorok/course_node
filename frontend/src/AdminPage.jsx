@@ -10,6 +10,7 @@ import { AdminAccountEditor } from './AdminAccountEditor.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
 import { FileLink } from './PortfolioPanel.jsx';
+import { Icon } from './Icon.jsx';
 
 const formatDate = (value) => (value ? new Date(value).toLocaleString(locale()) : '—');
 const statuses = () => ({
@@ -98,6 +99,7 @@ function useCommand(onSaved) {
 
 export function FilterForm({ path, fields }) {
   const params = new URLSearchParams(getLocation().search);
+  const [expanded, setExpanded] = useState(false);
 
   return (
     <form
@@ -120,47 +122,63 @@ export function FilterForm({ path, fields }) {
         navigate(`${path}?${query}`);
       }}
     >
-      {fields.map(([key, label, options, type]) => {
-        const value =
-          params.get(key) ?? (key === 'sort' ? 'newest' : key === 'assignment' ? 'all' : '');
-        const local =
-          type === 'datetime-local' && Number.isFinite(Date.parse(value))
-            ? new Date(Date.parse(value) - new Date(value).getTimezoneOffset() * 60000)
-                .toISOString()
-                .slice(0, 16)
-            : type === 'datetime-local'
-              ? ''
-              : value;
+      <h2 className="admin-filters-title">{t('Фильтры')}</h2>
+      <button
+        type="button"
+        className="secondary filter-toggle"
+        aria-expanded={expanded}
+        aria-controls="admin-filter-fields"
+        onClick={() => setExpanded((value) => !value)}
+      >
+        <Icon name="ellipsis-horizontal" />
+        {t('Фильтры')}
+        <Icon name="chevron-down" />
+      </button>
+      <div id="admin-filter-fields" className={`filter-fields${expanded ? ' is-open' : ''}`}>
+        <div className="admin-filter-inputs">
+          {fields.map(([key, label, options, type]) => {
+            const value =
+              params.get(key) ?? (key === 'sort' ? 'newest' : key === 'assignment' ? 'all' : '');
+            const local =
+              type === 'datetime-local' && Number.isFinite(Date.parse(value))
+                ? new Date(Date.parse(value) - new Date(value).getTimezoneOffset() * 60000)
+                    .toISOString()
+                    .slice(0, 16)
+                : type === 'datetime-local'
+                  ? ''
+                  : value;
 
-        return (
-          <div className="field" key={key}>
-            <label htmlFor={`admin-${key}`}>{label}</label>
-            {options ? (
-              <select id={`admin-${key}`} name={key} defaultValue={value}>
-                <option value="">{t('Все')}</option>
-                {options.map(([id, text]) => (
-                  <option key={id} value={id}>
-                    {text}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <input
-                id={`admin-${key}`}
-                name={key}
-                type={type ?? 'text'}
-                defaultValue={local}
-                maxLength={100}
-              />
-            )}
-          </div>
-        );
-      })}
-      <div className="proposal-actions">
-        <button className="secondary">{t('Применить фильтры')}</button>
-        <Link className="text-link" href={path}>
-          {t('Сбросить')}
-        </Link>
+            return (
+              <div className="field" key={key}>
+                <label htmlFor={`admin-${key}`}>{label}</label>
+                {options ? (
+                  <select id={`admin-${key}`} name={key} defaultValue={value}>
+                    <option value="">{t('Все')}</option>
+                    {options.map(([id, text]) => (
+                      <option key={id} value={id}>
+                        {text}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    id={`admin-${key}`}
+                    name={key}
+                    type={type ?? 'text'}
+                    defaultValue={local}
+                    maxLength={100}
+                  />
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <div className="admin-filter-actions">
+          <button className="secondary">{t('Применить фильтры')}</button>
+          <Link className="text-link filter-reset" href={path}>
+            {t('Сбросить')}
+          </Link>
+        </div>
       </div>
     </form>
   );
@@ -262,53 +280,56 @@ function AdminList({ kind }) {
     <>
       <div className="profile-page-heading">
         <div>
-          <p className="eyebrow">{t('Административная часть')}</p>
           <h1>{users ? t('Пользователи') : t('Очередь жалоб')}</h1>
         </div>
         <button className="text-button" onClick={() => remote.reload().catch(() => {})}>
           {t('Обновить список')}
         </button>
       </div>
-      <section className="profile-card order-controls">
-        <FilterForm path={path} fields={fields} />
-      </section>
-      <RemoteState remote={remote}>
-        {remote.data && (
-          <section className="profile-card">
-            <p className="profile-help" role="status">
-              {t('Найдено: ')}
-              {remote.data.total}
-            </p>
-            {remote.data.items.map((item) =>
-              users ? (
-                <article className="complaint-card" key={item.id}>
-                  <div className="project-card-top">
-                    <h2>
-                      <UserLink user={item} />
-                    </h2>
-                    <span className="project-status">
-                      {item.role === 'ADMIN'
-                        ? t('Администратор')
-                        : item.status === 'BLOCKED'
-                          ? t('Заблокирован')
-                          : t('Клиент')}
-                    </span>
-                  </div>
-                  <p className="profile-help">
-                    @{item.username} · {item.email}
-                  </p>
-                </article>
-              ) : (
-                <ComplaintSummary item={item} key={item.id} />
-              ),
+      <div className="admin-list-layout">
+        <div className="admin-list-main">
+          <RemoteState remote={remote}>
+            {remote.data && (
+              <section className="profile-card">
+                <p className="profile-help" role="status">
+                  {t('Найдено: ')}
+                  {remote.data.total}
+                </p>
+                {remote.data.items.map((item) =>
+                  users ? (
+                    <article className="complaint-card" key={item.id}>
+                      <div className="project-card-top">
+                        <h2>
+                          <UserLink user={item} />
+                        </h2>
+                        <span className="project-status">
+                          {item.role === 'ADMIN'
+                            ? t('Администратор')
+                            : item.status === 'BLOCKED'
+                              ? t('Заблокирован')
+                              : t('Клиент')}
+                        </span>
+                      </div>
+                      <p className="profile-help">
+                        @{item.username} · {item.email}
+                      </p>
+                    </article>
+                  ) : (
+                    <ComplaintSummary item={item} key={item.id} />
+                  ),
+                )}
+                {!remote.data.items.length && (
+                  <p className="portfolio-empty">{t('По выбранным фильтрам записей нет.')}</p>
+                )}
+                <Pages data={remote.data} onPage={listPage} />
+              </section>
             )}
-            {!remote.data.items.length && (
-              <p className="portfolio-empty">{t('По выбранным фильтрам записей нет.')}</p>
-            )}
-            <Pages data={remote.data} onPage={listPage} />
-          </section>
-        )}
-      </RemoteState>
+          </RemoteState>
+        </div>
+        <aside className="profile-card admin-filter-sidebar" aria-label={t('Фильтры')}>
+          <FilterForm path={path} fields={fields} />
+        </aside>
+      </div>
     </>
   );
 }
@@ -466,15 +487,19 @@ function AdminUser({ id }) {
                   </small>
                 </div>
               )}
-              <p className="profile-help">
-                {t('Оценки: заказчик ')}
-                {user.customerRating ?? '—'}
-                {t(', исполнитель ')}
-                {user.freelancerRating ?? '—'}
-              </p>
-              <Link className="text-link" href={`/admin/complaints?userId=${id}`}>
-                {t('Все жалобы с участием клиента ↗')}
-              </Link>
+              {user.role !== 'ADMIN' && (
+                <>
+                  <p className="profile-help">
+                    {t('Оценки: заказчик ')}
+                    {user.customerRating ?? '—'}
+                    {t(', исполнитель ')}
+                    {user.freelancerRating ?? '—'}
+                  </p>
+                  <Link className="text-link" href={`/admin/complaints?userId=${id}`}>
+                    {t('Все жалобы с участием клиента ↗')}
+                  </Link>
+                </>
+              )}
               <ErrorMessage error={command.error} />
               <p role="status" className="save-message">
                 {t(command.message)}
@@ -1033,7 +1058,6 @@ export function AdminPage({ user }) {
 
   return (
     <>
-      <AdminNavigation />
       {!match ? (
         <section className="profile-card">
           <h1>{t('Административная часть')}</h1>
@@ -1053,16 +1077,5 @@ export function AdminPage({ user }) {
         <AdminList kind={match[1]} />
       )}
     </>
-  );
-}
-
-export function AdminNavigation() {
-  return (
-    <nav className="invitation-tabs" aria-label={t('Разделы администратора')}>
-      <Link href="/admin/users">{t('Пользователи')}</Link>
-      <Link href="/admin/users/new">{t('Создать пользователя')}</Link>
-      <Link href="/admin/complaints">{t('Жалобы')}</Link>
-      <Link href="/admin/audit">{t('Журнал аудита')}</Link>
-    </nav>
   );
 }

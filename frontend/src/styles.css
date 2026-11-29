@@ -1758,14 +1758,126 @@ summary {
 
 /* Административные разделы и рассмотрение жалоб. */
 
-.admin-filters {
+.admin-list-layout {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) 296px;
+  gap: 24px;
+  align-items: start;
 }
 
-.admin-filters .proposal-actions {
-  grid-column: 1/-1;
+.admin-list-main {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.admin-filter-sidebar {
+  position: sticky;
+  top: 106px;
+  max-height: calc(100dvh - 130px);
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.admin-filters-title {
+  font-size: 16px;
+  line-height: 22px;
+  margin-bottom: 12px;
+}
+
+.admin-filters {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-filter-inputs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.admin-filter-sidebar .field label {
+  font-size: 13px;
+  line-height: 18px;
+  margin-bottom: 4px;
+}
+
+.admin-filter-sidebar input,
+.admin-filter-sidebar select {
+  min-height: 38px;
+  padding: 6px 10px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.admin-filter-actions {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.admin-filter-actions button {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+}
+
+.admin-filter-actions .filter-reset {
+  padding: 8px;
+  margin-top: 0;
+}
+
+.admin-audit-transfer {
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--wf-border-default);
+}
+
+.admin-audit-transfer-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.admin-audit-transfer-actions button,
+.admin-audit-transfer-actions .upload-label {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.admin-account-create {
+  padding: 20px 24px;
+}
+
+.admin-account-create h1 {
+  font-size: 28px;
+  line-height: 34px;
+  margin-bottom: 16px;
+}
+
+.admin-create-fields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+
+.admin-account-create .field label {
+  margin-bottom: 4px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.admin-account-create input,
+.admin-account-create select {
+  min-height: 42px;
+  padding: 8px 12px;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.admin-account-create .profile-form-actions {
+  margin-top: 16px;
 }
 
 .admin-action-grid {
@@ -1888,6 +2000,10 @@ pre.audit-details {
     grid-template-columns: minmax(0, 1fr) 260px;
   }
 
+  .admin-list-layout {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+
   .public-profile-layout {
     grid-template-columns: 280px minmax(0, 1fr);
     gap: 24px;
@@ -1932,12 +2048,20 @@ pre.audit-details {
   .app-layout-workspace .projects-layout,
   .project-detail-layout,
   .profile-layout,
-  .public-profile-layout {
+  .public-profile-layout,
+  .admin-list-layout {
     grid-template-columns: 1fr;
   }
 
-  .profile-summary {
+  .profile-summary,
+  .admin-filter-sidebar {
     position: static;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .admin-filter-sidebar {
+    order: -1;
   }
 
   .filter-toggle {
@@ -1954,7 +2078,8 @@ pre.audit-details {
     display: none;
   }
 
-  .project-filters h2 {
+  .project-filters h2,
+  .admin-filters .admin-filters-title {
     display: none;
   }
 
@@ -1962,8 +2087,10 @@ pre.audit-details {
     max-width: none;
   }
 
-  .admin-filters {
+  .admin-filter-inputs,
+  .admin-create-fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
 
   .admin-action-grid {
@@ -2101,9 +2228,10 @@ pre.audit-details {
   }
 
   .proposal-terms,
-  .admin-filters {
+  .admin-filter-inputs,
+  .admin-create-fields {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 12px;
   }
 
   .order-switch {

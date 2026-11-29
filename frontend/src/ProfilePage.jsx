@@ -7,25 +7,33 @@ import { AvatarEditor, PortfolioPanel } from './PortfolioPanel.jsx';
 import { PasswordChange } from './PasswordChange.jsx';
 import { PublicReviews } from './Reviews.jsx';
 
-const fieldDefinitions = () => [
+const fieldDefinitions = (isClient = true) => [
   ['firstName', t('Имя'), 100, 'text', 'given-name'],
   ['lastName', t('Фамилия'), 100, 'text', 'family-name'],
   ['middleName', t('Отчество'), 100],
   ['gender', t('Пол'), 10],
   ['username', t('Имя пользователя'), 40, 'text', 'username'],
   ['email', 'Email', 254, 'email', 'email'],
-  ['headline', t('Специализация'), 200],
-  ['phone', t('Телефон'), 30, 'tel', 'tel'],
-  ['city', t('Город'), 100, 'text', 'address-level2'],
-  ['country', t('Страна'), 100, 'text', 'country-name'],
-  ['description', t('О себе'), 5000],
+  ...(isClient
+    ? [
+        ['headline', t('Специализация'), 200],
+        ['phone', t('Телефон'), 30, 'tel', 'tel'],
+        ['city', t('Город'), 100, 'text', 'address-level2'],
+        ['country', t('Страна'), 100, 'text', 'country-name'],
+        ['description', t('О себе'), 5000],
+      ]
+    : [
+        ['city', t('Город'), 100, 'text', 'address-level2'],
+        ['country', t('Страна'), 100, 'text', 'country-name'],
+        ['phone', t('Телефон'), 30, 'tel', 'tel'],
+      ]),
 ];
-const asForm = (profile) =>
-  Object.fromEntries(fieldDefinitions().map(([name]) => [name, profile[name] ?? '']));
+const asForm = (profile, isClient = true) =>
+  Object.fromEntries(fieldDefinitions(isClient).map(([name]) => [name, profile[name] ?? '']));
 const sameIds = (left, right) =>
   left.length === right.length && left.every((id) => right.includes(id));
 
-function ProfileIdentity({ profile, children }) {
+function ProfileIdentity({ profile, showHeadline = true, children }) {
   return (
     <>
       <div className="profile-avatar" aria-hidden="true">
@@ -48,7 +56,7 @@ function ProfileIdentity({ profile, children }) {
         </p>
       )}
       <p className="profile-handle">@{profile.username}</p>
-      {profile.headline && <p className="profile-headline">{profile.headline}</p>}
+      {showHeadline && profile.headline && <p className="profile-headline">{profile.headline}</p>}
       {(profile.city || profile.country) && (
         <p className="profile-location">
           {[profile.city, profile.country].filter(Boolean).join(', ')}
@@ -109,7 +117,7 @@ export function ProfilePage({ user, onUserChange }) {
         }
 
         setProfile(data.profile);
-        setDraft(asForm(data.profile));
+        setDraft(asForm(data.profile, isClient));
         setCatalog(reference.skills);
 
         const ids = data.profile.skills.map((skill) => skill.id);
@@ -151,8 +159,9 @@ export function ProfilePage({ user, onUserChange }) {
     );
   }
 
-  const original = asForm(profile);
-  const dirty = fieldDefinitions().some(([name]) => draft[name] !== original[name]);
+  const activeFields = fieldDefinitions(isClient);
+  const original = asForm(profile, isClient);
+  const dirty = activeFields.some(([name]) => draft[name] !== original[name]);
   const skillsDirty = !sameIds(selected, savedIds);
   const emailChanged = draft.email.toLowerCase().trim() !== profile.email.toLowerCase();
   const busy = saving || savingSkills;
@@ -171,7 +180,7 @@ export function ProfilePage({ user, onUserChange }) {
     setMessage('');
 
     const body = Object.fromEntries(
-      fieldDefinitions()
+      activeFields
         .filter(([name]) => draft[name] !== original[name])
         .map(([name]) => [name, draft[name]]),
     );
@@ -184,7 +193,7 @@ export function ProfilePage({ user, onUserChange }) {
       const result = await api('/me/profile', { method: 'PATCH', body });
 
       setProfile(result.profile);
-      setDraft(asForm(result.profile));
+      setDraft(asForm(result.profile, isClient));
       setCurrentPassword('');
       setMessage(uiMessage('Профиль сохранён'));
       onUserChange({
@@ -226,17 +235,13 @@ export function ProfilePage({ user, onUserChange }) {
     <>
       <div className="profile-page-heading">
         <div>
-          <p className="eyebrow">{t('Ваше рабочее пространство')}</p>
           <h1>{isClient ? t('Мой профиль') : t('Профиль аккаунта')}</h1>
-          <p className="profile-subtitle">
-            {isClient
-              ? t('Расскажите о себе и выберите навыки для будущих проектов.')
-              : t('Ваши персональные и контактные данные.')}
-          </p>
+          {isClient && (
+            <p className="profile-subtitle">
+              {t('Расскажите о себе и выберите навыки для будущих проектов.')}
+            </p>
+          )}
         </div>
-        <Link className="text-link" href="/">
-          {t('← К аккаунту')}
-        </Link>
       </div>
       <nav className="invitation-tabs profile-tabs" aria-label={t('Настройки профиля')}>
         {[
@@ -269,7 +274,7 @@ export function ProfilePage({ user, onUserChange }) {
               <form noValidate onSubmit={saveProfile}>
                 <fieldset disabled={busy}>
                   <div className="profile-fields">
-                    {fieldDefinitions().map(([name, label, max, type = 'text', complete]) => (
+                    {activeFields.map(([name, label, max, type = 'text', complete]) => (
                       <div className={`field profile-field-${name}`} key={name}>
                         <label htmlFor={`profile-${name}`}>{label}</label>
                         {name === 'gender' ? (
@@ -476,7 +481,7 @@ export function ProfilePage({ user, onUserChange }) {
           className="profile-card profile-summary"
           aria-label={t('Сохранённые данные профиля')}
         >
-          <ProfileIdentity profile={profile}>
+          <ProfileIdentity profile={profile} showHeadline={isClient}>
             <span className="role-badge">{isClient ? t('Клиент') : t('Администратор')}</span>
           </ProfileIdentity>
           {isClient && (
