@@ -1,4 +1,5 @@
 import { uiMessage, t, locale } from './i18n.js';
+import { Icon } from './Icon.jsx';
 import { ErrorMessage } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
@@ -228,39 +229,57 @@ export function OrderHistoryPanel({ order, onChange, section = 'all' }) {
               {!data.items.length && (
                 <p className="profile-help">{t('На этой странице событий нет.')}</p>
               )}
-              <ol className="order-timeline">
-                {data.items.map((item) => (
-                  <li key={item.id}>
-                    <time dateTime={item.createdAt}>{formatDate(item.createdAt)}</time>
-                    <h3>{titles()[item.type] ?? t('Состояние заказа изменилось')}</h3>
-                    <p>
-                      {item.actor
-                        ? `${item.actor.participantMode === 'customer' ? t('Заказчик') : t('Исполнитель')} · ${item.actor.firstName} ${item.actor.lastName}`
-                        : t('Система')}
-                    </p>
-                    {item.metadata.version && (
-                      <p>
-                        {t('Версия результата: ')}
-                        {item.metadata.version}
-                      </p>
-                    )}
-                    {item.metadata.proposedDeadlineAt && (
-                      <p>
-                        {t('Срок: ')}
-                        {formatDate(item.metadata.previousDeadlineAt)} →{' '}
-                        {formatDate(item.metadata.proposedDeadlineAt)}
-                      </p>
-                    )}
-                    {item.metadata.reason && (
-                      <p className="public-description">
-                        {item.type === 'DEADLINE_EXPIRED'
-                          ? (reasons()[item.metadata.reason] ?? t('Запрос закрыт'))
-                          : item.metadata.reason}
-                      </p>
-                    )}
-                  </li>
-                ))}
-              </ol>
+              {data.items.length > 0 && (
+                <div className="audit-list">
+                  {data.items.map((item) => (
+                    <details className="audit-item compact-entry-item" key={item.id}>
+                      <summary className="audit-item-summary">
+                        <span className="audit-item-main">
+                          <span className="audit-item-title">
+                            {titles()[item.type] ?? t('Состояние заказа изменилось')}
+                          </span>
+                        </span>
+                        <span className="audit-item-meta">
+                          <span className="audit-item-actor">
+                            {item.actor
+                              ? `${item.actor.firstName} ${item.actor.lastName}`
+                              : t('Система')}
+                          </span>
+                          <span className="audit-item-date">{formatDate(item.createdAt)}</span>
+                          <Icon name="chevron-down" className="audit-item-chevron" />
+                        </span>
+                      </summary>
+                      <div className="audit-item-body">
+                        <p className="profile-help">
+                          {item.actor
+                            ? `${item.actor.participantMode === 'customer' ? t('Заказчик') : t('Исполнитель')} · ${item.actor.firstName} ${item.actor.lastName}`
+                            : t('Система')}
+                        </p>
+                        {item.metadata.version && (
+                          <p>
+                            {t('Версия результата: ')}
+                            {item.metadata.version}
+                          </p>
+                        )}
+                        {item.metadata.proposedDeadlineAt && (
+                          <p>
+                            {t('Срок: ')}
+                            {formatDate(item.metadata.previousDeadlineAt)} →{' '}
+                            {formatDate(item.metadata.proposedDeadlineAt)}
+                          </p>
+                        )}
+                        {item.metadata.reason && (
+                          <p className="public-description">
+                            {item.type === 'DEADLINE_EXPIRED'
+                              ? (reasons()[item.metadata.reason] ?? t('Запрос закрыт'))
+                              : item.metadata.reason}
+                          </p>
+                        )}
+                      </div>
+                    </details>
+                  ))}
+                </div>
+              )}
               {data.total > data.pageSize && (
                 <nav className="project-pagination" aria-label={t('Страницы событий заказа')}>
                   {page > 1 && (

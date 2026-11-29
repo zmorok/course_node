@@ -2,6 +2,7 @@ import { getLocation } from './navigation.js';
 import { uiMessage, t, locale } from './i18n.js';
 import React, { useState } from 'react';
 import { ApiError, api } from './api.js';
+import { Icon } from './Icon.jsx';
 import { useRemote, RemoteState, Pages, ErrorMessage } from './Ui.jsx';
 
 export function ImportedAudit() {
@@ -17,19 +18,46 @@ export function ImportedAudit() {
       <RemoteState remote={remote}>
         {remote.data && (
           <>
-            <p>
+            <p className="profile-help">
               {t('Записей: ')}
               {remote.data.total}
             </p>
-            {remote.data.items.map((item) => (
-              <article className="complaint-card" key={item.id}>
-                <p>
-                  {t('Импортировано: ')}
-                  {new Date(item.imported_at).toLocaleString(locale())}
-                </p>
-                <pre className="audit-details">{JSON.stringify(item.original_data, null, 2)}</pre>
-              </article>
-            ))}
+            {remote.data.items.length > 0 && (
+              <div className="audit-list">
+                {remote.data.items.map((item) => {
+                  const summaryTitle =
+                    item.original_data?.event_type ||
+                    item.original_data?.action ||
+                    item.original_data?.EventType ||
+                    t('Запись архива');
+
+                  return (
+                    <details className="audit-item compact-entry-item" key={item.id}>
+                      <summary className="audit-item-summary">
+                        <span className="audit-item-main">
+                          <span className="audit-item-title">{summaryTitle}</span>
+                        </span>
+                        <span className="audit-item-meta">
+                          <span className="audit-item-date">
+                            {new Date(item.imported_at).toLocaleString(locale())}
+                          </span>
+                          <Icon name="chevron-down" className="audit-item-chevron" />
+                        </span>
+                      </summary>
+                      <div className="audit-item-body">
+                        <p className="profile-help">
+                          {t('Импортировано: ')}
+                          {new Date(item.imported_at).toLocaleString(locale())}
+                        </p>
+                        <pre className="audit-details">
+                          {JSON.stringify(item.original_data, null, 2)}
+                        </pre>
+                      </div>
+                    </details>
+                  );
+                })}
+              </div>
+            )}
             <Pages data={remote.data} onPage={setPage} />
           </>
         )}

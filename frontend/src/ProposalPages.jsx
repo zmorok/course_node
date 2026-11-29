@@ -82,7 +82,7 @@ export function Agreement({ order }) {
   );
 }
 
-function ProposalCard({ proposal, onChange, compact = false }) {
+function ProposalCard({ proposal, onChange, compact = false, titleMode = 'project' }) {
   const [action, setAction] = useState(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -212,6 +212,7 @@ function ProposalCard({ proposal, onChange, compact = false }) {
                 </label>
                 <textarea
                   id={`reject-${proposal.id}`}
+                  className="textarea-fixed"
                   rows={3}
                   maxLength={1000}
                   value={reason}
@@ -241,11 +242,16 @@ function ProposalCard({ proposal, onChange, compact = false }) {
   );
 
   if (compact) {
+    const title =
+      titleMode === 'freelancer'
+        ? `${proposal.freelancer.firstName} ${proposal.freelancer.lastName}`
+        : proposal.project.title;
+
     return (
       <details className="audit-item compact-entry-item">
         <summary className="audit-item-summary">
           <span className="audit-item-main">
-            <span className="audit-item-title">{proposal.project.title}</span>
+            <span className="audit-item-title">{title}</span>
             <span
               className={`project-status status-${proposal.status.toLowerCase()} audit-item-badge`}
             >
@@ -285,7 +291,14 @@ function ProposalCard({ proposal, onChange, compact = false }) {
   );
 }
 
-function ProposalList({ path, onChange, pendingOnly = false, compact = false, revision }) {
+function ProposalList({
+  path,
+  onChange,
+  pendingOnly = false,
+  compact = false,
+  titleMode = 'project',
+  revision,
+}) {
   const [status, setStatus] = useState(pendingOnly ? 'PENDING' : '');
   const [page, setPage] = useState(1);
   const [attempt, setAttempt] = useState(0);
@@ -399,17 +412,23 @@ function ProposalList({ path, onChange, pendingOnly = false, compact = false, re
                   : t('Откликов пока нет. Здесь появятся предложения и история решений.')}
             </p>
           )}
-          {compact ? (
-            <div className="audit-list">
-              {data.items.map((proposal) => (
-                <ProposalCard key={proposal.id} proposal={proposal} onChange={changed} compact />
+          {compact
+            ? data.items.length > 0 && (
+                <div className="audit-list">
+                  {data.items.map((proposal) => (
+                    <ProposalCard
+                      key={proposal.id}
+                      proposal={proposal}
+                      onChange={changed}
+                      compact
+                      titleMode={titleMode}
+                    />
+                  ))}
+                </div>
+              )
+            : data.items.map((proposal) => (
+                <ProposalCard key={proposal.id} proposal={proposal} onChange={changed} />
               ))}
-            </div>
-          ) : (
-            data.items.map((proposal) => (
-              <ProposalCard key={proposal.id} proposal={proposal} onChange={changed} />
-            ))
-          )}
           {data.total > 0 && (
             <nav className="project-pagination" aria-label={t('Страницы откликов')}>
               {page > 1 && (
@@ -495,6 +514,8 @@ export function ProjectProposals({ project, user, onProjectChange }) {
         <ProposalList
           path={`/projects/${project.id}/proposals`}
           revision={project.status}
+          compact
+          titleMode="freelancer"
           onChange={(proposal) => {
             if (proposal.order) {
               onProjectChange();
@@ -582,6 +603,7 @@ export function ProjectProposals({ project, user, onProjectChange }) {
                 <label htmlFor="proposal-message">{t('Сопроводительное сообщение')}</label>
                 <textarea
                   id="proposal-message"
+                  className="textarea-fixed"
                   required
                   maxLength={5000}
                   rows={4}

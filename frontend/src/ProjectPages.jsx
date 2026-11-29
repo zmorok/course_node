@@ -544,6 +544,8 @@ export function ProjectDetailsPage({ projectId, user }) {
                 key={`${project.id}-${user.id}`}
                 path={`/projects/${project.id}/invitations`}
                 revision={project.status}
+                compact
+                titleMode="freelancer"
               />
             </section>
           )}

@@ -514,22 +514,41 @@ function SanctionsHistory({ userId }) {
               {remote.data.total}
               {t('. Разблокировка сохраняет прежние решения.')}
             </p>
-            {remote.data.items.map((item) => (
-              <article className="complaint-card" key={item.id}>
-                <strong>{actionNames()[item.action_type]}</strong>
-                <p className="public-description">{item.reason}</p>
-                <p className="profile-help">
-                  {formatDate(item.created_at)} · {item.first_name} {item.last_name} ·{' '}
-                  {item.current ? t('Срок не истёк') : t('Не действует')}
-                  {item.expires_at && t(' · До {0}', [formatDate(item.expires_at)])}
-                </p>
-                {item.complaint_id && (
-                  <Link className="text-link" href={`/admin/complaints/${item.complaint_id}`}>
-                    {t('Связанная жалоба ↗')}
-                  </Link>
-                )}
-              </article>
-            ))}
+            {remote.data.items.length > 0 && (
+              <div className="audit-list">
+                {remote.data.items.map((item) => (
+                  <details className="audit-item compact-entry-item" key={item.id}>
+                    <summary className="audit-item-summary">
+                      <span className="audit-item-main">
+                        <span className="audit-item-title">{actionNames()[item.action_type]}</span>
+                        <span className="project-status audit-item-badge">
+                          {item.current ? t('Срок не истёк') : t('Не действует')}
+                        </span>
+                      </span>
+                      <span className="audit-item-meta">
+                        <span className="audit-item-actor">
+                          {item.first_name} {item.last_name}
+                        </span>
+                        <span className="audit-item-date">{formatDate(item.created_at)}</span>
+                        <Icon name="chevron-down" className="audit-item-chevron" />
+                      </span>
+                    </summary>
+                    <div className="audit-item-body">
+                      <p className="public-description">{item.reason}</p>
+                      <p className="profile-help">
+                        {formatDate(item.created_at)} · {item.first_name} {item.last_name}
+                        {item.expires_at && t(' · До {0}', [formatDate(item.expires_at)])}
+                      </p>
+                      {item.complaint_id && (
+                        <Link className="text-link" href={`/admin/complaints/${item.complaint_id}`}>
+                          {t('Связанная жалоба ↗')}
+                        </Link>
+                      )}
+                    </div>
+                  </details>
+                ))}
+              </div>
+            )}
             {!remote.data.total && <p className="portfolio-empty">{t('Санкций пока нет.')}</p>}
             <Pages data={remote.data} onPage={setPage} />
           </>

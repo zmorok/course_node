@@ -309,7 +309,7 @@ export function InvitationComposer({ profile, user }) {
   );
 }
 
-function InvitationCard({ invitation, onChange, compact = false }) {
+function InvitationCard({ invitation, onChange, compact = false, titleMode = 'project' }) {
   const [action, setAction] = useState(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -457,11 +457,16 @@ function InvitationCard({ invitation, onChange, compact = false }) {
   );
 
   if (compact) {
+    const title =
+      titleMode === 'freelancer'
+        ? `${invitation.freelancer.firstName} ${invitation.freelancer.lastName}`
+        : invitation.project.title;
+
     return (
       <details className="audit-item compact-entry-item">
         <summary className="audit-item-summary">
           <span className="audit-item-main">
-            <span className="audit-item-title">{invitation.project.title}</span>
+            <span className="audit-item-title">{title}</span>
             <span
               className={`project-status status-${invitation.status.toLowerCase()} audit-item-badge`}
             >
@@ -501,7 +506,7 @@ function InvitationCard({ invitation, onChange, compact = false }) {
   );
 }
 
-export function InvitationList({ path, compact = false, revision }) {
+export function InvitationList({ path, compact = false, titleMode = 'project', revision }) {
   const [data, setData] = useState(null);
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
@@ -600,32 +605,33 @@ export function InvitationList({ path, compact = false, revision }) {
                 : t('Приглашений пока нет. Здесь появятся предложения и ответы на них.')}
             </p>
           )}
-          {compact ? (
-            <div className="audit-list">
-              {data.items.map((invitation) => (
+          {compact
+            ? data.items.length > 0 && (
+                <div className="audit-list">
+                  {data.items.map((invitation) => (
+                    <InvitationCard
+                      key={invitation.id}
+                      invitation={invitation}
+                      compact
+                      titleMode={titleMode}
+                      onChange={(value) => {
+                        setCompleted(value);
+                        setAttempt((attempt) => attempt + 1);
+                      }}
+                    />
+                  ))}
+                </div>
+              )
+            : data.items.map((invitation) => (
                 <InvitationCard
                   key={invitation.id}
                   invitation={invitation}
-                  compact
                   onChange={(value) => {
                     setCompleted(value);
                     setAttempt((attempt) => attempt + 1);
                   }}
                 />
               ))}
-            </div>
-          ) : (
-            data.items.map((invitation) => (
-              <InvitationCard
-                key={invitation.id}
-                invitation={invitation}
-                onChange={(value) => {
-                  setCompleted(value);
-                  setAttempt((attempt) => attempt + 1);
-                }}
-              />
-            ))
-          )}
           {data.total > 0 && (
             <nav className="project-pagination" aria-label={t('Страницы приглашений')}>
               {page > 1 && (

@@ -27,7 +27,7 @@ const average = (value) =>
         }),
       ]);
 
-function ReviewCard({ review, compact = false }) {
+function ReviewCard({ review, compact = false, titleMode = 'order' }) {
   const body = (
     <>
       {compact && (
@@ -82,14 +82,16 @@ function ReviewCard({ review, compact = false }) {
   );
 
   if (compact) {
+    const title =
+      titleMode === 'people' || !review.order.title
+        ? `${review.author.firstName} ${review.author.lastName} → ${review.recipient.firstName} ${review.recipient.lastName}`
+        : review.order.title;
+
     return (
       <details className="audit-item compact-entry-item">
         <summary className="audit-item-summary">
           <span className="audit-item-main">
-            <span className="audit-item-title">
-              {review.order.title ||
-                `${review.author.firstName} ${review.author.lastName} → ${review.recipient.firstName} ${review.recipient.lastName}`}
-            </span>
+            <span className="audit-item-title">{title}</span>
             <strong
               className="review-rating audit-item-badge"
               aria-label={t('Оценка {0} из 5', [review.rating])}
@@ -254,9 +256,13 @@ export function OrderReviews({ order }) {
         </>
       ) : (
         <>
-          {data.items.map((review) => (
-            <ReviewCard key={review.id} review={review} />
-          ))}
+          {data.items.length > 0 && (
+            <div className="audit-list">
+              {data.items.map((review) => (
+                <ReviewCard key={review.id} review={review} compact titleMode="people" />
+              ))}
+            </div>
+          )}
           {!data.items.length && (
             <p className="portfolio-empty">{t('Публичных отзывов по этому заказу пока нет.')}</p>
           )}
@@ -515,9 +521,13 @@ export function PublicReviews({ userId }) {
             {t(' · Отзывов: ')}
             {data.total}
           </p>
-          {data.items.map((review) => (
-            <ReviewCard key={review.id} review={review} />
-          ))}
+          {data.items.length > 0 && (
+            <div className="audit-list">
+              {data.items.map((review) => (
+                <ReviewCard key={review.id} review={review} compact titleMode="people" />
+              ))}
+            </div>
+          )}
           {!data.items.length && (
             <p className="portfolio-empty">{t('Отзывов в этом контексте пока нет.')}</p>
           )}

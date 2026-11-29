@@ -1367,4 +1367,5 @@ Object.assign(english, {
   'Адресат (исполнитель):': 'Target (freelancer):',
   'Заявитель (заказчик):': 'Reporter (customer):',
   'Заявитель (исполнитель):': 'Reporter (freelancer):',
+  'Запись архива': 'Archive record',
 });
