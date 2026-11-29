@@ -101,6 +101,7 @@ export function FilterForm({ path, fields }) {
 
   return (
     <form
+      noValidate
       className="admin-filters"
       action={path}
       onSubmit={(event) => {
@@ -506,6 +507,7 @@ function AdminUser({ id }) {
                   </div>
                   {draft && (
                     <form
+                      noValidate
                       className="order-work-form"
                       onSubmit={(event) => {
                         event.preventDefault();
@@ -553,6 +555,7 @@ function AdminUser({ id }) {
                   )}
                   {confirmUnblock && (
                     <form
+                      noValidate
                       className="order-work-form"
                       onSubmit={(event) => {
                         event.preventDefault();
@@ -861,7 +864,7 @@ function AdminComplaint({ id, user }) {
                     </button>
                   </div>
                   {decision && (
-                    <form className="order-work-form" onSubmit={submit}>
+                    <form noValidate className="order-work-form" onSubmit={submit}>
                       <fieldset disabled={command.busy}>
                         <legend>
                           {decision === 'reject'

@@ -225,7 +225,7 @@ export function ProjectListPage({ user, mine = false }) {
       </div>
       <div className="projects-layout">
         <aside className="profile-card project-filters">
-          <form onSubmit={filter}>
+          <form noValidate onSubmit={filter}>
             <h2>{t('Поиск и фильтры')}</h2>
             {field('search', t('Поиск по проектам'))}
             <button
@@ -546,6 +546,7 @@ export function ProjectDetailsPage({ projectId, user }) {
           )}
           {action === 'cancel' && (
             <form
+              noValidate
               className="project-confirm"
               onSubmit={(event) => {
                 event.preventDefault();
@@ -813,7 +814,7 @@ export function ProjectEditorPage({ projectId, user }) {
       </div>
       <section className="profile-card project-editor-card">
         <ErrorMessage error={error} />
-        <form onSubmit={save}>
+        <form noValidate onSubmit={save}>
           <fieldset disabled={locked}>
             <div className="field">
               <label htmlFor="project-title">{t('Название проекта')}</label>

@@ -104,7 +104,7 @@ export function FreelancerPage() {
       </div>
       <div className="projects-layout">
         <aside className="profile-card project-filters">
-          <form onSubmit={filter}>
+          <form noValidate onSubmit={filter}>
             <h2>{t('Поиск и фильтры')}</h2>
             <div className="field">
               <label htmlFor="freelancer-search">{t('Имя или username')}</label>

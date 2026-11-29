@@ -306,7 +306,7 @@ export function PortfolioPanel({ userId, editable = false }) {
             </button>
           )}
           {draft && (
-            <form className="portfolio-form" onSubmit={save}>
+            <form noValidate className="portfolio-form" onSubmit={save}>
               <fieldset disabled={locked}>
                 <legend>{draft.id ? t('Редактирование работы') : t('Новая работа')}</legend>
                 <div className="field">

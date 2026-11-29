@@ -266,7 +266,7 @@ export function ProfilePage({ user, onUserChange }) {
                 )}
               </p>
               <Problems problem={profileError} />
-              <form onSubmit={saveProfile}>
+              <form noValidate onSubmit={saveProfile}>
                 <fieldset disabled={busy}>
                   <div className="profile-fields">
                     {fieldDefinitions().map(([name, label, max, type = 'text', complete]) => (
@@ -395,7 +395,7 @@ export function ProfilePage({ user, onUserChange }) {
                   <span className="skills-count">{selected.length} / 50</span>
                 </div>
                 <Problems problem={skillsError} />
-                <form onSubmit={saveSkills}>
+                <form noValidate onSubmit={saveSkills}>
                   <fieldset disabled={busy}>
                     <div className="field skill-search">
                       <label htmlFor="skill-search">{t('Найти навык')}</label>

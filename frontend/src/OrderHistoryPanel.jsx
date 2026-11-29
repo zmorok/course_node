@@ -149,7 +149,7 @@ export function OrderHistoryPanel({ order, onChange }) {
                   : t('Отказаться от заказа')}
               </button>
             ) : (
-              <form className="order-work-form" onSubmit={cancel}>
+              <form noValidate className="order-work-form" onSubmit={cancel}>
                 <fieldset disabled={busy || needsRefresh}>
                   <legend>{t('Подтверждение отмены')}</legend>
                   <p className="profile-help">

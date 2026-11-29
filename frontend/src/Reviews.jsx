@@ -316,6 +316,7 @@ export function OrderReviews({ order }) {
           )}
           {draft && (
             <form
+              noValidate
               className="order-work-form"
               onSubmit={(event) => {
                 event.preventDefault();

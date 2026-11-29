@@ -219,7 +219,7 @@ export function InvitationComposer({ profile, user }) {
           </button>
         </>
       ) : projects.length ? (
-        <form className="proposal-form" onSubmit={send}>
+        <form noValidate className="proposal-form" onSubmit={send}>
           <fieldset disabled={busy}>
             <div className="field">
               <label htmlFor="invitation-project">{t('Ваш открытый проект')}</label>
@@ -408,7 +408,7 @@ function InvitationCard({ invitation, onChange }) {
         </div>
       )}
       {action && (
-        <form className="proposal-confirm" onSubmit={decide}>
+        <form noValidate className="proposal-confirm" onSubmit={decide}>
           <fieldset disabled={busy}>
             {action === 'accept' ? (
               <>

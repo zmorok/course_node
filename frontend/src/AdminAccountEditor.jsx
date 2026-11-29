@@ -115,7 +115,7 @@ export function AdminAccountEditor({ user, onSaved }) {
         </div>
       )}
       {removing && (
-        <form onSubmit={remove}>
+        <form noValidate onSubmit={remove}>
           <fieldset disabled={busy}>
             <p>
               {t(
@@ -139,7 +139,7 @@ export function AdminAccountEditor({ user, onSaved }) {
         </form>
       )}
       {open && (
-        <form onSubmit={save}>
+        <form noValidate onSubmit={save}>
           <fieldset disabled={busy}>
             <div className="profile-fields">
               {fields().map(([key, label, max, type = 'text']) => (

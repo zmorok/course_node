@@ -3,18 +3,33 @@ import { uiMessage, t, locale } from './i18n.js';
 import React, { useState } from 'react';
 import { api, logout } from './api.js';
 import { ErrorMessage } from './Ui.jsx';
+import { markFormValidity } from './formValidation.js';
 
 export function PasswordChange() {
   const [draft, setDraft] = useState({ currentPassword: '', newPassword: '', repeat: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const [mismatch, setMismatch] = useState(false);
 
   async function submit(event) {
     event.preventDefault();
     setError(null);
+    setMismatch(false);
 
-    if (draft.newPassword !== draft.repeat) {
-      setError({ message: uiMessage('Новые пароли не совпадают') });
+    const form = event.currentTarget;
+    const valid = markFormValidity(form);
+    const passwordsMismatch = draft.newPassword !== draft.repeat;
+
+    if (passwordsMismatch) {
+      setMismatch(true);
+    }
+
+    if (!valid || passwordsMismatch) {
+      setError({
+        message: uiMessage(
+          passwordsMismatch ? 'Новые пароли не совпадают' : 'Проверьте заполнение полей',
+        ),
+      });
 
       return;
     }
@@ -41,7 +56,7 @@ export function PasswordChange() {
         {t('После смены пароля потребуется войти заново на всех устройствах.')}
       </p>
       <ErrorMessage error={error} />
-      <form onSubmit={submit}>
+      <form noValidate data-custom-validation="true" onSubmit={submit}>
         <fieldset disabled={busy}>
           {[
             ['currentPassword', t('Текущий пароль')],
@@ -57,8 +72,15 @@ export function PasswordChange() {
                 minLength={key === 'currentPassword' ? 1 : 12}
                 maxLength={128}
                 autoComplete={key === 'currentPassword' ? 'current-password' : 'new-password'}
+                aria-invalid={key === 'repeat' && mismatch ? true : undefined}
                 value={draft[key]}
-                onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
+                onChange={(event) => {
+                  setDraft({ ...draft, [key]: event.target.value });
+
+                  if (key === 'repeat' || key === 'newPassword') {
+                    setMismatch(false);
+                  }
+                }}
               />
             </div>
           ))}

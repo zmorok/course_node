@@ -299,7 +299,7 @@ export function OrderWorkPanel({ order, onChange, renderLayout }) {
       </p>
       <ErrorMessage error={errorArea === 'submission' ? error : null} />
       {draft && order.permissions.submit && (
-        <form className="order-work-form" onSubmit={submit}>
+        <form noValidate className="order-work-form" onSubmit={submit}>
           <fieldset disabled={locked}>
             <legend>{t('Новая версия результата')}</legend>
             <div className="field">
@@ -480,6 +480,7 @@ export function OrderWorkPanel({ order, onChange, renderLayout }) {
                     ) : (
                       review.id === item.id && (
                         <form
+                          noValidate
                           className="order-work-form"
                           onSubmit={(event) => {
                             event.preventDefault();
@@ -571,7 +572,7 @@ export function OrderWorkPanel({ order, onChange, renderLayout }) {
       </p>
       <ErrorMessage error={errorArea === 'deadline' ? error : null} />
       {deadlineDraft && order.permissions.requestDeadline && (
-        <form className="order-work-form" onSubmit={sendDeadline}>
+        <form noValidate className="order-work-form" onSubmit={sendDeadline}>
           <fieldset disabled={locked}>
             <legend>{t('Запрос изменения срока')}</legend>
             <div className="field">
@@ -690,6 +691,7 @@ export function OrderWorkPanel({ order, onChange, renderLayout }) {
                       ) : (
                         deadlineDecision.id === item.id && (
                           <form
+                            noValidate
                             className="order-work-form"
                             onSubmit={(event) => {
                               event.preventDefault();

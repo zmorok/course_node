@@ -126,7 +126,7 @@ function ComplaintActions({ complaint, onSaved }) {
         </div>
       )}
       {draft && (
-        <form onSubmit={save}>
+        <form noValidate onSubmit={save}>
           <fieldset disabled={busy}>
             <legend>{t('Изменение новой жалобы')}</legend>
             <label>
@@ -394,7 +394,7 @@ export function OrderComplaint({ order }) {
         </>
       )}
       {draft && data?.canComplain && (
-        <form className="order-work-form" onSubmit={submit}>
+        <form noValidate className="order-work-form" onSubmit={submit}>
           <fieldset disabled={locked}>
             <legend>
               {t('Жалоба на участника: ')}
@@ -594,6 +594,7 @@ export function ComplaintsPage({ user, complaintId }) {
             ))}
           </nav>
           <form
+            noValidate
             className="order-filter"
             action="/me/complaints"
             onSubmit={(event) => {
@@ -773,6 +774,7 @@ export function WarningsPage({ user }) {
       </div>
       <section className="profile-card order-controls">
         <form
+          noValidate
           className="order-filter"
           action="/me/warnings"
           onSubmit={(event) => {

@@ -183,7 +183,7 @@ function ProposalCard({ proposal, onChange }) {
         </div>
       )}
       {action && (
-        <form className="proposal-confirm" onSubmit={decide}>
+        <form noValidate className="proposal-confirm" onSubmit={decide}>
           <fieldset disabled={busy}>
             {action === 'accept' ? (
               <>
@@ -527,7 +527,7 @@ export function ProjectProposals({ project, user, onProjectChange }) {
         />
       ) : (
         checked && (
-          <form className="proposal-form" onSubmit={send}>
+          <form noValidate className="proposal-form" onSubmit={send}>
             <fieldset disabled={busy}>
               <div className="field">
                 <label htmlFor="proposal-message">{t('Сопроводительное сообщение')}</label>

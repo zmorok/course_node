@@ -1,6 +1,7 @@
 import { navigate, getLocation } from './navigation.js';
 import { Link } from './Navigation.jsx';
 import { t, locale } from './i18n.js';
+import { Icon } from './Icon.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
 
@@ -144,4 +145,37 @@ export function RemoteState({ remote, children }) {
 
 export function Pages({ data, onPage }) {
   return <Pagination data={data} onPage={onPage} />;
+}
+
+export function ScrollToTop() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const update = () => {
+      setVisible(window.scrollY > 240);
+    };
+
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', update);
+    };
+  }, []);
+
+  if (!visible) {
+    return null;
+  }
+
+  return (
+    <button
+      type="button"
+      className="scroll-to-top"
+      aria-label={t('Наверх')}
+      title={t('Наверх')}
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+    >
+      <Icon name="arrow-up" />
+    </button>
+  );
 }

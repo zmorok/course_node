@@ -2,13 +2,19 @@ import { Link } from './Navigation.jsx';
 import { uiMessage, t, locale } from './i18n.js';
 import React, { useState } from 'react';
 import { ErrorMessage } from './Ui.jsx';
+import { fieldValidationMessage } from './formValidation.js';
 
-const fields = () => ({
-  firstName: [t('Имя'), 'text', 'given-name'],
-  lastName: [t('Фамилия'), 'text', 'family-name'],
-  username: [t('Имя пользователя'), 'text', 'username'],
-  email: ['Email', 'email', 'email'],
-  password: [t('Пароль'), 'password', 'current-password'],
+const fields = (isRegister) => ({
+  firstName: [t('Имя'), 'text', 'given-name', t('Введите имя')],
+  lastName: [t('Фамилия'), 'text', 'family-name', t('Введите фамилию')],
+  username: [t('Имя пользователя'), 'text', 'username', t('Например, anna_koval')],
+  email: ['Email', 'email', 'email', 'name@example.com'],
+  password: [
+    t('Пароль'),
+    'password',
+    'current-password',
+    isRegister ? t('Минимум 12 символов') : t('Введите пароль'),
+  ],
 });
 
 export function AuthPanel({ onAuthenticate, restoring, notice }) {
@@ -18,15 +24,93 @@ export function AuthPanel({ onAuthenticate, restoring, notice }) {
   const [visible, setVisible] = useState(false);
   const isRegister = mode === 'register';
 
+  const names = isRegister
+    ? ['firstName', 'lastName', 'username', 'email', 'password', 'confirmPassword']
+    : ['email', 'password'];
+
+  function handleFieldInput(event, name) {
+    if (!problem) {
+      return;
+    }
+
+    const form = event.currentTarget.form;
+
+    if (problem.status === 401 && !isRegister) {
+      setProblem(null);
+
+      return;
+    }
+
+    if (!problem.details?.length) {
+      return;
+    }
+
+    const remaining = problem.details.filter((item) => {
+      if (item.field === `body.${name}`) {
+        if (name === 'confirmPassword' && form) {
+          const passwordValue = form.elements.password?.value ?? '';
+
+          return !event.currentTarget.validity.valid || event.currentTarget.value !== passwordValue;
+        }
+
+        return !event.currentTarget.validity.valid;
+      }
+
+      if (name === 'password' && item.field === 'body.confirmPassword' && form) {
+        const confirmInput = form.elements.confirmPassword;
+
+        return confirmInput
+          ? !confirmInput.validity.valid || confirmInput.value !== event.currentTarget.value
+          : true;
+      }
+
+      return true;
+    });
+
+    if (remaining.length !== problem.details.length) {
+      setProblem(remaining.length > 0 ? { ...problem, details: remaining } : null);
+    }
+  }
+
   async function submit(event) {
     event.preventDefault();
 
-    const values = Object.fromEntries(new FormData(event.currentTarget));
+    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(form));
+    const details = [];
 
-    if (isRegister && values.password !== values.confirmPassword) {
+    for (const name of names) {
+      const control = form.elements.namedItem(name);
+
+      if (control && control.willValidate && !control.validity.valid) {
+        details.push({
+          field: `body.${name}`,
+          message: fieldValidationMessage(
+            control,
+            name === 'username' ? '3–40 символов: латиница, цифры и _' : undefined,
+          ),
+        });
+      }
+    }
+
+    const mismatch = isRegister && values.password !== values.confirmPassword;
+
+    if (mismatch && !details.some((item) => item.field === 'body.confirmPassword')) {
+      details.push({
+        field: 'body.confirmPassword',
+        message: uiMessage('Повторите тот же пароль'),
+      });
+    }
+
+    if (details.length > 0) {
+      const onlyMismatch =
+        mismatch && details.length === 1 && details[0].field === 'body.confirmPassword';
+
       setProblem({
-        message: uiMessage('Пароли не совпадают'),
-        details: [{ field: 'body.confirmPassword', message: uiMessage('Повторите тот же пароль') }],
+        message: onlyMismatch
+          ? uiMessage('Пароли не совпадают')
+          : uiMessage('Проверьте заполнение полей'),
+        details,
       });
 
       return;
@@ -45,9 +129,7 @@ export function AuthPanel({ onAuthenticate, restoring, notice }) {
     }
   }
 
-  const names = isRegister
-    ? ['firstName', 'lastName', 'username', 'email', 'password', 'confirmPassword']
-    : ['email', 'password'];
+  const definitions = fields(isRegister);
 
   return (
     <section
@@ -75,15 +157,9 @@ export function AuthPanel({ onAuthenticate, restoring, notice }) {
           </button>
         ))}
       </div>
-      {!isRegister && <p className="eyebrow">{t('С возвращением')}</p>}
       <h2 id="auth-title">
         {isRegister ? t('Создать аккаунт') : t('Войти в рабочее пространство')}
       </h2>
-      <p className="auth-description">
-        {isRegister
-          ? t('Один аккаунт — для своих проектов и работы исполнителем.')
-          : t('Продолжите работу над тем, что важно.')}
-      </p>
       {restoring ? (
         <p role="status">{t('Восстанавливаем сессию…')}</p>
       ) : (
@@ -94,16 +170,27 @@ export function AuthPanel({ onAuthenticate, restoring, notice }) {
               {t(notice)}
             </p>
           )}
-          <form key={mode} onSubmit={submit} aria-busy={busy}>
+          <form
+            key={mode}
+            noValidate
+            data-custom-validation="true"
+            onSubmit={submit}
+            aria-busy={busy}
+          >
             <fieldset disabled={busy}>
               <div className={isRegister ? 'form-fields register-fields' : 'form-fields'}>
                 {names.map((name) => {
-                  const [label, type, complete] = fields()[name] ?? [
+                  const [label, type, complete, placeholder] = definitions[name] ?? [
                     t('Повторите пароль'),
                     'password',
                     'new-password',
+                    t('Повторите пароль'),
                   ];
                   const issue = problem?.details?.find((item) => item.field === `body.${name}`);
+                  const invalidByAuth =
+                    problem?.status === 401 &&
+                    !isRegister &&
+                    (name === 'email' || name === 'password');
 
                   return (
                     <div className={`field field-${name}`} key={name}>
@@ -112,6 +199,7 @@ export function AuthPanel({ onAuthenticate, restoring, notice }) {
                         id={`auth-${name}`}
                         name={name}
                         type={type === 'password' && visible ? 'text' : type}
+                        placeholder={placeholder}
                         required
                         autoComplete={name === 'password' && isRegister ? 'new-password' : complete}
                         minLength={
@@ -131,7 +219,7 @@ export function AuthPanel({ onAuthenticate, restoring, notice }) {
                                 : 100
                         }
                         pattern={name === 'username' ? '[A-Za-z0-9_]{3,40}' : undefined}
-                        aria-invalid={Boolean(issue)}
+                        aria-invalid={Boolean(issue || invalidByAuth)}
                         aria-describedby={
                           issue
                             ? `${name}-error`
@@ -141,6 +229,7 @@ export function AuthPanel({ onAuthenticate, restoring, notice }) {
                                 ? 'username-hint'
                                 : undefined
                         }
+                        onInput={(event) => handleFieldInput(event, name)}
                       />
                       {name === 'username' && (
                         <small id="username-hint">{t('3–40 символов: латиница, цифры и _')}</small>
@@ -174,9 +263,6 @@ export function AuthPanel({ onAuthenticate, restoring, notice }) {
             </fieldset>
           </form>
         </>
-      )}
-      {!isRegister && (
-        <p className="auth-footnote">{t('Сессия восстановится при следующем посещении.')}</p>
       )}
     </section>
   );

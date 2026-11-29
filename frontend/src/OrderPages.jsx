@@ -219,6 +219,7 @@ export function OrderListPage({ user }) {
         </nav>
         <div className="order-toolbar">
           <form
+            noValidate
             onSubmit={(event) => {
               event.preventDefault();
               navigate(buildOrderListUrl(mode, scope, 1, status));

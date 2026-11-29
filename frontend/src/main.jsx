@@ -5,7 +5,9 @@ import { SiteNavigation, WorkspaceNavigation, MobileNavigation } from './SiteNav
 import { NotificationsPage, NotificationLink } from './Notifications.jsx';
 import { navigate, isAppUrl } from './navigation.js';
 import { Icon } from './Icon.jsx';
-import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { ScrollToTop } from './Ui.jsx';
+import { markFormValidity, clearValidControl } from './formValidation.js';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
 import { AuthPanel, AccountPanel } from './AuthPanel.jsx';
@@ -93,44 +95,6 @@ function App() {
     };
   }, []);
 
-  const [connection, setConnection] = useState('checking');
-  const checkConnection = useCallback(async (signal) => {
-    setConnection('checking');
-
-    try {
-      const timeout = AbortSignal.timeout(6000);
-      const response = await fetch('/api/health', {
-        signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-      });
-      const data = await response.json();
-
-      if (!response.ok || data.status !== 'ok') {
-        throw new Error('Service unavailable');
-      }
-
-      if (!signal?.aborted) {
-        setConnection('ready');
-      }
-    } catch {
-      if (!signal?.aborted) {
-        setConnection('unavailable');
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    checkConnection(controller.signal);
-
-    return () => controller.abort();
-  }, [checkConnection]);
-
-  const labels = {
-    checking: t('Проверяем подключение…'),
-    ready: t('Подключение установлено'),
-    unavailable: t('Сервис временно недоступен'),
-  };
   const publicMatch = /^\/users\/([^/]+)\/?$/.exec(location.pathname);
   const ownProfile = /^\/me\/profile\/?$/.test(location.pathname);
   const catalog = /^\/projects\/?$/.test(location.pathname);
@@ -307,28 +271,6 @@ function App() {
                 'Workify объединяет заказчика и исполнителя: от первого предложения до принятого результата.',
               )}
             </p>
-            <div className="discovery-links">
-              <Link className="button-link" href="/projects">
-                {t('Каталог проектов')}
-                <Icon name="arrow-up-right" />
-              </Link>
-              <Link className="secondary button-link" href="/freelancers">
-                {t('Исполнители')}
-                <Icon name="user" />
-              </Link>
-            </div>
-            <div className="connection" role="status" aria-live="polite">
-              <span className={`indicator indicator-${connection}`} aria-hidden="true" />
-              <span>{labels[connection]}</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => checkConnection()}
-              disabled={connection === 'checking'}
-            >
-              {t('Проверить подключение ')}
-              <span aria-hidden="true">↗</span>
-            </button>
           </section>
         )}
         <aside
@@ -383,27 +325,30 @@ function App() {
             </button>
           )}
         </aside>
-        {user && (
-          <div className="account-connection">
-            <div className="connection" role="status">
-              <span className={`indicator indicator-${connection}`} aria-hidden="true" />
-              <span>{labels[connection]}</span>
-            </div>
-            <button
-              className="text-button"
-              onClick={() => checkConnection()}
-              disabled={connection === 'checking'}
-            >
-              {t('Проверить подключение')}
-            </button>
-          </div>
-        )}
       </>
     );
   }
 
+  function handleFormSubmitCapture(event) {
+    const form = event.target;
+
+    if (!(form instanceof HTMLFormElement) || form.dataset.customValidation === 'true') {
+      return;
+    }
+
+    if (!markFormValidity(form)) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+
   return (
-    <div className="page">
+    <div
+      className="page"
+      onSubmitCapture={handleFormSubmitCapture}
+      onInputCapture={(event) => clearValidControl(event.target)}
+      onChangeCapture={(event) => clearValidControl(event.target)}
+    >
       <Link className="skip-link" href="#main-content">
         {t('К содержимому')}
       </Link>
@@ -461,6 +406,7 @@ function App() {
         <span>Workify</span>
         <span>{t('Для работы, у которой есть результат.')}</span>
       </footer>
+      <ScrollToTop />
     </div>
   );
 }
