@@ -36,6 +36,33 @@ test('file inspection recognizes legacy GIF and BMP formats by their actual sign
       buffer: Buffer.from('not an image'),
     }),
   );
+
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  const jpeg = Buffer.from([
+    0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01,
+  ]);
+
+  assert.equal(
+    (await inspectFile({ originalname: 'shot.png', mimetype: 'image/png', buffer: png })).mimeType,
+    'image/png',
+  );
+  assert.equal(
+    (await inspectFile({ originalname: 'shot.PNG', mimetype: 'image/x-png', buffer: png }))
+      .mimeType,
+    'image/png',
+  );
+
+  const reencoded = await inspectFile({
+    originalname: 'saved-from-web.png',
+    mimetype: 'image/png',
+    buffer: jpeg,
+  });
+
+  assert.equal(reencoded.mimeType, 'image/jpeg');
+  assert.equal(reencoded.extension, '.jpg');
 });
 test('file inspection rejects MIME spoofing, executable names, traversal, empty and oversized files', async () => {
   for (const input of [

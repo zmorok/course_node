@@ -202,5 +202,13 @@ test('non-JSON 413 responses and oversized file uploads show the file size limit
     code: 'FILE_TOO_LARGE',
     message: 'Максимальный размер файла — 10 МБ',
   });
+  await assert.rejects(
+    files.uploadImage({ name: 'document.pdf', type: 'application/pdf', size: 1024 }),
+    {
+      status: 415,
+      code: 'UNSUPPORTED_IMAGE_TYPE',
+      message: 'Поддерживаются только изображения: PNG, JPEG, GIF, BMP и WebP',
+    },
+  );
   assert.equal(app.calls.length, 1);
 });

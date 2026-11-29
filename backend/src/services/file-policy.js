@@ -8,15 +8,39 @@ export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 export const fileTypes = Object.freeze({
   '.gif': ['image/gif'],
   '.bmp': ['image/bmp', 'image/x-ms-bmp'],
-  '.png': ['image/png'],
-  '.jpg': ['image/jpeg'],
-  '.jpeg': ['image/jpeg'],
+  '.png': ['image/png', 'image/x-png', 'image/apng'],
+  '.jpg': ['image/jpeg', 'image/pjpeg'],
+  '.jpeg': ['image/jpeg', 'image/pjpeg'],
   '.webp': ['image/webp'],
   '.pdf': ['application/pdf'],
   '.txt': ['text/plain'],
   '.zip': ['application/zip', 'application/x-zip-compressed'],
   '.docx': ['application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
   '.mp4': ['video/mp4'],
+});
+
+const IMAGE_EXTENSIONS = new Set(['.gif', '.bmp', '.png', '.jpg', '.jpeg', '.webp']);
+const IMAGE_UPLOAD_MIMES = new Set([
+  '',
+  'application/octet-stream',
+  'image/gif',
+  'image/bmp',
+  'image/x-ms-bmp',
+  'image/png',
+  'image/x-png',
+  'image/apng',
+  'image/jpeg',
+  'image/pjpeg',
+  'image/webp',
+]);
+const DETECTED_IMAGE_MAP = Object.freeze({
+  'image/gif': { mimeType: 'image/gif', extension: '.gif' },
+  'image/bmp': { mimeType: 'image/bmp', extension: '.bmp' },
+  'image/x-ms-bmp': { mimeType: 'image/bmp', extension: '.bmp' },
+  'image/png': { mimeType: 'image/png', extension: '.png' },
+  'image/apng': { mimeType: 'image/png', extension: '.png' },
+  'image/jpeg': { mimeType: 'image/jpeg', extension: '.jpg' },
+  'image/webp': { mimeType: 'image/webp', extension: '.webp' },
 });
 
 const unsupported = () =>
@@ -40,7 +64,18 @@ export function validateFileHeader(file) {
     throw new AppError(422, 'INVALID_FILE_NAME', 'Недопустимое имя файла');
   }
 
-  if (!fileTypes[extname(name).toLowerCase()]?.includes(file.mimetype)) {
+  const extension = extname(name).toLowerCase();
+  const declaredMime = String(file.mimetype ?? '').toLowerCase();
+
+  if (IMAGE_EXTENSIONS.has(extension)) {
+    if (!IMAGE_UPLOAD_MIMES.has(declaredMime)) {
+      throw unsupported();
+    }
+
+    return;
+  }
+
+  if (!fileTypes[extension]?.includes(declaredMime)) {
     throw unsupported();
   }
 }
@@ -76,6 +111,20 @@ export async function inspectFile(file) {
     } catch {
       throw unsupported();
     }
+  } else if (IMAGE_EXTENSIONS.has(extension)) {
+    const normalized = detected ? DETECTED_IMAGE_MAP[detected.mime] : null;
+
+    if (!normalized) {
+      throw unsupported();
+    }
+
+    return {
+      originalName: file.originalname,
+      mimeType: normalized.mimeType,
+      sizeBytes: file.buffer.length,
+      extension: normalized.extension,
+      sha256: createHash('sha256').update(file.buffer).digest('hex'),
+    };
   } else if (!detected || !fileTypes[extension].includes(detected.mime)) {
     throw unsupported();
   }

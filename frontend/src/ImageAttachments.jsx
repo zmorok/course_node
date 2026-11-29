@@ -1,6 +1,6 @@
 import { t, locale } from './i18n.js';
 import React, { useState } from 'react';
-import { uploadFile } from './files.js';
+import { IMAGE_ACCEPT, uploadImage } from './files.js';
 import { FileLink } from './PortfolioPanel.jsx';
 import { ErrorMessage } from './Ui.jsx';
 
@@ -22,7 +22,7 @@ export function ImageAttachments({ files = [], onChange, disabled = false, onBus
     setError(null);
 
     try {
-      const saved = await uploadFile(file);
+      const saved = await uploadImage(file);
 
       onChange([...files, saved]);
     } catch (problem) {
@@ -56,7 +56,7 @@ export function ImageAttachments({ files = [], onChange, disabled = false, onBus
         {busy ? t('Загружаем…') : t('Добавить изображение')}
         <input
           type="file"
-          accept=".png,.jpg,.jpeg,.webp,.gif,.bmp"
+          accept={IMAGE_ACCEPT}
           disabled={busy || disabled || files.length >= 8}
           onChange={upload}
         />

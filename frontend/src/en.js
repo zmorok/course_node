@@ -1354,4 +1354,6 @@ Object.assign(english, {
   'До 8 необязательных файлов по 10 МБ.': 'Up to 8 optional files, 10 MB each.',
   'Укажите те материалы, которые помогут разобраться в ситуации.':
     'Include materials that will help clarify the situation.',
+  'Поддерживаются только изображения: PNG, JPEG, GIF, BMP и WebP':
+    'Only images are supported: PNG, JPEG, GIF, BMP and WebP',
 });

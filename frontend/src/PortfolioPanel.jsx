@@ -4,7 +4,7 @@ import { ErrorMessage } from './Ui.jsx';
 import { Icon } from './Icon.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
-import { uploadFile as upload } from './files.js';
+import { IMAGE_ACCEPT, uploadFile as upload, uploadImage } from './files.js';
 import { markFormValidity } from './formValidation.js';
 
 const accept = '.png,.jpg,.jpeg,.webp,.gif,.bmp,.pdf,.txt,.docx,.zip,.mp4';
@@ -242,7 +242,7 @@ export function AvatarEditor({ fileId, onChange }) {
     let uploaded;
 
     try {
-      uploaded = await upload(file);
+      uploaded = await uploadImage(file);
 
       const result = await api('/me/avatar', { method: 'PUT', body: { fileId: uploaded.id } });
 
@@ -279,7 +279,7 @@ export function AvatarEditor({ fileId, onChange }) {
         ref={inputRef}
         className="sr-only"
         type="file"
-        accept=".png,.jpg,.jpeg,.webp,.gif,.bmp"
+        accept={IMAGE_ACCEPT}
         disabled={busy}
         onChange={change}
       />
