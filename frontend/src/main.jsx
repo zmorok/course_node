@@ -381,7 +381,9 @@ function App() {
           </div>
         </div>
       </header>
-      <div className={`app-layout${workspaceView ? ' app-layout-workspace' : ''}`}>
+      <div
+        className={`app-layout${workspaceView ? ' app-layout-workspace' : welcomeView && !user ? ' app-layout-welcome' : ''}`}
+      >
         {workspaceView && <WorkspaceNavigation user={user} />}
         <RouteFocus />
         <main

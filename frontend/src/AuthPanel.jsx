@@ -7,13 +7,13 @@ import { fieldValidationMessage } from './formValidation.js';
 const fields = (isRegister) => ({
   firstName: [t('Имя'), 'text', 'given-name', t('Введите имя')],
   lastName: [t('Фамилия'), 'text', 'family-name', t('Введите фамилию')],
-  username: [t('Имя пользователя'), 'text', 'username', t('Например, anna_koval')],
+  username: [t('Имя пользователя'), 'text', 'username', t('a-z, 0-9, _, от 3 симв.')],
   email: ['Email', 'email', 'email', 'name@example.com'],
   password: [
     t('Пароль'),
     'password',
     'current-password',
-    isRegister ? t('Минимум 12 символов') : t('Введите пароль'),
+    isRegister ? t('От 12 до 128 символов') : t('Введите пароль'),
   ],
 });
 
@@ -83,13 +83,17 @@ export function AuthPanel({ onAuthenticate, restoring, notice }) {
       const control = form.elements.namedItem(name);
 
       if (control && control.willValidate && !control.validity.valid) {
-        details.push({
-          field: `body.${name}`,
-          message: fieldValidationMessage(
-            control,
-            name === 'username' ? '3–40 символов: латиница, цифры и _' : undefined,
-          ),
-        });
+        const message =
+          name === 'username' && (control.validity.tooShort || control.validity.patternMismatch)
+            ? uiMessage('3–40 символов: латиница, цифры и _')
+            : name === 'password' && isRegister && control.validity.tooShort
+              ? uiMessage('От 12 до 128 символов. Пробелы учитываются.')
+              : fieldValidationMessage(
+                  control,
+                  name === 'username' ? '3–40 символов: латиница, цифры и _' : undefined,
+                );
+
+        details.push({ field: `body.${name}`, message });
       }
     }
 
@@ -220,25 +224,9 @@ export function AuthPanel({ onAuthenticate, restoring, notice }) {
                         }
                         pattern={name === 'username' ? '[A-Za-z0-9_]{3,40}' : undefined}
                         aria-invalid={Boolean(issue || invalidByAuth)}
-                        aria-describedby={
-                          issue
-                            ? `${name}-error`
-                            : name === 'password' && isRegister
-                              ? 'password-hint'
-                              : name === 'username'
-                                ? 'username-hint'
-                                : undefined
-                        }
+                        aria-describedby={issue ? `${name}-error` : undefined}
                         onInput={(event) => handleFieldInput(event, name)}
                       />
-                      {name === 'username' && (
-                        <small id="username-hint">{t('3–40 символов: латиница, цифры и _')}</small>
-                      )}
-                      {name === 'password' && isRegister && (
-                        <small id="password-hint">
-                          {t('От 12 до 128 символов. Пробелы учитываются.')}
-                        </small>
-                      )}
                       {issue && (
                         <small className="field-error" id={`${name}-error`}>
                           {t(issue.message)}
