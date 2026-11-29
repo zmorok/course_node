@@ -37,7 +37,7 @@ export function RouteFocus() {
 
     previous.current = pathname + search;
     document.querySelectorAll('.nav-more[open]').forEach((menu) => menu.removeAttribute('open'));
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     document.getElementById('main-content')?.focus({ preventScroll: true });
   }, [pathname, search]);
 

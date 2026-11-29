@@ -288,11 +288,6 @@ function App() {
 
                 return uiMessage('Данные аккаунта обновлены');
               }}
-              onAdminCheck={async () => {
-                await api('/admin/access');
-
-                return uiMessage('Доступ администратора подтверждён');
-              }}
             />
           ) : (
             <AuthPanel

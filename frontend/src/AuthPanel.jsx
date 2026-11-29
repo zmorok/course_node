@@ -248,7 +248,7 @@ export function AuthPanel({ onAuthenticate, restoring, notice }) {
   );
 }
 
-export function AccountPanel({ user, onLogout, onRefresh, onAdminCheck }) {
+export function AccountPanel({ user, onLogout, onRefresh }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -293,32 +293,35 @@ export function AccountPanel({ user, onLogout, onRefresh, onAdminCheck }) {
           {t('Мой профиль')}
         </Link>
         {user.role === 'CLIENT' && (
-          <Link className="secondary button-link" href="/me/projects">
-            {t('Мои проекты')}
-          </Link>
+          <>
+            <Link className="secondary button-link" href="/me/projects">
+              {t('Мои проекты')}
+            </Link>
+            <Link className="secondary button-link" href="/me/orders">
+              {t('Мои заказы')}
+            </Link>
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy}
+              onClick={() => run(onRefresh)}
+            >
+              {t('Обновить данные')}
+            </button>
+          </>
         )}
-        {user.role === 'CLIENT' && (
-          <Link className="secondary button-link" href="/me/orders">
-            {t('Мои заказы')}
-          </Link>
-        )}
-        <button type="button" className="secondary" disabled={busy} onClick={() => run(onRefresh)}>
-          {t('Обновить данные')}
-        </button>
         {user.role === 'ADMIN' && (
-          <Link className="secondary button-link" href="/admin/complaints">
-            {t('Административная панель')}
-          </Link>
-        )}
-        {user.role === 'ADMIN' && (
-          <button
-            type="button"
-            className="secondary"
-            disabled={busy}
-            onClick={() => run(onAdminCheck)}
-          >
-            {t('Проверить доступ администратора')}
-          </button>
+          <>
+            <Link className="secondary button-link" href="/admin/users">
+              {t('Пользователи')}
+            </Link>
+            <Link className="secondary button-link" href="/admin/complaints">
+              {t('Жалобы')}
+            </Link>
+            <Link className="secondary button-link" href="/admin/audit">
+              {t('Журнал аудита')}
+            </Link>
+          </>
         )}
         <button type="button" className="text-button" disabled={busy} onClick={() => run(onLogout)}>
           {t('Выйти из аккаунта')}

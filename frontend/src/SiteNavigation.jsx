@@ -12,15 +12,16 @@ const publicItems = () => [
 function workspaceItems(user) {
   return user?.role === 'ADMIN'
     ? [
+        ['/', t('Аккаунт'), 'folder'],
         ['/admin/users', t('Пользователи'), 'user'],
         ['/admin/users/new', t('Создать пользователя'), 'plus'],
         ['/admin/complaints', t('Жалобы'), 'exclamation-circle'],
         ['/admin/audit', t('Журнал аудита'), 'document-text'],
         ['/me/notifications', t('Уведомления'), 'bell'],
         ['/me/profile', t('Мой профиль'), 'user'],
-        ['/', t('Аккаунт'), 'folder'],
       ]
     : [
+        ['/', t('Аккаунт'), 'folder'],
         ['/me/projects', t('Мои проекты'), 'folder'],
         ['/me/proposals', t('Мои отклики'), 'document-text'],
         ['/me/invitations', t('Приглашения'), 'paper-clip'],
@@ -30,7 +31,6 @@ function workspaceItems(user) {
         ['/me/warnings', t('Предупреждения'), 'information-circle'],
         ['/me/notifications', t('Уведомления'), 'bell'],
         ['/me/profile', t('Мой профиль'), 'user'],
-        ['/', t('Аккаунт'), 'folder'],
       ];
 }
 
@@ -56,11 +56,17 @@ function current(url) {
   return path === url || (url !== '/' && path.startsWith(`${url}/`));
 }
 
-function NavLink({ item, icon = false }) {
+function NavLink({ item, icon = false, scrollTop = false }) {
   const [url, label, glyph] = item;
 
   return (
-    <Link href={url} aria-current={current(url) ? 'page' : undefined}>
+    <Link
+      href={url}
+      aria-current={current(url) ? 'page' : undefined}
+      onClick={
+        scrollTop ? () => window.scrollTo({ top: 0, left: 0, behavior: 'instant' }) : undefined
+      }
+    >
       {icon && <Icon name={glyph} />}
       <span>{label}</span>
     </Link>
@@ -80,10 +86,9 @@ export function SiteNavigation() {
 export function WorkspaceNavigation({ user }) {
   return (
     <aside className="workspace-sidebar">
-      <p className="sidebar-title">{t('Ваше рабочее пространство')}</p>
       <nav aria-label={t('Личный кабинет')}>
         {workspaceItems(user).map((item) => (
-          <NavLink key={item[0]} item={item} icon />
+          <NavLink key={item[0]} item={item} icon scrollTop />
         ))}
       </nav>
     </aside>
@@ -131,7 +136,7 @@ export function MobileNavigation({ user }) {
       <nav className="mobile-menu" aria-label={t('Мобильная навигация')}>
         {[...publicItems(), ...(user ? workspaceItems(user) : [['/', t('Войти'), 'user']])].map(
           (item) => (
-            <NavLink key={item[0]} item={item} icon />
+            <NavLink key={item[0]} item={item} icon scrollTop />
           ),
         )}
       </nav>
