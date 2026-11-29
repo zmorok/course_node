@@ -2326,7 +2326,8 @@ summary {
 }
 
 .complaint-item .audit-item-main .project-status,
-.compact-entry-item .audit-item-main .project-status {
+.compact-entry-item .audit-item-main .project-status,
+.compact-entry-item .audit-item-main .order-overdue {
   padding: 2px 8px;
   font-size: 12px;
   line-height: 16px;

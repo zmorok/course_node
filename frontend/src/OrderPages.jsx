@@ -1,6 +1,7 @@
 import { navigate, getLocation } from './navigation.js';
 import { Link } from './Navigation.jsx';
 import { t, locale } from './i18n.js';
+import { Icon } from './Icon.jsx';
 import { Pagination, ErrorMessage, StatusBadge } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
@@ -66,40 +67,59 @@ function OrderCard({ order }) {
   const counterpart = order.participantMode === 'customer' ? order.freelancer : order.customer;
 
   return (
-    <article className="profile-card order-card">
-      <OrderBadges order={order} />
-      <h2>
-        <Link href={`/orders/${order.id}`}>{order.title}</Link>
-      </h2>
-      <p className="order-person">
-        {order.participantMode === 'customer' ? t('Исполнитель') : t('Заказчик')}:{' '}
-        <Link className="text-link" href={`/users/${counterpart.id}`}>
-          {counterpart.firstName} {counterpart.lastName}
-        </Link>
-      </p>
-      <div className="project-card-bottom">
-        <strong>{formatPrice(order.agreedPrice)}</strong>
-        <span>
-          {t('Срок: ')}
-          {formatDate(order.deadlineAt)}
+    <details className="audit-item compact-entry-item">
+      <summary className="audit-item-summary">
+        <span className="audit-item-main">
+          <span className="audit-item-title">{order.title}</span>
+          <StatusBadge status={order.status} labels={statuses()} />
+          {order.isOverdue && (
+            <span className="order-overdue audit-item-badge">{t('Срок истёк')}</span>
+          )}
         </span>
-        <Link className="text-link" href={`/orders/${order.id}`}>
-          {t('Открыть заказ ↗')}
-        </Link>
+        <span className="audit-item-meta">
+          <span className="compact-entry-price">{formatPrice(order.agreedPrice)}</span>
+          <span className="audit-item-date">{formatDate(order.deadlineAt)}</span>
+          <Icon name="chevron-down" className="audit-item-chevron" />
+        </span>
+      </summary>
+      <div className="audit-item-body">
+        <p className="order-person">
+          {order.participantMode === 'customer' ? t('Исполнитель') : t('Заказчик')}:{' '}
+          <Link className="text-link" href={`/users/${counterpart.id}`}>
+            {counterpart.firstName} {counterpart.lastName}
+          </Link>
+          {' · '}
+          {modeName(order.participantMode)}
+        </p>
+        <dl className="proposal-terms">
+          <div>
+            <dt>{t('Цена')}</dt>
+            <dd>{formatPrice(order.agreedPrice)}</dd>
+          </div>
+          <div>
+            <dt>{t('Срок работы')}</dt>
+            <dd>{formatDate(order.deadlineAt)}</dd>
+          </div>
+          {order.completedAt && (
+            <div>
+              <dt>{t('Завершён')}</dt>
+              <dd>{formatDate(order.completedAt)}</dd>
+            </div>
+          )}
+          {order.cancelledAt && (
+            <div>
+              <dt>{t('Отменён')}</dt>
+              <dd>{formatDate(order.cancelledAt)}</dd>
+            </div>
+          )}
+        </dl>
+        <div className="proposal-actions">
+          <Link className="text-link" href={`/orders/${order.id}`}>
+            {t('Открыть заказ ↗')}
+          </Link>
+        </div>
       </div>
-      {order.completedAt && (
-        <p className="order-closed">
-          {t('Завершён: ')}
-          {formatDate(order.completedAt)}
-        </p>
-      )}
-      {order.cancelledAt && (
-        <p className="order-closed">
-          {t('Отменён: ')}
-          {formatDate(order.cancelledAt)}
-        </p>
-      )}
-    </article>
+    </details>
   );
 }
 
@@ -239,34 +259,38 @@ export function OrderListPage({ user }) {
         </div>
       </section>
       <section
-        className="project-results"
+        className="profile-card"
         aria-label={scope === 'history' ? t('История заказов') : t('Активные заказы')}
       >
         {loading ? (
-          <div className="profile-card" role="status">
-            {t('Загружаем заказы…')}
-          </div>
+          <p role="status">{t('Загружаем заказы…')}</p>
         ) : error ? (
-          <div className="profile-card">
+          <>
             <ErrorMessage error={error} />
-            <button className="secondary" onClick={() => setAttempt((value) => value + 1)}>
-              {t('Повторить загрузку')}
-            </button>
-            <Link className="text-link" href="/me/orders">
-              {t('К списку заказов')}
-            </Link>
-          </div>
+            <div className="proposal-actions">
+              <button className="secondary" onClick={() => setAttempt((value) => value + 1)}>
+                {t('Повторить загрузку')}
+              </button>
+              <Link className="text-link" href="/me/orders">
+                {t('К списку заказов')}
+              </Link>
+            </div>
+          </>
         ) : (
           <>
-            <p className="project-result-count" role="status">
+            <p className="profile-help" role="status">
               {t('Найдено заказов: ')}
               {data.total}
             </p>
-            {data.items.map((order) => (
-              <OrderCard key={order.id} order={order} />
-            ))}
+            {data.items.length > 0 && (
+              <div className="audit-list">
+                {data.items.map((order) => (
+                  <OrderCard key={order.id} order={order} />
+                ))}
+              </div>
+            )}
             {!data.items.length && (
-              <div className="profile-card project-empty">
+              <div className="portfolio-empty">
                 <h2>
                   {data.total
                     ? t('На этой странице заказов нет')
