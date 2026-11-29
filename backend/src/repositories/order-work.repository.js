@@ -159,20 +159,24 @@ export function createOrderWorkRepository(database) {
 
     // метод изменения срока заказа, если исходный срок совпадает и новый ещё не истёк
     async changeDeadline(orderId, requestId) {
-      const request = await database.order_deadline_requests.findFirst({
-        where: { id: requestId, order_id: orderId },
+      const [order, request, now] = await Promise.all([
+        database.orders.findUnique({
+          where: { id: orderId },
+          select: { id: true, deadline_at: true },
+        }),
+        database.order_deadline_requests.findFirst({ where: { id: requestId, order_id: orderId } }),
+        databaseNow(database),
+      ]);
+
+      if (!order || !request || request.proposed_deadline_at <= now) return false;
+      if (+request.previous_deadline_at !== +order.deadline_at) return false;
+
+      await database.orders.update({
+        where: { id: orderId },
+        data: { deadline_at: request.proposed_deadline_at },
       });
 
-      if (!request || request.proposed_deadline_at <= (await databaseNow(database))) return false;
-
-      return (
-        (
-          await database.orders.updateMany({
-            where: { id: orderId, deadline_at: request.previous_deadline_at },
-            data: { deadline_at: request.proposed_deadline_at },
-          })
-        ).count === 1
-      );
+      return true;
     },
 
     // метод сохранения события заказа со ссылками на версию результата или запрос срока
