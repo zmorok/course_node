@@ -2,9 +2,10 @@ import { Link } from './Navigation.jsx';
 import { uiMessage, t, locale } from './i18n.js';
 import { ErrorMessage } from './Ui.jsx';
 import { Icon } from './Icon.jsx';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
 import { uploadFile as upload } from './files.js';
+import { markFormValidity } from './formValidation.js';
 
 const accept = '.png,.jpg,.jpeg,.webp,.gif,.bmp,.pdf,.txt,.docx,.zip,.mp4';
 const imageName = /\.(png|jpe?g|webp|gif|bmp)$/i;
@@ -22,6 +23,66 @@ const empty = () => ({
   links: [],
   files: [],
 });
+
+function FileMiniThumb({ file, privateFile = false }) {
+  const isImage = Boolean(
+    file.mimeType?.startsWith('image/') || imageName.test(file.originalName ?? ''),
+  );
+  const isVideo = Boolean(
+    file.mimeType?.startsWith('video/') || videoName.test(file.originalName ?? ''),
+  );
+  const [thumbUrl, setThumbUrl] = useState(
+    isImage && !privateFile ? `/api/files/${file.id}` : null,
+  );
+
+  useEffect(() => {
+    if (!isImage) {
+      return undefined;
+    }
+
+    if (!privateFile) {
+      setThumbUrl(`/api/files/${file.id}`);
+
+      return undefined;
+    }
+
+    let active = true;
+    let objectUrl = null;
+
+    api(`/files/${file.id}`, { responseType: 'blob' })
+      .then((blob) => {
+        if (!active) {
+          return;
+        }
+
+        objectUrl = URL.createObjectURL(blob);
+        setThumbUrl(objectUrl);
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [file.id, isImage, privateFile]);
+
+  return (
+    <span className="attachment-mini-thumb" aria-hidden="true">
+      {isImage ? (
+        thumbUrl ? (
+          <img src={thumbUrl} alt="" />
+        ) : (
+          <Icon name="photo" />
+        )
+      ) : (
+        <Icon name={isVideo ? 'film' : 'document-text'} />
+      )}
+    </span>
+  );
+}
 
 export function FileLink({ file, privateFile = false, preview = false }) {
   const [error, setError] = useState(null);
@@ -143,13 +204,15 @@ export function FileLink({ file, privateFile = false, preview = false }) {
   return (
     <div className="attachment">
       <Link
+        className="attachment-item-link"
         href={`/api/files/${file.id}`}
         target={privateFile ? undefined : '_blank'}
         rel="noopener noreferrer"
         onClick={download}
         aria-disabled={busy}
       >
-        {busy ? t('Загружаем…') : file.originalName}
+        <FileMiniThumb file={file} privateFile={privateFile} />
+        <span>{busy ? t('Загружаем…') : file.originalName}</span>
       </Link>
       <small>{sizeLabel(file.sizeBytes)}</small>
       <ErrorMessage error={error} />
@@ -158,8 +221,10 @@ export function FileLink({ file, privateFile = false, preview = false }) {
 }
 
 export function AvatarEditor({ fileId, onChange }) {
+  const inputRef = useRef(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const [confirmAction, setConfirmAction] = useState(null);
 
   async function change(event) {
     const file = event.target.files?.[0];
@@ -170,6 +235,7 @@ export function AvatarEditor({ fileId, onChange }) {
       return;
     }
 
+    setConfirmAction(null);
     setBusy(true);
     setError(null);
 
@@ -192,41 +258,110 @@ export function AvatarEditor({ fileId, onChange }) {
     }
   }
 
+  async function removeAvatar() {
+    setConfirmAction(null);
+    setBusy(true);
+    setError(null);
+
+    try {
+      await api('/me/avatar', { method: 'DELETE' });
+      onChange(null);
+    } catch (problem) {
+      setError(problem);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="avatar-editor">
-      <label className="upload-label">
-        {busy ? t('Сохраняем…') : t('Выбрать аватар')}
-        <input
-          type="file"
-          accept=".png,.jpg,.jpeg,.webp,.gif,.bmp"
+      <input
+        ref={inputRef}
+        className="sr-only"
+        type="file"
+        accept=".png,.jpg,.jpeg,.webp,.gif,.bmp"
+        disabled={busy}
+        onChange={change}
+      />
+      {confirmAction === 'pick' ? (
+        <div
+          className="inline-confirm inline-confirm-compact"
+          role="group"
+          aria-label={t('Подтверждение')}
+        >
+          <span>{fileId ? t('Заменить текущий аватар?') : t('Выбрать файл для аватара?')}</span>
+          <div className="inline-confirm-actions">
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy}
+              onClick={() => {
+                setConfirmAction(null);
+                inputRef.current?.click();
+              }}
+            >
+              {t('Выбрать файл')}
+            </button>
+            <button
+              type="button"
+              className="text-button"
+              disabled={busy}
+              onClick={() => setConfirmAction(null)}
+            >
+              {t('Отмена')}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="secondary"
           disabled={busy}
-          onChange={change}
-        />
-      </label>
+          onClick={() => setConfirmAction('pick')}
+        >
+          {busy ? t('Сохраняем…') : t('Выбрать аватар')}
+        </button>
+      )}
       <p className="profile-help">
         {t('PNG, JPEG, GIF, BMP или WebP, до 10 МБ. Аватар виден в публичном профиле.')}
       </p>
-      {fileId && (
-        <button
-          className="text-button"
-          disabled={busy}
-          onClick={async () => {
-            setBusy(true);
-            setError(null);
-
-            try {
-              await api('/me/avatar', { method: 'DELETE' });
-              onChange(null);
-            } catch (problem) {
-              setError(problem);
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          {t('Удалить аватар')}
-        </button>
-      )}
+      {fileId &&
+        (confirmAction === 'delete' ? (
+          <div
+            className="inline-confirm inline-confirm-compact"
+            role="group"
+            aria-label={t('Подтверждение')}
+          >
+            <span>{t('Точно удалить?')}</span>
+            <div className="inline-confirm-actions">
+              <button
+                type="button"
+                className="text-button danger"
+                disabled={busy}
+                onClick={removeAvatar}
+              >
+                {t('Да, удалить')}
+              </button>
+              <button
+                type="button"
+                className="text-button"
+                disabled={busy}
+                onClick={() => setConfirmAction(null)}
+              >
+                {t('Отмена')}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="text-button"
+            disabled={busy}
+            onClick={() => setConfirmAction('delete')}
+          >
+            {t('Удалить аватар')}
+          </button>
+        ))}
       <ErrorMessage error={error} />
     </div>
   );
@@ -244,6 +379,8 @@ export function PortfolioPanel({ userId, editable = false }) {
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [confirmId, setConfirmId] = useState(null);
+  const [confirmSave, setConfirmSave] = useState(false);
+  const [confirmFileId, setConfirmFileId] = useState(null);
   const path = editable ? '/me/portfolio' : `/users/${encodeURIComponent(userId)}/portfolio`;
 
   async function files() {
@@ -286,10 +423,11 @@ export function PortfolioPanel({ userId, editable = false }) {
     setError(null);
     setMessage('');
     setConfirmId(null);
+    setConfirmSave(false);
   }
 
-  async function save(event) {
-    event.preventDefault();
+  async function commitSave() {
+    setConfirmSave(false);
     setBusy(true);
     setError(null);
 
@@ -322,6 +460,17 @@ export function PortfolioPanel({ userId, editable = false }) {
     } finally {
       setBusy(false);
     }
+  }
+
+  function save(event) {
+    event.preventDefault();
+    setError(null);
+
+    if (!markFormValidity(event.currentTarget)) {
+      return;
+    }
+
+    setConfirmSave(true);
   }
 
   async function addFile(event) {
@@ -398,7 +547,12 @@ export function PortfolioPanel({ userId, editable = false }) {
             </button>
           )}
           {draft && (
-            <form noValidate className="portfolio-form" onSubmit={save}>
+            <form
+              noValidate
+              data-custom-validation="true"
+              className="portfolio-form"
+              onSubmit={save}
+            >
               <fieldset disabled={locked}>
                 <legend>{draft.id ? t('Редактирование работы') : t('Новая работа')}</legend>
                 <div className="field">
@@ -415,20 +569,29 @@ export function PortfolioPanel({ userId, editable = false }) {
                   <label htmlFor="portfolio-description">{t('Описание работы')}</label>
                   <textarea
                     id="portfolio-description"
+                    className="textarea-fixed"
                     required
                     maxLength={5000}
                     rows={5}
                     value={draft.description}
-                    onChange={(event) => setDraft({ ...draft, description: event.target.value })}
+                    onChange={(event) => {
+                      setDraft({ ...draft, description: event.target.value });
+                      setConfirmSave(false);
+                    }}
                   />
                 </div>
                 <div className="field">
                   <label htmlFor="portfolio-experience">{t('Опыт и ваша роль в работе')}</label>
                   <textarea
                     id="portfolio-experience"
+                    className="textarea-fixed"
+                    rows={3}
                     maxLength={5000}
                     value={draft.experience ?? ''}
-                    onChange={(event) => setDraft({ ...draft, experience: event.target.value })}
+                    onChange={(event) => {
+                      setDraft({ ...draft, experience: event.target.value });
+                      setConfirmSave(false);
+                    }}
                   />
                 </div>
                 <div className="field">
@@ -437,18 +600,23 @@ export function PortfolioPanel({ userId, editable = false }) {
                     id="portfolio-skills"
                     maxLength={5000}
                     value={(draft.skills ?? []).join(',')}
-                    onChange={(event) =>
-                      setDraft({ ...draft, skills: event.target.value.split(',') })
-                    }
+                    onChange={(event) => {
+                      setDraft({ ...draft, skills: event.target.value.split(',') });
+                      setConfirmSave(false);
+                    }}
                   />
                 </div>
                 <div className="field">
                   <label htmlFor="portfolio-links">{t('Ссылки на результат')}</label>
                   <textarea
                     id="portfolio-links"
+                    className="textarea-fixed"
                     rows={2}
                     value={links}
-                    onChange={(event) => setLinks(event.target.value)}
+                    onChange={(event) => {
+                      setLinks(event.target.value);
+                      setConfirmSave(false);
+                    }}
                     aria-describedby="portfolio-links-help"
                   />
                   <small id="portfolio-links-help">
@@ -505,27 +673,50 @@ export function PortfolioPanel({ userId, editable = false }) {
                               type="button"
                               key={file.id}
                               className="file-choice"
-                              onClick={() => setDraft({ ...draft, files: [...draft.files, file] })}
+                              onClick={() => {
+                                setDraft({ ...draft, files: [...draft.files, file] });
+                                setConfirmSave(false);
+                              }}
                             >
-                              + {file.originalName}
+                              <FileMiniThumb file={file} privateFile />
+                              <span>+ {file.originalName}</span>
                             </button>
                           ))}
                       </div>
                     )}
                 </div>
-                <div className="profile-form-actions">
-                  <button type="submit">{busy ? t('Сохраняем…') : t('Сохранить работу')}</button>
-                  <button
-                    type="button"
-                    className="secondary"
-                    onClick={() => {
-                      setDraft(null);
-                      setError(null);
-                    }}
-                  >
-                    {t('Отменить')}
-                  </button>
-                </div>
+                {confirmSave ? (
+                  <div className="inline-confirm" role="group" aria-label={t('Подтверждение')}>
+                    <span>{t('Действительно сохранить работу?')}</span>
+                    <div className="inline-confirm-actions">
+                      <button type="button" onClick={commitSave}>
+                        {busy ? t('Сохраняем…') : t('Да, сохранить')}
+                      </button>
+                      <button
+                        type="button"
+                        className="secondary"
+                        onClick={() => setConfirmSave(false)}
+                      >
+                        {t('Отмена')}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="profile-form-actions">
+                    <button type="submit">{busy ? t('Сохраняем…') : t('Сохранить работу')}</button>
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => {
+                        setDraft(null);
+                        setConfirmSave(false);
+                        setError(null);
+                      }}
+                    >
+                      {t('Отменить')}
+                    </button>
+                  </div>
+                )}
                 <p className="profile-help">
                   {t(
                     'Убранные вложения удалятся при сохранении. После отмены новые загрузки останутся в свободных файлах.',
@@ -633,25 +824,53 @@ export function PortfolioPanel({ userId, editable = false }) {
                 .map((file) => (
                   <div className="attachment-row" key={file.id}>
                     <FileLink file={file} privateFile />
-                    <button
-                      className="text-button danger"
-                      disabled={locked}
-                      onClick={async () => {
-                        setBusy(true);
-                        setError(null);
+                    {confirmFileId === file.id ? (
+                      <div
+                        className="inline-confirm-row"
+                        role="group"
+                        aria-label={t('Подтверждение')}
+                      >
+                        <span>{t('Точно удалить?')}</span>
+                        <button
+                          type="button"
+                          className="text-button danger"
+                          disabled={locked}
+                          onClick={async () => {
+                            setConfirmFileId(null);
+                            setBusy(true);
+                            setError(null);
 
-                        try {
-                          await api(`/files/${file.id}`, { method: 'DELETE' });
-                          await files();
-                        } catch (problem) {
-                          setError(problem);
-                        } finally {
-                          setBusy(false);
-                        }
-                      }}
-                    >
-                      {t('Удалить файл')}
-                    </button>
+                            try {
+                              await api(`/files/${file.id}`, { method: 'DELETE' });
+                              await files();
+                            } catch (problem) {
+                              setError(problem);
+                            } finally {
+                              setBusy(false);
+                            }
+                          }}
+                        >
+                          {t('Да, удалить')}
+                        </button>
+                        <button
+                          type="button"
+                          className="text-button"
+                          disabled={locked}
+                          onClick={() => setConfirmFileId(null)}
+                        >
+                          {t('Отмена')}
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="text-button danger"
+                        disabled={locked}
+                        onClick={() => setConfirmFileId(file.id)}
+                      >
+                        {t('Удалить файл')}
+                      </button>
+                    )}
                   </div>
                 ))}
             </details>

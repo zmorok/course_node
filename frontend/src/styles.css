@@ -1157,11 +1157,44 @@ summary {
 
 .attachment {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
   gap: 8px 12px;
   min-width: 0;
   font-size: 14px;
+}
+
+.attachment-item-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.attachment-mini-thumb {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--wf-border-default);
+  background: var(--wf-surface-subtle);
+  color: var(--wf-brand-default);
+}
+
+.attachment-mini-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.attachment-mini-thumb .icon {
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
 }
 
 .attachment a,
@@ -1277,12 +1310,62 @@ summary {
 }
 
 .file-choice {
-  display: block;
-  margin: 8px 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 8px 6px 0;
+  padding: 6px 12px 6px 8px;
+  min-height: 40px;
   background: var(--wf-surface-card);
   color: var(--wf-brand-default);
   border-color: var(--wf-border-default);
   text-align: left;
+}
+
+.inline-confirm {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--wf-border-default);
+  border-radius: 8px;
+  background: var(--wf-surface-subtle);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--wf-text-primary);
+}
+
+.inline-confirm-compact {
+  margin-top: 8px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+}
+
+.inline-confirm-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.inline-confirm-row {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .portfolio-items {

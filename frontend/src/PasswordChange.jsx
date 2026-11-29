@@ -10,8 +10,26 @@ export function PasswordChange() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [mismatch, setMismatch] = useState(false);
+  const [confirming, setConfirming] = useState(false);
 
-  async function submit(event) {
+  async function commit() {
+    setConfirming(false);
+    setBusy(true);
+
+    try {
+      await api('/me/password', {
+        method: 'POST',
+        body: { currentPassword: draft.currentPassword, newPassword: draft.newPassword },
+      });
+      await logout();
+      navigate('/?passwordChanged=1');
+    } catch (problem) {
+      setError(problem);
+      setBusy(false);
+    }
+  }
+
+  function submit(event) {
     event.preventDefault();
     setError(null);
     setMismatch(false);
@@ -32,19 +50,7 @@ export function PasswordChange() {
       return;
     }
 
-    setBusy(true);
-
-    try {
-      await api('/me/password', {
-        method: 'POST',
-        body: { currentPassword: draft.currentPassword, newPassword: draft.newPassword },
-      });
-      await logout();
-      navigate('/?passwordChanged=1');
-    } catch (problem) {
-      setError(problem);
-      setBusy(false);
-    }
+    setConfirming(true);
   }
 
   return (
@@ -74,6 +80,7 @@ export function PasswordChange() {
                 value={draft[key]}
                 onChange={(event) => {
                   setDraft({ ...draft, [key]: event.target.value });
+                  setConfirming(false);
 
                   if (key === 'repeat' || key === 'newPassword') {
                     setMismatch(false);
@@ -83,7 +90,21 @@ export function PasswordChange() {
             </div>
           ))}
           <p className="profile-help">{t('От 12 до 128 символов.')}</p>
-          <button>{busy ? t('Сохраняем…') : t('Изменить пароль')}</button>
+          {confirming ? (
+            <div className="inline-confirm" role="group" aria-label={t('Подтверждение')}>
+              <span>{t('Действительно изменить пароль?')}</span>
+              <div className="inline-confirm-actions">
+                <button type="button" onClick={commit}>
+                  {busy ? t('Сохраняем…') : t('Да, изменить')}
+                </button>
+                <button type="button" className="secondary" onClick={() => setConfirming(false)}>
+                  {t('Отмена')}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button>{busy ? t('Сохраняем…') : t('Изменить пароль')}</button>
+          )}
         </fieldset>
       </form>
     </section>

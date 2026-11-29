@@ -98,6 +98,8 @@ export function ProfilePage({ user, onUserChange }) {
   const [skillsMessage, setSkillsMessage] = useState('');
   const [saving, setSaving] = useState(false);
   const [savingSkills, setSavingSkills] = useState(false);
+  const [confirmProfile, setConfirmProfile] = useState(false);
+  const [confirmSkills, setConfirmSkills] = useState(false);
   const [search, setSearch] = useState('');
   const isClient = user.role === 'CLIENT';
 
@@ -169,8 +171,8 @@ export function ProfilePage({ user, onUserChange }) {
   const fieldHasProblem = (name) =>
     Boolean(profileError?.details?.some((item) => item.field === `body.${name}`));
 
-  async function saveProfile(event) {
-    event.preventDefault();
+  async function commitProfile() {
+    setConfirmProfile(false);
     setSaving(true);
     setProfileError(null);
     setMessage('');
@@ -206,8 +208,14 @@ export function ProfilePage({ user, onUserChange }) {
     }
   }
 
-  async function saveSkills(event) {
+  function saveProfile(event) {
     event.preventDefault();
+    setProfileError(null);
+    setConfirmProfile(true);
+  }
+
+  async function commitSkills() {
+    setConfirmSkills(false);
     setSavingSkills(true);
     setSkillsError(null);
     setSkillsMessage('');
@@ -227,16 +235,17 @@ export function ProfilePage({ user, onUserChange }) {
     }
   }
 
+  function saveSkills(event) {
+    event.preventDefault();
+    setSkillsError(null);
+    setConfirmSkills(true);
+  }
+
   return (
     <>
       <div className="profile-page-heading">
         <div>
           <h1>{isClient ? t('Мой профиль') : t('Профиль аккаунта')}</h1>
-          {isClient && (
-            <p className="profile-subtitle">
-              {t('Расскажите о себе и выберите навыки для будущих проектов.')}
-            </p>
-          )}
         </div>
       </div>
       <nav className="invitation-tabs profile-tabs" aria-label={t('Настройки профиля')}>
@@ -291,6 +300,7 @@ export function ProfilePage({ user, onUserChange }) {
                         ) : name === 'description' ? (
                           <textarea
                             id={`profile-${name}`}
+                            className="textarea-fixed"
                             name={name}
                             rows={5}
                             maxLength={max}
@@ -301,6 +311,7 @@ export function ProfilePage({ user, onUserChange }) {
                             }
                             onChange={(event) => {
                               setDraft((previous) => ({ ...previous, [name]: event.target.value }));
+                              setConfirmProfile(false);
                               setMessage('');
                             }}
                           />
@@ -362,24 +373,43 @@ export function ProfilePage({ user, onUserChange }) {
                       </div>
                     )}
                   </div>
-                  <div className="profile-form-actions">
-                    <button type="submit" disabled={!dirty}>
-                      {saving ? t('Сохраняем…') : t('Сохранить профиль')}
-                    </button>
-                    <button
-                      type="button"
-                      className="secondary"
-                      disabled={!dirty}
-                      onClick={() => {
-                        setDraft(original);
-                        setCurrentPassword('');
-                        setProfileError(null);
-                        setMessage('');
-                      }}
-                    >
-                      {t('Отменить изменения')}
-                    </button>
-                  </div>
+                  {confirmProfile ? (
+                    <div className="inline-confirm" role="group" aria-label={t('Подтверждение')}>
+                      <span>{t('Сохранить изменения профиля?')}</span>
+                      <div className="inline-confirm-actions">
+                        <button type="button" onClick={commitProfile}>
+                          {saving ? t('Сохраняем…') : t('Да, сохранить')}
+                        </button>
+                        <button
+                          type="button"
+                          className="secondary"
+                          onClick={() => setConfirmProfile(false)}
+                        >
+                          {t('Отмена')}
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="profile-form-actions">
+                      <button type="submit" disabled={!dirty}>
+                        {saving ? t('Сохраняем…') : t('Сохранить профиль')}
+                      </button>
+                      <button
+                        type="button"
+                        className="secondary"
+                        disabled={!dirty}
+                        onClick={() => {
+                          setDraft(original);
+                          setCurrentPassword('');
+                          setProfileError(null);
+                          setConfirmProfile(false);
+                          setMessage('');
+                        }}
+                      >
+                        {t('Отменить изменения')}
+                      </button>
+                    </div>
+                  )}
                 </fieldset>
               </form>
               <p className="save-message" role="status">
@@ -441,23 +471,42 @@ export function ProfilePage({ user, onUserChange }) {
                         {t('Навыки не найдены. Попробуйте другое название.')}
                       </p>
                     )}
-                    <div className="profile-form-actions">
-                      <button type="submit" disabled={!skillsDirty}>
-                        {savingSkills ? t('Сохраняем…') : t('Сохранить навыки')}
-                      </button>
-                      <button
-                        type="button"
-                        className="secondary"
-                        disabled={!skillsDirty}
-                        onClick={() => {
-                          setSelected(savedIds);
-                          setSkillsError(null);
-                          setSkillsMessage('');
-                        }}
-                      >
-                        {t('Отменить выбор')}
-                      </button>
-                    </div>
+                    {confirmSkills ? (
+                      <div className="inline-confirm" role="group" aria-label={t('Подтверждение')}>
+                        <span>{t('Сохранить выбранные навыки?')}</span>
+                        <div className="inline-confirm-actions">
+                          <button type="button" onClick={commitSkills}>
+                            {savingSkills ? t('Сохраняем…') : t('Да, сохранить')}
+                          </button>
+                          <button
+                            type="button"
+                            className="secondary"
+                            onClick={() => setConfirmSkills(false)}
+                          >
+                            {t('Отмена')}
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="profile-form-actions">
+                        <button type="submit" disabled={!skillsDirty}>
+                          {savingSkills ? t('Сохраняем…') : t('Сохранить навыки')}
+                        </button>
+                        <button
+                          type="button"
+                          className="secondary"
+                          disabled={!skillsDirty}
+                          onClick={() => {
+                            setSelected(savedIds);
+                            setSkillsError(null);
+                            setConfirmSkills(false);
+                            setSkillsMessage('');
+                          }}
+                        >
+                          {t('Отменить выбор')}
+                        </button>
+                      </div>
+                    )}
                   </fieldset>
                 </form>
                 <p className="save-message" role="status">
