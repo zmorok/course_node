@@ -234,7 +234,7 @@ export function OrderListPage({ user }) {
             disabled={loading}
             onClick={() => setAttempt((value) => value + 1)}
           >
-            {t('Обновить заказы')}
+            {t('Обновить')}
           </button>
         </div>
       </section>

@@ -363,7 +363,7 @@ function ProposalList({ path, onChange, pendingOnly = false, compact = false, re
             disabled={loading}
             onClick={() => setAttempt((value) => value + 1)}
           >
-            {t('Обновить список')}
+            {t('Обновить')}
           </button>
         </div>
       )}

@@ -610,7 +610,7 @@ export function ComplaintsPage({ user, complaintId }) {
               disabled={loading}
               onClick={() => setAttempt((value) => value + 1)}
             >
-              {t('Обновить жалобы')}
+              {t('Обновить')}
             </button>
           </div>
         </section>
@@ -781,7 +781,7 @@ export function WarningsPage({ user }) {
             disabled={loading}
             onClick={() => setAttempt((value) => value + 1)}
           >
-            {t('Обновить предупреждения')}
+            {t('Обновить')}
           </button>
         </div>
       </section>

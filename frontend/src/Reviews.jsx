@@ -603,7 +603,7 @@ export function MyReviewsPage({ user }) {
             disabled={loading}
             onClick={() => setAttempt((value) => value + 1)}
           >
-            {t('Обновить отзывы')}
+            {t('Обновить')}
           </button>
         </div>
       </section>

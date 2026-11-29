@@ -570,7 +570,7 @@ export function InvitationList({ path, compact = false, revision }) {
           disabled={loading}
           onClick={() => setAttempt((value) => value + 1)}
         >
-          {t('Обновить приглашения')}
+          {t('Обновить')}
         </button>
       </div>
       {completed && (
