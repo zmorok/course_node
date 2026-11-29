@@ -352,6 +352,11 @@ export function OrderDetailsPage({ orderId, user }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
+  const [tab, setTab] = useState('brief');
+
+  useEffect(() => {
+    setTab('brief');
+  }, [orderId]);
 
   useEffect(() => {
     if (user.role !== 'CLIENT') {
@@ -433,11 +438,6 @@ export function OrderDetailsPage({ orderId, user }) {
     <>
       <div className="profile-page-heading">
         <div>
-          <p className="eyebrow">
-            {order.source.type === 'proposal'
-              ? t('Заказ по принятому отклику')
-              : t('Заказ по принятому приглашению')}
-          </p>
           <h1 className="project-title">{order.title}</h1>
         </div>
         <Link className="text-link" href={back}>
@@ -448,6 +448,7 @@ export function OrderDetailsPage({ orderId, user }) {
         key={order.id}
         order={order}
         onChange={refreshWork}
+        onOpenTab={setTab}
         renderLayout={({ actions, feedback, submissions, deadlines }) => (
           <div className="order-detail-layout">
             <section className="profile-card order-lead">
@@ -481,7 +482,6 @@ export function OrderDetailsPage({ orderId, user }) {
               {feedback}
             </section>
             <aside className="profile-card project-summary order-summary">
-              <p className="eyebrow">{t('Условия и участники')}</p>
               <p className="project-budget">{formatPrice(order.agreedPrice)}</p>
               <dl>
                 <dt>{t('Текущий срок')}</dt>
@@ -511,7 +511,7 @@ export function OrderDetailsPage({ orderId, user }) {
               </dl>
               <div className="project-owner-actions">
                 <button className="secondary" onClick={() => setAttempt((value) => value + 1)}>
-                  {t('Обновить заказ ↻')}
+                  {t('Обновить')}
                 </button>
                 {(order.participantMode === 'customer' || order.project.status === 'OPEN') && (
                   <Link className="text-link" href={`/projects/${order.project.id}`}>
@@ -521,40 +521,77 @@ export function OrderDetailsPage({ orderId, user }) {
               </div>
             </aside>
             <div className="profile-editor order-rest">
-              <section className="profile-card order-brief">
-                <h2>{t('Согласованное задание')}</h2>
-                <p className="public-description">{order.description}</p>
-                <p className="profile-help">
-                  {t('Описание и вложения зафиксированы при создании заказа.')}
-                </p>
-                <h3>{t('Файлы задания')}</h3>
-                {order.files.length ? (
-                  <div className="attachment-list">
-                    {order.files.map((file) => (
-                      <FileLink key={file.id} file={file} privateFile />
-                    ))}
-                  </div>
-                ) : (
-                  <p className="profile-help">{t('Вложений нет.')}</p>
-                )}
-              </section>
-              {order.cancellationReason && (
-                <section className="profile-card">
-                  <h2>{t('Причина отмены')}</h2>
-                  <p className="public-description">{order.cancellationReason}</p>
-                  <p className="profile-help">
-                    {order.cancelledBy === order.customer.id
-                      ? t('Отменил заказчик')
-                      : t('Отказался исполнитель')}{' '}
-                    · {formatDate(order.cancelledAt)}
-                  </p>
-                </section>
+              <nav className="invitation-tabs order-tabs" aria-label={t('Разделы заказа')}>
+                {[
+                  ['brief', t('Задание')],
+                  ['results', t('Результаты')],
+                  ['deadlines', t('Сроки')],
+                  ['events', t('События')],
+                  ['feedback', t('Отзывы и жалоба')],
+                ].map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className="text-button"
+                    aria-pressed={tab === key}
+                    onClick={() => setTab(key)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </nav>
+              {tab === 'brief' && (
+                <>
+                  <section className="profile-card order-brief">
+                    <h2>{t('Согласованное задание')}</h2>
+                    <p className="public-description">{order.description}</p>
+                    <h3>{t('Файлы задания')}</h3>
+                    {order.files.length ? (
+                      <div className="attachment-list">
+                        {order.files.map((file) => (
+                          <FileLink key={file.id} file={file} privateFile />
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="profile-help">{t('Вложений нет.')}</p>
+                    )}
+                  </section>
+                  {order.cancellationReason && (
+                    <section className="profile-card">
+                      <h2>{t('Причина отмены')}</h2>
+                      <p className="public-description">{order.cancellationReason}</p>
+                      <p className="profile-help">
+                        {order.cancelledBy === order.customer.id
+                          ? t('Отменил заказчик')
+                          : t('Отказался исполнитель')}{' '}
+                        · {formatDate(order.cancelledAt)}
+                      </p>
+                    </section>
+                  )}
+                  <OrderHistoryPanel
+                    key={`cancel-${order.id}`}
+                    order={order}
+                    onChange={refreshWork}
+                    section="cancel"
+                  />
+                </>
               )}
-              {submissions}
-              {deadlines}
-              <OrderHistoryPanel key={`history-${order.id}`} order={order} onChange={refreshWork} />
-              <OrderReviews key={`reviews-${order.id}`} order={order} />
-              <OrderComplaint key={`complaint-${order.id}`} order={order} />
+              {tab === 'results' && submissions}
+              {tab === 'deadlines' && deadlines}
+              {tab === 'events' && (
+                <OrderHistoryPanel
+                  key={`events-${order.id}`}
+                  order={order}
+                  onChange={refreshWork}
+                  section="events"
+                />
+              )}
+              {tab === 'feedback' && (
+                <>
+                  <OrderReviews key={`reviews-${order.id}`} order={order} />
+                  <OrderComplaint key={`complaint-${order.id}`} order={order} />
+                </>
+              )}
             </div>
           </div>
         )}

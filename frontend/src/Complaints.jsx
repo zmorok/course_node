@@ -344,7 +344,6 @@ export function OrderComplaint({ order }) {
     <section className="profile-card" aria-labelledby="order-complaint-heading">
       <div className="portfolio-heading">
         <div>
-          <p className="eyebrow">{t('Обращение к администратору')}</p>
           <h2 id="order-complaint-heading">{t('Моя жалоба по заказу')}</h2>
         </div>
         <button
@@ -352,14 +351,9 @@ export function OrderComplaint({ order }) {
           disabled={loading || locked}
           onClick={() => setAttempt((value) => value + 1)}
         >
-          {t('Обновить жалобу')}
+          {t('Обновить')}
         </button>
       </div>
-      <p className="profile-help">
-        {t(
-          'После завершения или отмены можно подать одну жалобу на вторую сторону. До начала рассмотрения её можно изменить или удалить. Жалобы другого участника здесь не отображаются.',
-        )}
-      </p>
       <p className="save-message" role="status">
         {t(message)}
       </p>

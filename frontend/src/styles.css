@@ -1669,6 +1669,10 @@ summary {
   overflow-y: auto;
 }
 
+.order-tabs {
+  margin-bottom: 0;
+}
+
 .order-primary-actions {
   display: flex;
   flex-wrap: wrap;

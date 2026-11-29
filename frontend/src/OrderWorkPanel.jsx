@@ -43,7 +43,7 @@ function Pages({ data, page, setPage, label, disabled }) {
   ) : null;
 }
 
-export function OrderWorkPanel({ order, onChange, renderLayout }) {
+export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab }) {
   const path = `/orders/${order.id}`;
   const [submissions, setSubmissions] = useState(null);
   const [deadlines, setDeadlines] = useState(null);
@@ -261,20 +261,33 @@ export function OrderWorkPanel({ order, onChange, renderLayout }) {
   const actions = (
     <div className="order-primary-actions">
       {order.permissions.submit && !draft && (
-        <button disabled={locked} onClick={openSubmission}>
+        <button
+          disabled={locked}
+          onClick={() => {
+            onOpenTab?.('results');
+            openSubmission();
+          }}
+        >
           {t('Сдать результат ↗')}
         </button>
       )}
       {order.permissions.acceptSubmission && (
-        <Link className="button-link" href="#submissions-heading">
+        <button
+          type="button"
+          onClick={() => {
+            onOpenTab?.('results');
+            requestAnimationFrame(() => document.getElementById('submissions-heading')?.focus());
+          }}
+        >
           {t('Проверить результат')}
-        </Link>
+        </button>
       )}
       {order.permissions.requestDeadline && !deadlineDraft && (
         <button
           className="secondary"
           disabled={locked}
           onClick={() => {
+            onOpenTab?.('deadlines');
             setDeadlineDraft({ date: '', reason: '' });
             setError(null);
           }}
@@ -288,15 +301,11 @@ export function OrderWorkPanel({ order, onChange, renderLayout }) {
     <section className="profile-card order-work-panel" aria-labelledby="submissions-heading">
       <div className="portfolio-heading">
         <div>
-          <p className="eyebrow">{t('От первой версии к результату')}</p>
           <h2 id="submissions-heading" tabIndex={-1}>
             {t('Результаты работы')}
           </h2>
         </div>
       </div>
-      <p className="profile-help">
-        {t('Версии и решения сохраняются. После замечаний отправьте новую версию с исправлениями.')}
-      </p>
       <ErrorMessage error={errorArea === 'submission' ? error : null} />
       {draft && order.permissions.submit && (
         <form noValidate className="order-work-form" onSubmit={submit}>
@@ -561,15 +570,9 @@ export function OrderWorkPanel({ order, onChange, renderLayout }) {
     <section className="profile-card order-work-panel" aria-labelledby="deadlines-heading">
       <div className="portfolio-heading">
         <div>
-          <p className="eyebrow">{t('Срок по согласию сторон')}</p>
           <h2 id="deadlines-heading">{t('Изменение срока')}</h2>
         </div>
       </div>
-      <p className="profile-help">
-        {t('Текущий срок: ')}
-        {formatDate(order.deadlineAt)}
-        {t('. До одобрения заказчиком он остаётся прежним.')}
-      </p>
       <ErrorMessage error={errorArea === 'deadline' ? error : null} />
       {deadlineDraft && order.permissions.requestDeadline && (
         <form noValidate className="order-work-form" onSubmit={sendDeadline}>

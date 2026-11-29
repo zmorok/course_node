@@ -1344,4 +1344,9 @@ Object.assign(english, {
   'Профиль': 'Profile',
   'Проекты': 'Projects',
   'Отклики': 'Proposals',
+  'Задание': 'Brief',
+  'Результаты': 'Results',
+  'Сроки': 'Deadlines',
+  'Отзывы и жалоба': 'Reviews & complaint',
+  'Разделы заказа': 'Order sections',
 });

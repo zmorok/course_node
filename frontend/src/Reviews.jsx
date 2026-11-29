@@ -188,16 +188,12 @@ export function OrderReviews({ order }) {
     <section className="profile-card" aria-labelledby="order-reviews-heading">
       <div className="portfolio-heading">
         <div>
-          <p className="eyebrow">{t('Опыт совместной работы')}</p>
           <h2 id="order-reviews-heading">{t('Отзывы по заказу')}</h2>
         </div>
         <button className="text-button" disabled={busy || loading} onClick={refresh}>
-          {t('Обновить отзывы')}
+          {t('Обновить')}
         </button>
       </div>
-      <p className="profile-help">
-        {t('Каждая сторона может оценить совместную работу после завершения или отмены заказа.')}
-      </p>
       <ErrorMessage error={error} />
       <p className="save-message" role="status">
         {t(message)}

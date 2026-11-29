@@ -30,11 +30,13 @@ const formatDate = (value) =>
     minute: '2-digit',
   });
 
-export function OrderHistoryPanel({ order, onChange }) {
+export function OrderHistoryPanel({ order, onChange, section = 'all' }) {
+  const showCancel = section === 'all' || section === 'cancel';
+  const showEvents = section === 'all' || section === 'events';
   const path = `/orders/${order.id}`;
   const [data, setData] = useState(null);
   const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(showEvents);
   const [loadError, setLoadError] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [reason, setReason] = useState('');
@@ -45,6 +47,10 @@ export function OrderHistoryPanel({ order, onChange }) {
   const [needsRefresh, setNeedsRefresh] = useState(false);
 
   useEffect(() => {
+    if (!showEvents) {
+      return;
+    }
+
     let active = true;
 
     setLoading(true);
@@ -70,7 +76,7 @@ export function OrderHistoryPanel({ order, onChange }) {
     return () => {
       active = false;
     };
-  }, [path, order, page, attempt]);
+  }, [path, order, page, attempt, showEvents]);
 
   async function refresh() {
     setBusy(true);
@@ -123,7 +129,7 @@ export function OrderHistoryPanel({ order, onChange }) {
 
   return (
     <>
-      {(order.permissions.cancel || message || error) && (
+      {showCancel && (order.permissions.cancel || message || error) && (
         <section className="profile-card">
           <h2>
             {order.participantMode === 'customer' ? t('Отмена заказа') : t('Отказ от заказа')}
@@ -193,93 +199,91 @@ export function OrderHistoryPanel({ order, onChange }) {
           )}
         </section>
       )}
-      <section className="profile-card" aria-labelledby="order-events-heading">
-        <div className="portfolio-heading">
-          <div>
-            <p className="eyebrow">{t('Как проходила работа')}</p>
-            <h2 id="order-events-heading">{t('События заказа')}</h2>
-          </div>
-          <button
-            className="text-button"
-            disabled={loading || busy}
-            onClick={() => setAttempt((value) => value + 1)}
-          >
-            {t('Обновить события')}
-          </button>
-        </div>
-        <p className="profile-help">
-          {t('Сначала новые события. Решения и согласованные сроки сохраняются в истории.')}
-        </p>
-        {loading ? (
-          <p role="status">{t('Загружаем события…')}</p>
-        ) : loadError ? (
-          <>
-            <ErrorMessage error={loadError} />
-            <button className="secondary" onClick={() => setAttempt((value) => value + 1)}>
-              {t('Повторить загрузку событий')}
+      {showEvents && (
+        <section className="profile-card" aria-labelledby="order-events-heading">
+          <div className="portfolio-heading">
+            <div>
+              <h2 id="order-events-heading">{t('События заказа')}</h2>
+            </div>
+            <button
+              className="text-button"
+              disabled={loading || busy}
+              onClick={() => setAttempt((value) => value + 1)}
+            >
+              {t('Обновить')}
             </button>
-          </>
-        ) : (
-          <>
-            {!data.items.length && (
-              <p className="profile-help">{t('На этой странице событий нет.')}</p>
-            )}
-            <ol className="order-timeline">
-              {data.items.map((item) => (
-                <li key={item.id}>
-                  <time dateTime={item.createdAt}>{formatDate(item.createdAt)}</time>
-                  <h3>{titles()[item.type] ?? t('Состояние заказа изменилось')}</h3>
-                  <p>
-                    {item.actor
-                      ? `${item.actor.participantMode === 'customer' ? t('Заказчик') : t('Исполнитель')} · ${item.actor.firstName} ${item.actor.lastName}`
-                      : t('Система')}
-                  </p>
-                  {item.metadata.version && (
+          </div>
+          {loading ? (
+            <p role="status">{t('Загружаем события…')}</p>
+          ) : loadError ? (
+            <>
+              <ErrorMessage error={loadError} />
+              <button className="secondary" onClick={() => setAttempt((value) => value + 1)}>
+                {t('Повторить загрузку событий')}
+              </button>
+            </>
+          ) : (
+            <>
+              {!data.items.length && (
+                <p className="profile-help">{t('На этой странице событий нет.')}</p>
+              )}
+              <ol className="order-timeline">
+                {data.items.map((item) => (
+                  <li key={item.id}>
+                    <time dateTime={item.createdAt}>{formatDate(item.createdAt)}</time>
+                    <h3>{titles()[item.type] ?? t('Состояние заказа изменилось')}</h3>
                     <p>
-                      {t('Версия результата: ')}
-                      {item.metadata.version}
+                      {item.actor
+                        ? `${item.actor.participantMode === 'customer' ? t('Заказчик') : t('Исполнитель')} · ${item.actor.firstName} ${item.actor.lastName}`
+                        : t('Система')}
                     </p>
+                    {item.metadata.version && (
+                      <p>
+                        {t('Версия результата: ')}
+                        {item.metadata.version}
+                      </p>
+                    )}
+                    {item.metadata.proposedDeadlineAt && (
+                      <p>
+                        {t('Срок: ')}
+                        {formatDate(item.metadata.previousDeadlineAt)} →{' '}
+                        {formatDate(item.metadata.proposedDeadlineAt)}
+                      </p>
+                    )}
+                    {item.metadata.reason && (
+                      <p className="public-description">
+                        {item.type === 'DEADLINE_EXPIRED'
+                          ? (reasons()[item.metadata.reason] ?? t('Запрос закрыт'))
+                          : item.metadata.reason}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ol>
+              {data.total > data.pageSize && (
+                <nav className="project-pagination" aria-label={t('Страницы событий заказа')}>
+                  {page > 1 && (
+                    <button className="text-button" onClick={() => setPage(page - 1)}>
+                      {t('← Назад')}
+                    </button>
                   )}
-                  {item.metadata.proposedDeadlineAt && (
-                    <p>
-                      {t('Срок: ')}
-                      {formatDate(item.metadata.previousDeadlineAt)} →{' '}
-                      {formatDate(item.metadata.proposedDeadlineAt)}
-                    </p>
+                  <span>
+                    {t('Страница ')}
+                    {page}
+                    {t(' из ')}
+                    {Math.ceil(data.total / data.pageSize)}
+                  </span>
+                  {page * data.pageSize < data.total && (
+                    <button className="text-button" onClick={() => setPage(page + 1)}>
+                      {t('Далее →')}
+                    </button>
                   )}
-                  {item.metadata.reason && (
-                    <p className="public-description">
-                      {item.type === 'DEADLINE_EXPIRED'
-                        ? (reasons()[item.metadata.reason] ?? t('Запрос закрыт'))
-                        : item.metadata.reason}
-                    </p>
-                  )}
-                </li>
-              ))}
-            </ol>
-            {data.total > data.pageSize && (
-              <nav className="project-pagination" aria-label={t('Страницы событий заказа')}>
-                {page > 1 && (
-                  <button className="text-button" onClick={() => setPage(page - 1)}>
-                    {t('← Назад')}
-                  </button>
-                )}
-                <span>
-                  {t('Страница ')}
-                  {page}
-                  {t(' из ')}
-                  {Math.ceil(data.total / data.pageSize)}
-                </span>
-                {page * data.pageSize < data.total && (
-                  <button className="text-button" onClick={() => setPage(page + 1)}>
-                    {t('Далее →')}
-                  </button>
-                )}
-              </nav>
-            )}
-          </>
-        )}
-      </section>
+                </nav>
+              )}
+            </>
+          )}
+        </section>
+      )}
     </>
   );
 }
