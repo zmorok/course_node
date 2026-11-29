@@ -193,7 +193,6 @@ export function InvitationComposer({ profile, user }) {
     <section className="profile-card">
       <div className="portfolio-heading">
         <div>
-          <p className="eyebrow">{t('От знакомства к работе')}</p>
           <h2>{t('Пригласить в проект')}</h2>
         </div>
         <button className="text-button" onClick={() => setOpen(false)}>
@@ -242,6 +241,7 @@ export function InvitationComposer({ profile, user }) {
               <label htmlFor="invitation-message">{t('Сообщение исполнителю')}</label>
               <textarea
                 id="invitation-message"
+                className="textarea-fixed"
                 required
                 maxLength={5000}
                 rows={4}
@@ -429,6 +429,7 @@ function InvitationCard({ invitation, onChange, compact = false }) {
                 </label>
                 <textarea
                   id={`decline-${invitation.id}`}
+                  className="textarea-fixed"
                   rows={3}
                   maxLength={1000}
                   value={reason}
