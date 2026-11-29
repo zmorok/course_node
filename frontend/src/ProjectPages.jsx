@@ -208,13 +208,13 @@ export function ProjectListPage({ user, mine = false }) {
     <>
       <div className="profile-page-heading">
         <div>
-          <p className="eyebrow">{mine ? t('Ваши задачи и идеи') : t('Работа начинается здесь')}</p>
+          {!mine && <p className="eyebrow">{t('Работа начинается здесь')}</p>}
           <h1>{mine ? t('Мои проекты') : t('Каталог проектов')}</h1>
-          <p className="profile-help">
-            {mine
-              ? t('От черновика до результата — все ваши проекты в одном месте.')
-              : t('Открытые задачи для разработчиков, дизайнеров и IT-команд.')}
-          </p>
+          {!mine && (
+            <p className="profile-help">
+              {t('Открытые задачи для разработчиков, дизайнеров и IT-команд.')}
+            </p>
+          )}
         </div>
         {user?.role === 'CLIENT' && (
           <Link className="button-link" href="/projects/new">
@@ -223,60 +223,57 @@ export function ProjectListPage({ user, mine = false }) {
           </Link>
         )}
       </div>
-      <div className="projects-layout">
-        <aside className="profile-card project-filters">
-          <form noValidate onSubmit={filter}>
-            <h2>{t('Поиск и фильтры')}</h2>
-            {field('search', t('Поиск по проектам'))}
-            <button
-              type="button"
-              className="secondary filter-toggle"
-              aria-expanded={filtersExpanded}
-              aria-controls="project-filter-fields"
-              onClick={() => setFiltersExpanded((value) => !value)}
-            >
-              <Icon name="ellipsis-horizontal" />
-              {t('Поиск и фильтры')}
-              <Icon name="chevron-down" />
-            </button>
-            <div
-              id="project-filter-fields"
-              className={`filter-fields${filtersExpanded ? ' is-open' : ''}`}
-            >
-              {select('category', t('Категория'), [
-                ['', t('Все категории')],
-                ...categories.map((category) => [category.slug, t(category.name)]),
-              ])}
-              {select('skill', t('Навык'), [
-                ['', t('Любой навык')],
-                ...skills.map((skill) => [skill.slug, t(skill.name)]),
-              ])}
-              <div className="budget-filters">
-                {field('minBudget', t('Бюджет от'), 'number')}
-                {field('maxBudget', t('Бюджет до'), 'number')}
-              </div>
-              {mine &&
-                select('status', t('Статус'), [
-                  ['', t('Все статусы')],
-                  ...Object.entries(getProjectStatusLabels()),
-                ])}
-              {select('sort', t('Сортировка'), [
-                ['newest', t('Сначала новые')],
-                ['oldest', t('Сначала старые')],
-                ['budget_desc', t('Бюджет по убыванию')],
-                ['budget_asc', t('Бюджет по возрастанию')],
-                ['deadline_asc', t('Ближайший срок')],
-              ])}
-              <button type="submit" className="submit">
-                {t('Применить фильтры ')}
-                <Icon name="check" />
+      <div className={`projects-layout${mine ? ' projects-layout-mine' : ''}`}>
+        {!mine && (
+          <aside className="profile-card project-filters">
+            <form noValidate onSubmit={filter}>
+              <h2>{t('Поиск и фильтры')}</h2>
+              {field('search', t('Поиск по проектам'))}
+              <button
+                type="button"
+                className="secondary filter-toggle"
+                aria-expanded={filtersExpanded}
+                aria-controls="project-filter-fields"
+                onClick={() => setFiltersExpanded((value) => !value)}
+              >
+                <Icon name="ellipsis-horizontal" />
+                {t('Поиск и фильтры')}
+                <Icon name="chevron-down" />
               </button>
-              <Link className="filter-reset text-link" href={path}>
-                {t('Сбросить')}
-              </Link>
-            </div>
-          </form>
-        </aside>
+              <div
+                id="project-filter-fields"
+                className={`filter-fields${filtersExpanded ? ' is-open' : ''}`}
+              >
+                {select('category', t('Категория'), [
+                  ['', t('Все категории')],
+                  ...categories.map((category) => [category.slug, t(category.name)]),
+                ])}
+                {select('skill', t('Навык'), [
+                  ['', t('Любой навык')],
+                  ...skills.map((skill) => [skill.slug, t(skill.name)]),
+                ])}
+                <div className="budget-filters">
+                  {field('minBudget', t('Бюджет от'), 'number')}
+                  {field('maxBudget', t('Бюджет до'), 'number')}
+                </div>
+                {select('sort', t('Сортировка'), [
+                  ['newest', t('Сначала новые')],
+                  ['oldest', t('Сначала старые')],
+                  ['budget_desc', t('Бюджет по убыванию')],
+                  ['budget_asc', t('Бюджет по возрастанию')],
+                  ['deadline_asc', t('Ближайший срок')],
+                ])}
+                <button type="submit" className="submit">
+                  {t('Применить фильтры ')}
+                  <Icon name="check" />
+                </button>
+                <Link className="filter-reset text-link" href={path}>
+                  {t('Сбросить')}
+                </Link>
+              </div>
+            </form>
+          </aside>
+        )}
         <section
           className="project-results"
           aria-label={mine ? t('Ваши проекты') : t('Открытые проекты')}
@@ -311,15 +308,71 @@ export function ProjectListPage({ user, mine = false }) {
                       ? t('Создайте черновик, добавьте описание и опубликуйте задание.')
                       : t('Попробуйте изменить фильтры или вернуться на первую страницу.')}
                   </p>
-                  <Link className="text-link" href={path}>
-                    {t('Вернуться к списку')}
-                  </Link>
+                  {!mine && (
+                    <Link className="text-link" href={path}>
+                      {t('Вернуться к списку')}
+                    </Link>
+                  )}
                 </div>
               )}
               <Pagination data={data} href={pageUrl} label={t('Страницы проектов')} />
             </>
           )}
         </section>
+        {mine && (
+          <aside className="profile-card project-filters project-filters-sticky">
+            <form noValidate onSubmit={filter}>
+              <h2>{t('Поиск и фильтры')}</h2>
+              {field('search', t('Поиск по проектам'))}
+              <button
+                type="button"
+                className="secondary filter-toggle"
+                aria-expanded={filtersExpanded}
+                aria-controls="project-filter-fields"
+                onClick={() => setFiltersExpanded((value) => !value)}
+              >
+                <Icon name="ellipsis-horizontal" />
+                {t('Поиск и фильтры')}
+                <Icon name="chevron-down" />
+              </button>
+              <div
+                id="project-filter-fields"
+                className={`filter-fields${filtersExpanded ? ' is-open' : ''}`}
+              >
+                {select('category', t('Категория'), [
+                  ['', t('Все категории')],
+                  ...categories.map((category) => [category.slug, t(category.name)]),
+                ])}
+                {select('skill', t('Навык'), [
+                  ['', t('Любой навык')],
+                  ...skills.map((skill) => [skill.slug, t(skill.name)]),
+                ])}
+                <div className="budget-filters">
+                  {field('minBudget', t('Бюджет от'), 'number')}
+                  {field('maxBudget', t('Бюджет до'), 'number')}
+                </div>
+                {select('status', t('Статус'), [
+                  ['', t('Все статусы')],
+                  ...Object.entries(getProjectStatusLabels()),
+                ])}
+                {select('sort', t('Сортировка'), [
+                  ['newest', t('Сначала новые')],
+                  ['oldest', t('Сначала старые')],
+                  ['budget_desc', t('Бюджет по убыванию')],
+                  ['budget_asc', t('Бюджет по возрастанию')],
+                  ['deadline_asc', t('Ближайший срок')],
+                ])}
+                <button type="submit" className="submit">
+                  {t('Применить фильтры ')}
+                  <Icon name="check" />
+                </button>
+                <Link className="filter-reset text-link" href={path}>
+                  {t('Сбросить')}
+                </Link>
+              </div>
+            </form>
+          </aside>
+        )}
       </div>
     </>
   );
@@ -803,9 +856,8 @@ export function ProjectEditorPage({ projectId, user }) {
 
   return (
     <>
-      <div className="profile-page-heading">
+      <div className="profile-page-heading project-editor-heading">
         <div>
-          <p className="eyebrow">{t('Превратите идею в задачу')}</p>
           <h1>{projectId ? t('Редактирование проекта') : t('Новый проект')}</h1>
         </div>
         <Link className="text-link" href={projectId ? `/projects/${projectId}` : '/me/projects'}>
@@ -816,151 +868,170 @@ export function ProjectEditorPage({ projectId, user }) {
         <ErrorMessage error={error} />
         <form noValidate onSubmit={save}>
           <fieldset disabled={locked}>
-            <div className="field">
-              <label htmlFor="project-title">{t('Название проекта')}</label>
-              <input
-                id="project-title"
-                required
-                maxLength={200}
-                value={draft.title}
-                onChange={(event) => setDraft({ ...draft, title: event.target.value })}
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="project-description">{t('Описание задачи')}</label>
-              <textarea
-                id="project-description"
-                rows={7}
-                maxLength={10000}
-                value={draft.description}
-                onChange={(event) => setDraft({ ...draft, description: event.target.value })}
-              />
-              <small>{t('Опишите цель, ожидаемый результат и важные требования.')}</small>
-            </div>
-            <div className="profile-fields">
-              <div className="field">
-                <label htmlFor="project-category">{t('Категория проекта')}</label>
-                <select
-                  id="project-category"
-                  value={draft.categoryId}
-                  onChange={(event) => setDraft({ ...draft, categoryId: event.target.value })}
-                >
-                  <option value="">{t('Выбрать позже')}</option>
-                  {categories.map((category) => (
-                    <option value={category.id} key={category.id}>
-                      {t(category.name)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="field">
-                <label htmlFor="project-budget">{t('Бюджет')}</label>
-                <input
-                  id="project-budget"
-                  type="number"
-                  min="0.01"
-                  max="9999999999.99"
-                  step="0.01"
-                  value={draft.budget}
-                  onChange={(event) => setDraft({ ...draft, budget: event.target.value })}
-                />
-                <small>{t('Можно оставить пустым и обсудить с исполнителем.')}</small>
-              </div>
-              <div className="field">
-                <label htmlFor="project-deadline">{t('Желаемый срок')}</label>
-                <input
-                  id="project-deadline"
-                  type="datetime-local"
-                  value={draft.desiredDeadlineAt}
-                  onChange={(event) =>
-                    setDraft({ ...draft, desiredDeadlineAt: event.target.value })
-                  }
-                />
-                <small>{t('Время в вашем часовом поясе. Поле необязательное.')}</small>
-              </div>
-            </div>
-            <h2>
-              {t('Нужные навыки · ')}
-              {draft.skillIds.length}/20
-            </h2>
-            <div className="skill-options">
-              {skills.map((skill) => (
-                <label
-                  className={
-                    draft.skillIds.includes(skill.id) ? 'skill-option selected' : 'skill-option'
-                  }
-                  key={skill.id}
-                >
+            <div className="project-editor-grid">
+              <div className="project-editor-main">
+                <div className="field">
+                  <label htmlFor="project-title">{t('Название проекта')}</label>
                   <input
-                    type="checkbox"
-                    checked={draft.skillIds.includes(skill.id)}
-                    disabled={draft.skillIds.length >= 20 && !draft.skillIds.includes(skill.id)}
-                    onChange={(event) =>
-                      setDraft({
-                        ...draft,
-                        skillIds: event.target.checked
-                          ? [...draft.skillIds, skill.id]
-                          : draft.skillIds.filter((id) => id !== skill.id),
-                      })
-                    }
+                    id="project-title"
+                    required
+                    maxLength={200}
+                    value={draft.title}
+                    onChange={(event) => setDraft({ ...draft, title: event.target.value })}
                   />
-                  {t(skill.name)}
-                </label>
-              ))}
-            </div>
-            <h2>
-              {t('Вложения · ')}
-              {draft.files.length}/8
-            </h2>
-            {draft.files.map((file) => (
-              <div className="attachment-row" key={file.id}>
-                <FileLink file={file} privateFile />
-                <button
-                  type="button"
-                  className="text-button danger"
-                  onClick={() =>
-                    setDraft({
-                      ...draft,
-                      files: draft.files.filter((value) => value.id !== file.id),
-                    })
-                  }
-                >
-                  {t('Убрать')}
-                </button>
+                </div>
+                <div className="field">
+                  <label htmlFor="project-description">{t('Описание задачи')}</label>
+                  <textarea
+                    id="project-description"
+                    className="textarea-fixed"
+                    rows={6}
+                    maxLength={10000}
+                    value={draft.description}
+                    onChange={(event) => setDraft({ ...draft, description: event.target.value })}
+                  />
+                  <small>{t('Опишите цель, ожидаемый результат и важные требования.')}</small>
+                </div>
+                <div className="project-editor-meta-row">
+                  <div className="field">
+                    <label htmlFor="project-category">{t('Категория проекта')}</label>
+                    <select
+                      id="project-category"
+                      value={draft.categoryId}
+                      onChange={(event) => setDraft({ ...draft, categoryId: event.target.value })}
+                    >
+                      <option value="">{t('Выбрать позже')}</option>
+                      {categories.map((category) => (
+                        <option value={category.id} key={category.id}>
+                          {t(category.name)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="field">
+                    <label htmlFor="project-budget">{t('Бюджет')}</label>
+                    <input
+                      id="project-budget"
+                      type="number"
+                      min="0.01"
+                      max="9999999999.99"
+                      step="0.01"
+                      value={draft.budget}
+                      onChange={(event) => setDraft({ ...draft, budget: event.target.value })}
+                    />
+                    <small>{t('Можно оставить пустым и обсудить с исполнителем.')}</small>
+                  </div>
+                  <div className="field">
+                    <label htmlFor="project-deadline">{t('Желаемый срок')}</label>
+                    <input
+                      id="project-deadline"
+                      type="datetime-local"
+                      value={draft.desiredDeadlineAt}
+                      onChange={(event) =>
+                        setDraft({ ...draft, desiredDeadlineAt: event.target.value })
+                      }
+                    />
+                    <small>{t('Время в вашем часовом поясе. Поле необязательное.')}</small>
+                  </div>
+                </div>
               </div>
-            ))}
-            <label className="upload-label">
-              {uploading ? t('Загружаем…') : t('+ Прикрепить файл')}
-              <input
-                type="file"
-                accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,.pdf,.txt,.docx,.zip,.mp4"
-                disabled={locked || draft.files.length >= 8}
-                onChange={addFile}
-              />
-            </label>
-            <p className="profile-help">
-              {t(
-                'До 10 МБ на файл. Вложения черновика видны только вам, опубликованного проекта — всем.',
-              )}
-            </p>
-            {draft.files.length < 8 && unused.length > 0 && (
-              <details className="available-files">
-                <summary>
-                  {t('Ранее загруженные файлы · ')}
-                  {unused.length}
-                </summary>
-                {unused.map((file) => (
-                  <button
-                    key={file.id}
-                    type="button"
-                    className="file-choice"
-                    onClick={() => setDraft({ ...draft, files: [...draft.files, file] })}
-                  >
-                    + {file.originalName}
-                  </button>
-                ))}
-              </details>
-            )}
+              <div className="project-editor-side">
+                <div className="project-editor-section">
+                  <h2>
+                    {t('Нужные навыки · ')}
+                    {draft.skillIds.length}/20
+                  </h2>
+                  <div className="skill-options project-editor-skills">
+                    {skills.map((skill) => (
+                      <label
+                        className={
+                          draft.skillIds.includes(skill.id)
+                            ? 'skill-option selected'
+                            : 'skill-option'
+                        }
+                        key={skill.id}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={draft.skillIds.includes(skill.id)}
+                          disabled={
+                            draft.skillIds.length >= 20 && !draft.skillIds.includes(skill.id)
+                          }
+                          onChange={(event) =>
+                            setDraft({
+                              ...draft,
+                              skillIds: event.target.checked
+                                ? [...draft.skillIds, skill.id]
+                                : draft.skillIds.filter((id) => id !== skill.id),
+                            })
+                          }
+                        />
+                        {t(skill.name)}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+                <div className="project-editor-section">
+                  <h2>
+                    {t('Вложения · ')}
+                    {draft.files.length}/8
+                  </h2>
+                  {draft.files.length > 0 && (
+                    <div className="project-editor-attachments">
+                      {draft.files.map((file) => (
+                        <div className="attachment-row" key={file.id}>
+                          <FileLink file={file} privateFile />
+                          <button
+                            type="button"
+                            className="text-button danger"
+                            onClick={() =>
+                              setDraft({
+                                ...draft,
+                                files: draft.files.filter((value) => value.id !== file.id),
+                              })
+                            }
+                          >
+                            {t('Убрать')}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <label className="upload-label">
+                    {uploading ? t('Загружаем…') : t('+ Прикрепить файл')}
+                    <input
+                      type="file"
+                      accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,.pdf,.txt,.docx,.zip,.mp4"
+                      disabled={locked || draft.files.length >= 8}
+                      onChange={addFile}
+                    />
+                  </label>
+                  <p className="profile-help">
+                    {t(
+                      'До 10 МБ на файл. Вложения черновика видны только вам, опубликованного проекта — всем.',
+                    )}
+                  </p>
+                  {draft.files.length < 8 && unused.length > 0 && (
+                    <details className="available-files">
+                      <summary>
+                        {t('Ранее загруженные файлы · ')}
+                        {unused.length}
+                      </summary>
+                      {unused.map((file) => (
+                        <button
+                          key={file.id}
+                          type="button"
+                          className="file-choice"
+                          onClick={() => setDraft({ ...draft, files: [...draft.files, file] })}
+                        >
+                          + {file.originalName}
+                        </button>
+                      ))}
+                    </details>
+                  )}
+                </div>
+              </div>
+            </div>
             {project?.status === 'OPEN' && (
               <p className="project-edit-notice">
                 {t(
@@ -968,27 +1039,29 @@ export function ProjectEditorPage({ projectId, user }) {
                 )}
               </p>
             )}
-            <div className="profile-form-actions">
-              <button type="submit" disabled={Boolean(projectId) && !changed}>
-                {busy
-                  ? t('Сохраняем…')
-                  : projectId
-                    ? t('Сохранить изменения')
-                    : t('Сохранить черновик')}
-              </button>
-              <Link
-                className="text-link"
-                href={projectId ? `/projects/${projectId}` : '/me/projects'}
-              >
-                {t('Отменить изменения')}
-              </Link>
+            <div className="project-editor-footer">
+              <div className="profile-form-actions">
+                <button type="submit" disabled={Boolean(projectId) && !changed}>
+                  {busy
+                    ? t('Сохраняем…')
+                    : projectId
+                      ? t('Сохранить изменения')
+                      : t('Сохранить черновик')}
+                </button>
+                <Link
+                  className="text-link"
+                  href={projectId ? `/projects/${projectId}` : '/me/projects'}
+                >
+                  {t('Отменить изменения')}
+                </Link>
+              </div>
+              <p className="profile-help">
+                {projectId
+                  ? t('Убранные вложения удалятся после сохранения.')
+                  : t('После сохранения можно проверить карточку и опубликовать проект.')}
+                {t(' Новые загрузки при отмене останутся в свободных файлах вашего профиля.')}
+              </p>
             </div>
-            <p className="profile-help">
-              {projectId
-                ? t('Убранные вложения удалятся после сохранения.')
-                : t('После сохранения можно проверить карточку и опубликовать проект.')}
-              {t(' Новые загрузки при отмене останутся в свободных файлах вашего профиля.')}
-            </p>
           </fieldset>
         </form>
       </section>

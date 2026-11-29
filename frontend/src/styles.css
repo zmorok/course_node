@@ -1435,6 +1435,42 @@ summary {
   gap: 24px;
 }
 
+.app-layout-workspace .projects-layout.projects-layout-mine,
+.projects-layout.projects-layout-mine {
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 24px;
+}
+
+.project-filters-sticky {
+  position: sticky;
+  top: 106px;
+  max-height: calc(100dvh - 130px);
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.project-filters-sticky h2 {
+  font-size: 16px;
+  line-height: 22px;
+  margin-bottom: 12px;
+}
+
+.project-filters-sticky .field {
+  margin-bottom: 10px;
+}
+
+.project-filters-sticky input,
+.project-filters-sticky select {
+  min-height: 40px;
+  padding: 8px 10px;
+  font-size: 14px;
+}
+
+.project-filters-sticky .submit {
+  margin-top: 6px;
+  min-height: 42px;
+}
+
 .project-filters h2 {
   font-size: 20px;
   line-height: 28px;
@@ -1680,17 +1716,120 @@ summary {
   margin-top: 12px;
 }
 
+.project-editor-heading {
+  margin-bottom: 16px;
+}
+
 .project-editor-card {
-  max-width: 720px;
-  margin: auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 20px 24px;
+}
+
+.project-editor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.project-editor-main {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.project-editor-side {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.project-editor-meta-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
 }
 
 .project-editor-card .field {
-  margin-bottom: 24px;
+  margin-bottom: 0;
+}
+
+.project-editor-card .field small {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.project-editor-card input,
+.project-editor-card select {
+  min-height: 42px;
+  padding: 8px 12px;
 }
 
 .project-editor-card h2 {
-  margin-top: 24px;
+  font-size: 16px;
+  line-height: 22px;
+  margin: 0 0 8px;
+}
+
+.project-editor-skills {
+  max-height: 220px;
+  overflow-y: auto;
+  gap: 8px;
+  padding-right: 4px;
+  margin-bottom: 0;
+}
+
+.project-editor-skills .skill-option {
+  padding: 6px 10px;
+  min-height: 36px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.project-editor-attachments {
+  max-height: 120px;
+  overflow-y: auto;
+  margin-bottom: 8px;
+}
+
+.project-editor-attachments .attachment-row {
+  padding: 6px 0;
+}
+
+.project-editor-side .upload-label {
+  min-height: 40px;
+  padding: 8px 14px;
+}
+
+.project-editor-side .profile-help {
+  font-size: 12px;
+  line-height: 16px;
+  margin-top: 6px;
+  margin-bottom: 0;
+}
+
+.project-editor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--wf-border-default);
+}
+
+.project-editor-footer .profile-form-actions {
+  margin-top: 0;
+}
+
+.project-editor-footer .profile-help {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
 }
 
 .proposal-list {
@@ -2480,7 +2619,10 @@ pre.audit-details {
 
   .projects-layout,
   .app-layout-workspace .projects-layout,
+  .app-layout-workspace .projects-layout.projects-layout-mine,
+  .projects-layout.projects-layout-mine,
   .project-detail-layout,
+  .project-editor-grid,
   .profile-layout,
   .public-profile-layout,
   .admin-list-layout {
@@ -2488,10 +2630,15 @@ pre.audit-details {
   }
 
   .profile-summary,
-  .admin-filter-sidebar {
+  .admin-filter-sidebar,
+  .project-filters-sticky {
     position: static;
     max-height: none;
     overflow: visible;
+  }
+
+  .project-filters-sticky {
+    order: -1;
   }
 
   .admin-filter-sidebar {
@@ -2662,6 +2809,7 @@ pre.audit-details {
   }
 
   .proposal-terms,
+  .project-editor-meta-row,
   .admin-filter-inputs,
   .admin-create-fields {
     grid-template-columns: 1fr;
