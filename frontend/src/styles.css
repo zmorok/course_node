@@ -2449,6 +2449,19 @@ summary {
   min-width: 0;
 }
 
+.admin-list-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+
+.admin-list-bar .profile-help {
+  margin: 0;
+}
+
 .audit-list {
   display: grid;
   border-top: 1px solid var(--wf-border-default);

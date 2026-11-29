@@ -12,6 +12,8 @@ import {
 test('admin lists whitelist searches states assignment date ranges UUIDs and bounded pagination', () => {
   assert.equal(adminUserQuery({ search: '  %_  ', page: '2' }).search, '%_');
   assert.equal(adminComplaintQuery({ assignment: 'mine' }).assignment, 'mine');
+  assert.equal(adminComplaintQuery({}).sort, 'oldest');
+  assert.equal(adminComplaintQuery({ sort: 'newest' }).sort, 'newest');
   for (const value of [
     { role: 'ROOT' },
     { pageSize: '25' },
@@ -23,6 +25,7 @@ test('admin lists whitelist searches states assignment date ranges UUIDs and bou
   for (const value of [
     { assignment: 'other' },
     { status: 'CLOSED' },
+    { sort: 'random' },
     { orderId: 'x' },
     { createdFrom: '2030-01-02T00:00:00Z', createdTo: '2030-01-01T00:00:00Z' },
   ]) {

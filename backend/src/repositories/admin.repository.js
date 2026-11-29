@@ -212,7 +212,7 @@ export function createAdminRepository(database) {
           reporter: { select: { username: true } },
           target: { select: { username: true } },
         },
-        orderBy: oldest,
+        orderBy: query.sort === 'newest' ? newest : oldest,
       });
 
       return {

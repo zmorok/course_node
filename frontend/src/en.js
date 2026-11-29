@@ -1368,4 +1368,6 @@ Object.assign(english, {
   'Заявитель (заказчик):': 'Reporter (customer):',
   'Заявитель (исполнитель):': 'Reporter (freelancer):',
   'Запись архива': 'Archive record',
+  'Сначала старые ↑': 'Oldest first ↑',
+  'Сначала новые ↓': 'Newest first ↓',
 });

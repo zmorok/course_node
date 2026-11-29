@@ -38,6 +38,7 @@ const queue = object(
     assignment: optional(oneOf(['all', 'mine', 'unassigned']), 'all'),
     createdFrom: optional(deadline),
     createdTo: optional(deadline),
+    sort: optional(oneOf(['oldest', 'newest']), 'oldest'),
     ...pages,
   },
   { field: 'query' },

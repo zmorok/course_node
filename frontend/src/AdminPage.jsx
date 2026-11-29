@@ -223,6 +223,10 @@ export function FilterForm({ path, fields, advancedFields = [] }) {
           }
         }
 
+        if (!query.has('sort') && params.get('sort')) {
+          query.set('sort', params.get('sort'));
+        }
+
         navigate(`${path}?${query}`);
       }}
     >
@@ -367,6 +371,26 @@ function AdminList({ kind }) {
         ['assignedAdminId', t('ID администратора')],
       ];
 
+  const locationSearch = getLocation().search;
+  const complaintSort =
+    new URLSearchParams(locationSearch).get('sort') === 'newest' ? 'newest' : 'oldest';
+
+  function toggleComplaintSort() {
+    const next = new URLSearchParams(locationSearch);
+
+    if (complaintSort === 'newest') {
+      next.delete('sort');
+    } else {
+      next.set('sort', 'newest');
+    }
+
+    next.delete('page');
+
+    const qs = next.toString();
+
+    navigate(qs ? `${path}?${qs}` : path);
+  }
+
   return (
     <>
       <div className="profile-page-heading">
@@ -382,10 +406,17 @@ function AdminList({ kind }) {
           <RemoteState remote={remote}>
             {remote.data && (
               <section className="profile-card">
-                <p className="profile-help" role="status">
-                  {t('Найдено: ')}
-                  {remote.data.total}
-                </p>
+                <div className="admin-list-bar">
+                  <p className="profile-help" role="status">
+                    {t('Найдено: ')}
+                    {remote.data.total}
+                  </p>
+                  {!users && (
+                    <button type="button" className="text-button" onClick={toggleComplaintSort}>
+                      {complaintSort === 'newest' ? t('Сначала новые ↓') : t('Сначала старые ↑')}
+                    </button>
+                  )}
+                </div>
                 {users ? (
                   <div className="admin-user-list">
                     {remote.data.items.map((item) => (
