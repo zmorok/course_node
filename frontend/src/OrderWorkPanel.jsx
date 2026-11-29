@@ -648,145 +648,172 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab, refre
             {!deadlines.items.length && (
               <p className="portfolio-empty">{t('Запросов изменения срока пока нет.')}</p>
             )}
-            {deadlines.items.map((item) => (
-              <article className="order-work-item" key={item.id}>
-                <div className="project-card-top">
-                  <h3>
-                    {t('Запрос от ')}
-                    {formatDate(item.createdAt)}
-                  </h3>
-                  <span className={`project-status status-${item.status.toLowerCase()}`}>
-                    {getDeadlineStatusLabels()[item.status]}
-                  </span>
-                </div>
-                <dl className="proposal-terms">
-                  <div>
-                    <dt>{t('Прежний срок')}</dt>
-                    <dd>{formatDate(item.previousDeadlineAt)}</dd>
-                  </div>
-                  <div>
-                    <dt>{t('Предложенный срок')}</dt>
-                    <dd>{formatDate(item.proposedDeadlineAt)}</dd>
-                  </div>
-                </dl>
-                <p className="public-description">{item.reason}</p>
-                {item.status === 'PENDING' && !item.isCurrent && (
-                  <p className="profile-help">
-                    {t('Запрос больше не актуален. Изменение срока по нему недоступно.')}
-                  </p>
-                )}
-                {item.decidedAt && (
-                  <p className="order-review-note">
-                    {item.decisionReason
-                      ? item.status === 'EXPIRED'
-                        ? (getDeadlineClosureReasons()[item.decisionReason] ?? t('Запрос закрыт'))
-                        : item.decisionReason
-                      : t('Заказчик одобрил новый срок')}{' '}
-                    · {formatDate(item.decidedAt)}
-                  </p>
-                )}
-                {item.id === order.pendingDeadlineRequest?.id &&
-                  item.isCurrent &&
-                  order.permissions.approveDeadline && (
-                    <>
-                      {!deadlineDecision ? (
-                        <div className="proposal-actions">
-                          <button
-                            disabled={locked}
-                            onClick={() => {
-                              setDeadlineDecision({ kind: 'approve', id: item.id, reason: '' });
-                              setError(null);
-                            }}
-                          >
-                            {t('Одобрить срок')}
-                          </button>
-                          <button
-                            className="secondary"
-                            disabled={locked}
-                            onClick={() => {
-                              setDeadlineDecision({ kind: 'reject', id: item.id, reason: '' });
-                              setError(null);
-                            }}
-                          >
-                            {t('Отклонить срок')}
-                          </button>
+            {deadlines.items.length > 0 && (
+              <div className="audit-list">
+                {deadlines.items.map((item) => (
+                  <details className="audit-item compact-entry-item" key={item.id}>
+                    <summary className="audit-item-summary">
+                      <span className="audit-item-main">
+                        <span className="audit-item-title">
+                          {t('Запрос от ')}
+                          {formatDate(item.createdAt)}
+                        </span>
+                        <span
+                          className={`project-status status-${item.status.toLowerCase()} audit-item-badge`}
+                        >
+                          {getDeadlineStatusLabels()[item.status]}
+                        </span>
+                      </span>
+                      <span className="audit-item-meta">
+                        <span className="audit-item-date">
+                          → {formatDate(item.proposedDeadlineAt)}
+                        </span>
+                        <Icon name="chevron-down" className="audit-item-chevron" />
+                      </span>
+                    </summary>
+                    <div className="audit-item-body">
+                      <dl className="proposal-terms">
+                        <div>
+                          <dt>{t('Прежний срок')}</dt>
+                          <dd>{formatDate(item.previousDeadlineAt)}</dd>
                         </div>
-                      ) : (
-                        deadlineDecision.id === item.id && (
-                          <form
-                            noValidate
-                            className="order-work-form"
-                            onSubmit={(event) => {
-                              event.preventDefault();
-                              sendOrderCommand(
-                                `deadline-requests/${deadlineDecision.id}/${deadlineDecision.kind}`,
-                                deadlineDecision.reason ? { reason: deadlineDecision.reason } : {},
-                                deadlineDecision.kind === 'approve'
-                                  ? t('Новый срок согласован.')
-                                  : t('Запрос отклонён. Текущий срок сохранён.'),
-                                () => setDeadlineDecision(null),
-                              );
-                            }}
-                          >
-                            <fieldset disabled={locked}>
-                              <legend>
-                                {deadlineDecision.kind === 'approve'
-                                  ? t('Согласовать новый срок?')
-                                  : t('Отклонение запроса срока')}
-                              </legend>
-                              <p className="profile-help">
-                                {deadlineDecision.kind === 'approve'
-                                  ? t('Срок изменится с {0} на {1}.', [
-                                      formatDate(item.previousDeadlineAt),
-                                      formatDate(item.proposedDeadlineAt),
-                                    ])
-                                  : t('Согласованный срок останется прежним.')}
-                              </p>
-                              <div className="field">
-                                <label htmlFor="deadline-decision-reason">
-                                  {deadlineDecision.kind === 'approve'
-                                    ? t('Комментарий к решению (необязательно)')
-                                    : t('Причина отклонения срока')}
-                                </label>
-                                <textarea
-                                  id="deadline-decision-reason"
-                                  className="textarea-fixed"
-                                  required={deadlineDecision.kind === 'reject'}
-                                  maxLength={1000}
-                                  rows={3}
-                                  value={deadlineDecision.reason}
-                                  onChange={(event) =>
-                                    setDeadlineDecision({
-                                      ...deadlineDecision,
-                                      reason: event.target.value,
-                                    })
-                                  }
-                                />
-                              </div>
+                        <div>
+                          <dt>{t('Предложенный срок')}</dt>
+                          <dd>{formatDate(item.proposedDeadlineAt)}</dd>
+                        </div>
+                      </dl>
+                      <p className="public-description">{item.reason}</p>
+                      {item.status === 'PENDING' && !item.isCurrent && (
+                        <p className="profile-help">
+                          {t('Запрос больше не актуален. Изменение срока по нему недоступно.')}
+                        </p>
+                      )}
+                      {item.decidedAt && (
+                        <p className="order-review-note">
+                          {item.decisionReason
+                            ? item.status === 'EXPIRED'
+                              ? (getDeadlineClosureReasons()[item.decisionReason] ??
+                                t('Запрос закрыт'))
+                              : item.decisionReason
+                            : t('Заказчик одобрил новый срок')}{' '}
+                          · {formatDate(item.decidedAt)}
+                        </p>
+                      )}
+                      {item.id === order.pendingDeadlineRequest?.id &&
+                        item.isCurrent &&
+                        order.permissions.approveDeadline && (
+                          <>
+                            {!deadlineDecision ? (
                               <div className="proposal-actions">
-                                <button type="submit">
-                                  {busy
-                                    ? t('Сохраняем…')
-                                    : deadlineDecision.kind === 'approve'
-                                      ? t('Подтвердить новый срок')
-                                      : t('Подтвердить отказ')}
+                                <button
+                                  disabled={locked}
+                                  onClick={() => {
+                                    setDeadlineDecision({
+                                      kind: 'approve',
+                                      id: item.id,
+                                      reason: '',
+                                    });
+                                    setError(null);
+                                  }}
+                                >
+                                  {t('Одобрить срок')}
                                 </button>
                                 <button
-                                  type="button"
                                   className="secondary"
-                                  onClick={() => setDeadlineDecision(null)}
+                                  disabled={locked}
+                                  onClick={() => {
+                                    setDeadlineDecision({
+                                      kind: 'reject',
+                                      id: item.id,
+                                      reason: '',
+                                    });
+                                    setError(null);
+                                  }}
                                 >
-                                  {t('Назад')}
+                                  {t('Отклонить срок')}
                                 </button>
                               </div>
-                            </fieldset>
-                          </form>
-                        )
-                      )}
-                    </>
-                  )}
-              </article>
-            ))}
+                            ) : (
+                              deadlineDecision.id === item.id && (
+                                <form
+                                  noValidate
+                                  className="order-work-form"
+                                  onSubmit={(event) => {
+                                    event.preventDefault();
+                                    sendOrderCommand(
+                                      `deadline-requests/${deadlineDecision.id}/${deadlineDecision.kind}`,
+                                      deadlineDecision.reason
+                                        ? { reason: deadlineDecision.reason }
+                                        : {},
+                                      deadlineDecision.kind === 'approve'
+                                        ? t('Новый срок согласован.')
+                                        : t('Запрос отклонён. Текущий срок сохранён.'),
+                                      () => setDeadlineDecision(null),
+                                    );
+                                  }}
+                                >
+                                  <fieldset disabled={locked}>
+                                    <legend>
+                                      {deadlineDecision.kind === 'approve'
+                                        ? t('Согласовать новый срок?')
+                                        : t('Отклонение запроса срока')}
+                                    </legend>
+                                    <p className="profile-help">
+                                      {deadlineDecision.kind === 'approve'
+                                        ? t('Срок изменится с {0} на {1}.', [
+                                            formatDate(item.previousDeadlineAt),
+                                            formatDate(item.proposedDeadlineAt),
+                                          ])
+                                        : t('Согласованный срок останется прежним.')}
+                                    </p>
+                                    <div className="field">
+                                      <label htmlFor="deadline-decision-reason">
+                                        {deadlineDecision.kind === 'approve'
+                                          ? t('Комментарий к решению (необязательно)')
+                                          : t('Причина отклонения срока')}
+                                      </label>
+                                      <textarea
+                                        id="deadline-decision-reason"
+                                        className="textarea-fixed"
+                                        required={deadlineDecision.kind === 'reject'}
+                                        maxLength={1000}
+                                        rows={3}
+                                        value={deadlineDecision.reason}
+                                        onChange={(event) =>
+                                          setDeadlineDecision({
+                                            ...deadlineDecision,
+                                            reason: event.target.value,
+                                          })
+                                        }
+                                      />
+                                    </div>
+                                    <div className="proposal-actions">
+                                      <button type="submit">
+                                        {busy
+                                          ? t('Сохраняем…')
+                                          : deadlineDecision.kind === 'approve'
+                                            ? t('Подтвердить новый срок')
+                                            : t('Подтвердить отказ')}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className="secondary"
+                                        onClick={() => setDeadlineDecision(null)}
+                                      >
+                                        {t('Назад')}
+                                      </button>
+                                    </div>
+                                  </fieldset>
+                                </form>
+                              )
+                            )}
+                          </>
+                        )}
+                    </div>
+                  </details>
+                ))}
+              </div>
+            )}
             <Pages
               data={deadlines}
               page={deadlinePage}
