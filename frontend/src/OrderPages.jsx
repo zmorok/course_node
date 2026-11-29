@@ -353,9 +353,11 @@ export function OrderDetailsPage({ orderId, user }) {
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [tab, setTab] = useState('brief');
+  const [tabRevision, setTabRevision] = useState(0);
 
   useEffect(() => {
     setTab('brief');
+    setTabRevision(0);
   }, [orderId]);
 
   useEffect(() => {
@@ -434,6 +436,12 @@ export function OrderDetailsPage({ orderId, user }) {
     setOrder(result.order);
   }
 
+  function selectTab(nextTab) {
+    setTab(nextTab);
+    setTabRevision((value) => value + 1);
+    refreshWork().catch(() => {});
+  }
+
   return (
     <>
       <div className="profile-page-heading">
@@ -448,7 +456,8 @@ export function OrderDetailsPage({ orderId, user }) {
         key={order.id}
         order={order}
         onChange={refreshWork}
-        onOpenTab={setTab}
+        onOpenTab={selectTab}
+        refreshRevision={tabRevision}
         renderLayout={({ actions, feedback, submissions, deadlines }) => (
           <div className="order-detail-layout">
             <section className="profile-card order-lead">
@@ -534,7 +543,7 @@ export function OrderDetailsPage({ orderId, user }) {
                     type="button"
                     className="text-button"
                     aria-pressed={tab === key}
-                    onClick={() => setTab(key)}
+                    onClick={() => selectTab(key)}
                   >
                     {label}
                   </button>

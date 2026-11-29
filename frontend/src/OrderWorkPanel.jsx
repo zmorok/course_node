@@ -44,7 +44,7 @@ function Pages({ data, page, setPage, label, disabled }) {
   ) : null;
 }
 
-export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab }) {
+export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab, refreshRevision = 0 }) {
   const path = `/orders/${order.id}`;
   const [submissions, setSubmissions] = useState(null);
   const [deadlines, setDeadlines] = useState(null);
@@ -71,8 +71,6 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab }) {
 
     setLoading(true);
     setLoadError(null);
-    setSubmissions(null);
-    setDeadlines(null);
     Promise.all([
       api(`${path}/submissions?page=${submissionPage}`),
       api(`${path}/deadline-requests?page=${deadlinePage}`),
@@ -97,7 +95,7 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab }) {
     return () => {
       mounted = false;
     };
-  }, [path, order.updatedAt, submissionPage, deadlinePage, attempt]);
+  }, [path, order.updatedAt, submissionPage, deadlinePage, attempt, refreshRevision]);
   useEffect(() => {
     setReview(null);
   }, [order.lastSubmission?.id, order.status]);
@@ -306,6 +304,9 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab }) {
             {t('Результаты работы')}
           </h2>
         </div>
+        <button className="text-button" disabled={loading || busy} onClick={refresh}>
+          {t('Обновить')}
+        </button>
       </div>
       <ErrorMessage error={errorArea === 'submission' ? error : null} />
       {draft && order.permissions.submit && (
@@ -403,9 +404,9 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab }) {
           </fieldset>
         </form>
       )}
-      {loading ? (
+      {loading && !submissions ? (
         <p role="status">{t('Загружаем версии…')}</p>
-      ) : loadError ? (
+      ) : loadError && !submissions ? (
         <>
           <ErrorMessage error={loadError} />
           <button className="text-button" onClick={() => setAttempt((value) => value + 1)}>
@@ -587,6 +588,9 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab }) {
         <div>
           <h2 id="deadlines-heading">{t('Изменение срока')}</h2>
         </div>
+        <button className="text-button" disabled={loading || busy} onClick={refresh}>
+          {t('Обновить')}
+        </button>
       </div>
       <ErrorMessage error={errorArea === 'deadline' ? error : null} />
       {deadlineDraft && order.permissions.requestDeadline && (
@@ -636,10 +640,10 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab }) {
           </fieldset>
         </form>
       )}
-      {loading ? (
+      {loading && !deadlines ? (
         <p role="status">{t('Загружаем историю сроков…')}</p>
       ) : (
-        !loadError && (
+        deadlines && (
           <>
             {!deadlines.items.length && (
               <p className="portfolio-empty">{t('Запросов изменения срока пока нет.')}</p>
