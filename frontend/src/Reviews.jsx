@@ -353,6 +353,7 @@ export function OrderReviews({ order }) {
                   <label htmlFor="review-text">{t('Текст отзыва')}</label>
                   <textarea
                     id="review-text"
+                    className="textarea-fixed"
                     required
                     maxLength={5000}
                     rows={4}

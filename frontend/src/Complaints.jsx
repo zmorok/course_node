@@ -141,6 +141,7 @@ function ComplaintActions({ complaint, onSaved }) {
             <label>
               {t('Описание')}
               <textarea
+                className="textarea-fixed"
                 required
                 maxLength={10000}
                 value={draft.description}
@@ -408,6 +409,7 @@ export function OrderComplaint({ order }) {
               <label htmlFor="complaint-description">{t('Описание ситуации')}</label>
               <textarea
                 id="complaint-description"
+                className="textarea-fixed"
                 required
                 maxLength={5000}
                 rows={5}
@@ -445,10 +447,9 @@ export function OrderComplaint({ order }) {
                 onChange={addFile}
               />
             </label>
+            <p className="profile-help">{t('До 8 необязательных файлов по 10 МБ.')}</p>
             <p className="profile-help">
-              {t(
-                'До 8 необязательных файлов по 10 МБ. Доказательства доступны вам и администратору. Укажите факты, которые помогут разобраться в ситуации.',
-              )}
+              {t('Укажите те материалы, которые помогут разобраться в ситуации.')}
             </p>
             <ErrorMessage error={libraryError} />
             {draft.files.length < 8 && free.length > 0 && (
@@ -466,9 +467,6 @@ export function OrderComplaint({ order }) {
                 ))}
               </details>
             )}
-            <p className="profile-help">
-              {t('Отмена формы оставит новые загрузки в вашем личном списке файлов.')}
-            </p>
             <div className="proposal-actions">
               <button type="submit">{busy ? t('Отправляем…') : t('Отправить жалобу')}</button>
               <button

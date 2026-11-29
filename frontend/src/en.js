@@ -1351,4 +1351,7 @@ Object.assign(english, {
   'Разделы заказа': 'Order sections',
   'PNG, JPEG, WebP, GIF, BMP. До 10 МБ на файл.':
     'PNG, JPEG, WebP, GIF, BMP. Up to 10 MB per file.',
+  'До 8 необязательных файлов по 10 МБ.': 'Up to 8 optional files, 10 MB each.',
+  'Укажите те материалы, которые помогут разобраться в ситуации.':
+    'Include materials that will help clarify the situation.',
 });
