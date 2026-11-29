@@ -1349,4 +1349,6 @@ Object.assign(english, {
   'Сроки': 'Deadlines',
   'Отзывы и жалоба': 'Reviews & complaint',
   'Разделы заказа': 'Order sections',
+  'PNG, JPEG, WebP, GIF, BMP. До 10 МБ на файл.':
+    'PNG, JPEG, WebP, GIF, BMP. Up to 10 MB per file.',
 });

@@ -230,15 +230,17 @@ export function OrderReviews({ order }) {
             </>
           )}
           {!draft && data.canReview && (
-            <button
-              disabled={locked}
-              onClick={() => {
-                setDraft({ rating: 5, text: '', files: [] });
-                setError(null);
-              }}
-            >
-              {t('Оставить отзыв')}
-            </button>
+            <div className="proposal-actions">
+              <button
+                disabled={locked}
+                onClick={() => {
+                  setDraft({ rating: 5, text: '', files: [] });
+                  setError(null);
+                }}
+              >
+                {t('Оставить отзыв')}
+              </button>
+            </div>
           )}
           {!draft && data.ownReview && (
             <div className="proposal-actions">
@@ -364,11 +366,6 @@ export function OrderReviews({ order }) {
                   disabled={busy}
                   onBusy={setUploading}
                 />
-                <p className="profile-help">
-                  {t(
-                    'Отзыв и оценка видны в публичном профиле получателя. Условия и файлы заказа остаются приватными.',
-                  )}
-                </p>
                 {data.ownReview?.deletedAt && (
                   <p className="profile-help">
                     {t('После редактирования отзыв останется скрытым до восстановления.')}

@@ -61,11 +61,7 @@ export function ImageAttachments({ files = [], onChange, disabled = false, onBus
           onChange={upload}
         />
       </label>
-      <p className="profile-help">
-        {t(
-          'PNG, JPEG, WebP, GIF, BMP. До 10 МБ на файл. Убранные новые загрузки доступны в свободных файлах профиля.',
-        )}
-      </p>
+      <p className="profile-help">{t('PNG, JPEG, WebP, GIF, BMP. До 10 МБ на файл.')}</p>
       <ErrorMessage error={error} />
     </div>
   );
