@@ -1954,6 +1954,7 @@ summary {
   align-items: center;
   min-height: 44px;
   padding: 8px 0;
+  border-radius: 0;
   border-bottom: 2px solid transparent;
   text-decoration: none;
 }
