@@ -621,11 +621,10 @@ export function PublicProfilePage({ userId, user }) {
     <>
       <div className="profile-page-heading">
         <div>
-          <p className="eyebrow">{t('Люди Workify')}</p>
           <h1>{t('Профиль клиента')}</h1>
         </div>
-        <Link className="text-link" href="/">
-          {t('← На главную')}
+        <Link className="text-link" href="/freelancers">
+          {t('← К исполнителям')}
         </Link>
       </div>
       <div className="public-profile-layout">

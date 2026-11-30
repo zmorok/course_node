@@ -1370,4 +1370,6 @@ Object.assign(english, {
   'Запись архива': 'Archive record',
   'Сначала старые ↑': 'Oldest first ↑',
   'Сначала новые ↓': 'Newest first ↓',
+  '← К исполнителям': '← Back to freelancers',
+  'Проект "{0}"': 'Project "{0}"',
 });

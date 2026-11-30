@@ -472,8 +472,7 @@ export function ProjectDetailsPage({ projectId, user }) {
     <>
       <div className="profile-page-heading">
         <div>
-          <p className="eyebrow">{t(project.category?.name) ?? t('Новый проект')}</p>
-          <h1 className="project-title">{project.title}</h1>
+          <h1 className="project-title">{t('Проект "{0}"', [project.title])}</h1>
           <div className="project-card-top">
             <Badge status={project.status} />
             {project.isOwn && <span className="project-own">{t('Ваш проект')}</span>}
