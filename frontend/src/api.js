@@ -25,7 +25,7 @@ export class ApiError extends Error {
       data?.error?.message ??
       data?.message ??
       (status === 413
-        ? 'Максимальный размер файла — 10 МБ'
+        ? 'Максимальный размер файла – 10 МБ'
         : 'Сервис временно недоступен. Повторите позже');
     this.status = status;
     this.code = data?.error?.code ?? (status === 413 ? 'FILE_TOO_LARGE' : undefined);

@@ -165,7 +165,7 @@ function AuditList() {
                           {t('Код: ')}
                           {item.action}
                           {t(' · Объект: ')}
-                          {item.entityId ?? '—'}
+                          {item.entityId ?? '–'}
                         </p>
                         {item.ip && (
                           <p className="profile-help">

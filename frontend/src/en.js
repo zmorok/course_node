@@ -45,7 +45,7 @@ export const english = {
     "PNG, JPEG, WebP, GIF, BMP. Up to 10 MB per file. Unattached uploads are available in your profile's unused files.",
   'Workify объединяет заказчика и исполнителя: от первого предложения до принятого результата.':
     'Workify connects customers and freelancers, from the first offer to an accepted result.',
-  'Workify — главная': 'Workify — home',
+  'Workify – главная': 'Workify – home',
   '{0} КБ': '{0} KB',
   '{0} МБ': '{0} MB',
   '{0} из 5': '{0} out of 5',
@@ -196,7 +196,7 @@ export const english = {
   'Действия с заказом': 'Order actions',
   'Действует до': 'Effective until',
   'Для работы, у которой есть результат.': 'For work that delivers results.',
-  'До 10 МБ на файл. Вложения черновика видны только вам, опубликованного проекта — всем.':
+  'До 10 МБ на файл. Вложения черновика видны только вам, опубликованного проекта – всем.':
     'Up to 10 MB per file. Draft attachments are private; published project attachments are public.',
   'До 5 полных ссылок http:// или https://, каждая с новой строки.':
     'Up to 5 complete http:// or https:// links, one per line.',
@@ -516,7 +516,7 @@ export const english = {
   'Обработчик не назначен': 'No administrator assigned',
   'Обращение к администратору': 'Contact administrator',
   'Обращения к администратору': 'Complaints to administrator',
-  'Один аккаунт — для своих проектов и работы исполнителем.':
+  'Один аккаунт – для своих проектов и работы исполнителем.':
     'One account for your own projects and freelance work.',
   'Одобрен': 'Approved',
   'Одобрить срок': 'Approve deadline',
@@ -549,7 +549,7 @@ export const english = {
   'От 12 до 128 символов. Пробелы учитываются.': '12 to 128 characters. Spaces count.',
   'От знакомства к работе': 'From meeting to working together',
   'От первой версии к результату': 'From first version to final result',
-  'От черновика до результата — все ваши проекты в одном месте.':
+  'От черновика до результата – все ваши проекты в одном месте.':
     'From draft to result: all your projects in one place.',
   'Ответить до (необязательно)': 'Respond by (optional)',
   'Ответы исполнителей на ваши предложения.': "Freelancers' responses to your offers.",
@@ -839,7 +839,7 @@ export const english = {
   'Публикация проекта': 'Project published',
   'Публичных отзывов по этому заказу пока нет.': 'No public reviews for this order yet.',
   'Пустое поле означает, что цена не указана.': 'A blank field means no price is specified.',
-  'Работа в процессе и история договорённостей — в двух режимах одного аккаунта.':
+  'Работа в процессе и история договорённостей – в двух режимах одного аккаунта.':
     'Work in progress and agreement history, in both roles of one account.',
   'Работа глазами участников': "Work through participants' eyes",
   'Работа и её вложения удалены': 'Work and its attachments deleted',
@@ -1129,7 +1129,7 @@ Object.assign(english, {
   'Клиент не найден': 'Client not found',
   'Конец периода должен быть не раньше начала': 'The end date must not precede the start date',
   'Конфликт данных': 'Data conflict',
-  'Максимальный размер файла — 10 МБ': 'Maximum file size is 10 MB',
+  'Максимальный размер файла – 10 МБ': 'Maximum file size is 10 MB',
   'Можно добавить не более 30 работ': 'You can add up to 30 work items',
   'Можно прикрепить не более 8 изображений': 'You can attach up to 8 images',
   'Можно прикрепить не более 8 файлов': 'You can attach up to 8 files',
@@ -1220,7 +1220,7 @@ Object.assign(english, {
     'This status does not belong to the selected order list',
   'Сузьте период или фильтр: максимум 5000 событий в файле':
     'Narrow the period or filter: up to 5000 events per file',
-  'Сузьте фильтр: максимальный размер архива — 2 МБ':
+  'Сузьте фильтр: максимальный размер архива – 2 МБ':
     'Narrow the filter: maximum archive size is 2 MB',
   'Текущий пароль указан неверно': 'The current password is incorrect',
   'У вас уже есть ожидающий отклик на этот проект':

@@ -413,7 +413,7 @@ function App() {
       </Link>
       <header className="header">
         <div className="header-inner">
-          <Link className="brand" href="/" aria-label={t('Workify — главная')}>
+          <Link className="brand" href="/" aria-label={t('Workify – главная')}>
             <img
               className="brand-light"
               src="/assets/workify/brand/workify-wordmark-light.svg"

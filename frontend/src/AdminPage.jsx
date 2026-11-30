@@ -12,7 +12,7 @@ import { api } from './api.js';
 import { FileLink } from './PortfolioPanel.jsx';
 import { Icon } from './Icon.jsx';
 
-const formatDate = (value) => (value ? new Date(value).toLocaleString(locale()) : '—');
+const formatDate = (value) => (value ? new Date(value).toLocaleString(locale()) : '–');
 const statuses = () => ({
   NEW: t('Новая'),
   IN_REVIEW: t('На рассмотрении'),
@@ -634,7 +634,7 @@ function AdminUser({ id }) {
                       <p className="public-description">{user.blockReason}</p>
                       <small>
                         {t('Блокировка: ')}
-                        {formatDate(user.blockedAt)} —{' '}
+                        {formatDate(user.blockedAt)} –{' '}
                         {user.blockedUntil
                           ? formatDate(user.blockedUntil)
                           : t('без конечного срока')}
@@ -645,9 +645,9 @@ function AdminUser({ id }) {
                     <>
                       <p className="profile-help">
                         {t('Оценки: заказчик ')}
-                        {user.customerRating ?? '—'}
+                        {user.customerRating ?? '–'}
                         {t(', исполнитель ')}
-                        {user.freelancerRating ?? '—'}
+                        {user.freelancerRating ?? '–'}
                       </p>
                       <Link className="text-link" href={`/admin/complaints?userId=${id}`}>
                         {t('Все жалобы с участием клиента ↗')}

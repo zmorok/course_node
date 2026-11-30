@@ -30,7 +30,7 @@ export function createAuditService({ repository, transaction }) {
         throw new AppError(
           422,
           'AUDIT_EXPORT_LIMIT',
-          'Сузьте фильтр: максимальный размер архива — 2 МБ',
+          'Сузьте фильтр: максимальный размер архива – 2 МБ',
         );
       }
 

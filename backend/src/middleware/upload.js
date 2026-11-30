@@ -59,7 +59,7 @@ export function createUploadMiddleware() {
             error.code === 'LIMIT_FILE_SIZE' ? 413 : 422,
             error.code === 'LIMIT_FILE_SIZE' ? 'FILE_TOO_LARGE' : 'INVALID_UPLOAD',
             error.code === 'LIMIT_FILE_SIZE'
-              ? 'Максимальный размер файла — 10 МБ'
+              ? 'Максимальный размер файла – 10 МБ'
               : 'Отправьте один файл в поле file без дополнительных полей',
           ),
         );

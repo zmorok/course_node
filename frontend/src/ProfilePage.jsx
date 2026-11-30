@@ -629,7 +629,7 @@ export function PublicProfilePage({ userId, user }) {
           <ProfileIdentity profile={profile} />
           <div className="profile-ratings">
             <div>
-              <strong>{profile.customerRating ?? '—'}</strong>
+              <strong>{profile.customerRating ?? '–'}</strong>
               <span>{t('Как заказчик')}</span>
               <small>
                 {t('Отзывов: ')}
@@ -637,7 +637,7 @@ export function PublicProfilePage({ userId, user }) {
               </small>
             </div>
             <div>
-              <strong>{profile.freelancerRating ?? '—'}</strong>
+              <strong>{profile.freelancerRating ?? '–'}</strong>
               <span>{t('Как исполнитель')}</span>
               <small>
                 {t('Отзывов: ')}
