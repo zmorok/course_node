@@ -62,12 +62,10 @@ export function NotificationsPage() {
   const remote = useRemote(`/me/notifications${getLocation().search}`);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const [notice, setNotice] = useState('');
 
   async function mark(path) {
     setBusy(true);
     setError(null);
-    setNotice('');
 
     let saved = false;
 
@@ -76,7 +74,6 @@ export function NotificationsPage() {
       saved = true;
       window.dispatchEvent(new Event('workify:notifications'));
       await remote.reload();
-      setNotice(uiMessage('Отметка прочтения сохранена'));
     } catch (problem) {
       setError(
         saved
@@ -148,11 +145,6 @@ export function NotificationsPage() {
           </button>
         </div>
         <ErrorMessage error={error} />
-        {notice && (
-          <p className="form-success" role="status">
-            {t(notice)}
-          </p>
-        )}
       </section>
       <RemoteState remote={remote}>
         {remote.data && (
