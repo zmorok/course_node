@@ -596,12 +596,14 @@ export function PublicProfilePage({ userId, user }) {
       <section className="profile-card">
         <h1>{t('Не удалось открыть профиль')}</h1>
         <Problems problem={error} />
-        {error.status !== 404 && (
-          <button onClick={() => setAttempt((value) => value + 1)}>{t('Повторить')}</button>
-        )}
-        <Link className="text-link" href="/">
-          {t('На главную')}
-        </Link>
+        <div className="proposal-actions">
+          {error.status !== 404 && (
+            <button onClick={() => setAttempt((value) => value + 1)}>{t('Повторить')}</button>
+          )}
+          <Link className="text-link" href="/freelancers">
+            {t('← К исполнителям')}
+          </Link>
+        </div>
       </section>
     );
   }

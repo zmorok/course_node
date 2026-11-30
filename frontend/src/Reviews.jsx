@@ -659,12 +659,14 @@ export function MyReviewsPage({ user }) {
       ) : error ? (
         <section className="profile-card">
           <ErrorMessage error={error} />
-          <button className="secondary" onClick={() => setAttempt((value) => value + 1)}>
-            {t('Повторить загрузку')}
-          </button>
-          <Link className="text-link" href="/me/reviews">
-            {t('К своим отзывам')}
-          </Link>
+          <div className="proposal-actions">
+            <button className="secondary" onClick={() => setAttempt((value) => value + 1)}>
+              {t('Повторить загрузку')}
+            </button>
+            <Link className="text-link" href="/me/reviews">
+              {t('К своим отзывам')}
+            </Link>
+          </div>
         </section>
       ) : (
         <section className="profile-card">

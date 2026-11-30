@@ -455,12 +455,14 @@ export function ProjectDetailsPage({ projectId, user }) {
       <section className="profile-card">
         <h1>{t('Не удалось открыть проект')}</h1>
         <ErrorMessage error={error} />
-        {error?.status !== 404 && (
-          <button onClick={() => setAttempt((value) => value + 1)}>{t('Повторить')}</button>
-        )}
-        <Link className="text-link" href="/projects">
-          {t('В каталог')}
-        </Link>
+        <div className="proposal-actions">
+          {error?.status !== 404 && (
+            <button onClick={() => setAttempt((value) => value + 1)}>{t('Повторить')}</button>
+          )}
+          <Link className="text-link" href="/projects">
+            {t('В каталог')}
+          </Link>
+        </div>
       </section>
     );
   }

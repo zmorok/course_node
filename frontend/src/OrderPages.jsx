@@ -409,14 +409,16 @@ export function OrderDetailsPage({ orderId, user }) {
       <section className="profile-card">
         <h1>{t('Не удалось открыть заказ')}</h1>
         <ErrorMessage error={error} />
-        {error?.status !== 404 && (
-          <button className="secondary" onClick={() => setAttempt((value) => value + 1)}>
-            {t('Повторить')}
-          </button>
-        )}
-        <Link className="text-link" href="/me/orders">
-          {t('К своим заказам')}
-        </Link>
+        <div className="proposal-actions">
+          {error?.status !== 404 && (
+            <button className="secondary" onClick={() => setAttempt((value) => value + 1)}>
+              {t('Повторить')}
+            </button>
+          )}
+          <Link className="text-link" href="/me/orders">
+            {t('К своим заказам')}
+          </Link>
+        </div>
       </section>
     );
   }
