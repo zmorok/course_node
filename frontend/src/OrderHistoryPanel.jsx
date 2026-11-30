@@ -188,7 +188,7 @@ export function OrderHistoryPanel({ order, onChange, section = 'all' }) {
                         setError(null);
                       }}
                     >
-                      {t('Продолжить работу')}
+                      {t('Вернуться к работе')}
                     </button>
                   </div>
                 </fieldset>

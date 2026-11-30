@@ -544,7 +544,7 @@ export function ProjectDetailsPage({ projectId, user }) {
           )}
         </div>
         <aside className="profile-card project-summary">
-          <p className="eyebrow">{t('Условия проекта')}</p>
+          <p className="eyebrow">{t('Стоимость проекта')}</p>
           <p className="project-budget">{formatMoney(project.budget)}</p>
           <dl>
             <dt>{t('Желаемый срок')}</dt>
@@ -606,6 +606,7 @@ export function ProjectDetailsPage({ projectId, user }) {
                   <label htmlFor="cancel-reason">{t('Причина отмены проекта')}</label>
                   <textarea
                     id="cancel-reason"
+                    className="textarea-fixed"
                     required
                     maxLength={1000}
                     rows={3}
@@ -613,9 +614,6 @@ export function ProjectDetailsPage({ projectId, user }) {
                     onChange={(event) => setReason(event.target.value)}
                   />
                 </div>
-                <p className="profile-help">
-                  {t('Проект останется в вашей истории и уйдёт из каталога.')}
-                </p>
                 <button type="submit">{t('Подтвердить отмену')}</button>
                 <button type="button" className="text-button" onClick={() => setAction(null)}>
                   {t('Продолжить работу')}
@@ -638,11 +636,6 @@ export function ProjectDetailsPage({ projectId, user }) {
           <p className="save-message" role="status">
             {t(message)}
           </p>
-          {project.status === 'DRAFT' && (
-            <p className="profile-help">
-              {t('Черновик доступен только вам. Для публикации нужны описание и категория.')}
-            </p>
-          )}
         </aside>
       </div>
     </>
@@ -1001,11 +994,7 @@ export function ProjectEditorPage({ projectId, user }) {
                       onChange={addFile}
                     />
                   </label>
-                  <p className="profile-help">
-                    {t(
-                      'До 10 МБ на файл. Вложения черновика видны только вам, опубликованного проекта — всем.',
-                    )}
-                  </p>
+                  <p className="profile-help">{t('Размер файла до 10 МБ.')}</p>
                   {draft.files.length < 8 && unused.length > 0 && (
                     <details className="available-files">
                       <summary>
@@ -1050,12 +1039,6 @@ export function ProjectEditorPage({ projectId, user }) {
                   {t('Отменить изменения')}
                 </Link>
               </div>
-              <p className="profile-help">
-                {projectId
-                  ? t('Убранные вложения удалятся после сохранения.')
-                  : t('После сохранения можно проверить карточку и опубликовать проект.')}
-                {t(' Новые загрузки при отмене останутся в свободных файлах вашего профиля.')}
-              </p>
             </div>
           </fieldset>
         </form>

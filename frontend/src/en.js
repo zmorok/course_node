@@ -1372,4 +1372,7 @@ Object.assign(english, {
   'Сначала новые ↓': 'Newest first ↓',
   '← К исполнителям': '← Back to freelancers',
   'Проект "{0}"': 'Project "{0}"',
+  'Стоимость проекта': 'Project budget',
+  'Размер файла до 10 МБ.': 'File size up to 10 MB.',
+  'Вернуться к работе': 'Return to work',
 });

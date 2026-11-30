@@ -556,9 +556,6 @@ export function ProfilePage({ user, onUserChange }) {
               >
                 {t('Открыть публичный профиль ↗')}
               </Link>
-              <p className="profile-help">
-                {t('Так ваши сохранённые данные увидят другие пользователи.')}
-              </p>
             </>
           )}
         </aside>

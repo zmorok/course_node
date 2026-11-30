@@ -520,7 +520,6 @@ export function PortfolioPanel({ userId, editable = false }) {
     <section className="profile-card portfolio-panel" aria-labelledby="portfolio-heading">
       <div className="portfolio-heading">
         <div>
-          <p className="eyebrow">{t('Опыт в деле')}</p>
           <h2 id="portfolio-heading">{t('Портфолио')}</h2>
         </div>
         {editable && !draft && (
@@ -816,9 +815,6 @@ export function PortfolioPanel({ userId, editable = false }) {
                 {t('Свободные файлы · ')}
                 {available.filter((file) => !file.inUse).length}
               </summary>
-              <p className="profile-help">
-                {t('Доступны только вам. Прикрепите их к работе или удалите.')}
-              </p>
               {available
                 .filter((file) => !file.inUse)
                 .map((file) => (

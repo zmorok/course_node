@@ -543,7 +543,6 @@ function SanctionsHistory({ userId }) {
             <p className="profile-help">
               {t('Записей: ')}
               {remote.data.total}
-              {t('. Разблокировка сохраняет прежние решения.')}
             </p>
             {remote.data.items.length > 0 && (
               <div className="audit-list">
@@ -1294,9 +1293,6 @@ function AdminComplaint({ id, user }) {
                 <UserLink user={data.customer} />
                 <UserLink user={data.freelancer} />
               </div>
-              <p className="profile-help">
-                {t('Карточки участников содержат прошлые жалобы, санкции и оценки.')}
-              </p>
             </section>
             <ComplaintContext id={id} />
           </>

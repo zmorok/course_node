@@ -12,9 +12,6 @@ export function ImportedAudit() {
   return (
     <section className="profile-card">
       <h2>{t('Импортированный архив')}</h2>
-      <p className="profile-help">
-        {t('Внешние записи хранятся отдельно от событий этого приложения.')}
-      </p>
       <RemoteState remote={remote}>
         {remote.data && (
           <>

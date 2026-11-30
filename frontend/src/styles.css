@@ -136,7 +136,7 @@ textarea {
 }
 
 textarea {
-  resize: vertical;
+  resize: none;
 }
 
 input::placeholder,
@@ -953,6 +953,7 @@ footer {
 .profile-form-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
   margin-top: 24px;
 }
