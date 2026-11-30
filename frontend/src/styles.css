@@ -2018,6 +2018,12 @@ summary {
   font-size: 14px;
   color: var(--wf-text-secondary);
   background: transparent;
+  text-decoration: none;
+}
+
+.order-switch a:hover,
+.order-switch button:hover {
+  text-decoration: none;
 }
 
 .order-switch [aria-current='page'],
