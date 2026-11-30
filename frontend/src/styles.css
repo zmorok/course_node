@@ -941,6 +941,8 @@ footer {
 .profile-summary {
   position: sticky;
   top: 106px;
+  max-height: calc(100dvh - 130px);
+  overflow-y: auto;
 }
 
 .profile-field-description,
@@ -1025,6 +1027,13 @@ footer {
   grid-template-columns: 320px minmax(0, 1fr);
   gap: 32px;
   align-items: start;
+}
+
+.public-profile-identity {
+  position: sticky;
+  top: 106px;
+  max-height: calc(100dvh - 130px);
+  overflow-y: auto;
 }
 
 .invitation-entry {
@@ -1685,6 +1694,13 @@ summary {
 
 .order-work-feedback {
   margin-top: 16px;
+}
+
+.project-summary {
+  position: sticky;
+  top: 106px;
+  max-height: calc(100dvh - 130px);
+  overflow-y: auto;
 }
 
 .project-summary dl {
@@ -2727,6 +2743,8 @@ pre.audit-details {
   }
 
   .profile-summary,
+  .public-profile-identity,
+  .project-summary,
   .order-summary,
   .admin-filter-sidebar,
   .project-filters-sticky {

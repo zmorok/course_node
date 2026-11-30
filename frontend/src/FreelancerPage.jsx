@@ -92,18 +92,14 @@ export function FreelancerPage() {
     <>
       <div className="profile-page-heading">
         <div>
-          <p className="eyebrow">{t('Люди для ваших проектов')}</p>
           <h1>{t('Найти исполнителя')}</h1>
-          <p className="profile-help">
-            {t('Выберите специалиста по навыкам, познакомьтесь с работами и предложите проект.')}
-          </p>
         </div>
-        <Link className="text-link" href="/projects">
+        <Link className="button-link" href="/projects">
           {t('Каталог проектов ↗')}
         </Link>
       </div>
       <div className="projects-layout">
-        <aside className="profile-card project-filters">
+        <aside className="profile-card project-filters project-filters-sticky">
           <form noValidate onSubmit={filter}>
             <h2>{t('Поиск и фильтры')}</h2>
             <div className="field">

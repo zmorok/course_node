@@ -208,13 +208,7 @@ export function ProjectListPage({ user, mine = false }) {
     <>
       <div className="profile-page-heading">
         <div>
-          {!mine && <p className="eyebrow">{t('Работа начинается здесь')}</p>}
           <h1>{mine ? t('Мои проекты') : t('Каталог проектов')}</h1>
-          {!mine && (
-            <p className="profile-help">
-              {t('Открытые задачи для разработчиков, дизайнеров и IT-команд.')}
-            </p>
-          )}
         </div>
         {user?.role === 'CLIENT' && (
           <Link className="button-link" href="/projects/new">
@@ -225,7 +219,7 @@ export function ProjectListPage({ user, mine = false }) {
       </div>
       <div className={`projects-layout${mine ? ' projects-layout-mine' : ''}`}>
         {!mine && (
-          <aside className="profile-card project-filters">
+          <aside className="profile-card project-filters project-filters-sticky">
             <form noValidate onSubmit={filter}>
               <h2>{t('Поиск и фильтры')}</h2>
               {field('search', t('Поиск по проектам'))}
