@@ -164,7 +164,7 @@ export function NotificationsPage() {
               <div className="audit-list">
                 {remote.data.items.map((item) => (
                   <details
-                    className={`audit-item compact-entry-item notification-item${!item.readAt ? ' notification-unread' : ''}`}
+                    className={`audit-item compact-entry-item context-item notification-item${!item.readAt ? ' notification-unread' : ''}`}
                     key={item.id}
                   >
                     <summary className="audit-item-summary">
@@ -182,9 +182,12 @@ export function NotificationsPage() {
                       </span>
                     </summary>
                     <div className="audit-item-body">
-                      <p className="profile-help">
-                        {new Date(item.createdAt).toLocaleString(locale())}
-                      </p>
+                      <dl className="admin-user-meta complaint-item-meta">
+                        <div>
+                          <dt>{t('Дата:')}</dt>
+                          <dd>{new Date(item.createdAt).toLocaleString(locale())}</dd>
+                        </div>
+                      </dl>
                       <div className="proposal-actions">
                         {item.href && (
                           <Link className="text-link" href={item.href}>

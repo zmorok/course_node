@@ -1449,4 +1449,6 @@ Object.assign(english, {
   'Предложенная цена:': 'Offered price:',
   'Срок работы:': 'Work deadline:',
   'Срок ответа:': 'Response deadline:',
+  'Взята на рассмотрение:': 'Claimed at:',
+  'Прежний срок:': 'Previous deadline:',
 });

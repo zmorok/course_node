@@ -187,53 +187,76 @@ function ComplaintActions({ complaint, onSaved }) {
 function ComplaintCard({ complaint, onSaved, compact = false, detailHref }) {
   const body = (
     <>
-      <p className="profile-help">
-        {complaint.participantMode === 'customer' ? t('Как заказчик') : t('Как исполнитель')}
-        {t(' · Подана ')}
-        {formatDate(complaint.createdAt)}
-      </p>
-      <p className="review-people">
-        {t('На участника: ')}
-        <Link className="text-link" href={`/users/${complaint.target.id}`}>
-          {complaint.target.firstName} {complaint.target.lastName}
-        </Link>
-      </p>
-      <p className="public-description">{complaint.description}</p>
-      <div className="attachment-list">
-        {complaint.files.map((file) => (
-          <FileLink key={file.id} file={file} privateFile />
-        ))}
-      </div>
-      {complaint.claimedAt && (
-        <p className="profile-help">
-          {t('Взята на рассмотрение ')}
-          {formatDate(complaint.claimedAt)}
-        </p>
+      <dl className="admin-user-meta complaint-item-meta">
+        <div>
+          <dt>{t('На участника:')}</dt>
+          <dd>
+            <Link className="text-link" href={`/users/${complaint.target.id}`}>
+              {complaint.target.firstName} {complaint.target.lastName}
+            </Link>
+          </dd>
+        </div>
+        <div>
+          <dt>{t('Заказ:')}</dt>
+          <dd>
+            <Link className="text-link" href={`/orders/${complaint.order.id}`}>
+              &quot;{complaint.order.title}&quot; ↗
+            </Link>
+          </dd>
+        </div>
+        <div>
+          <dt>{t('Дата подачи:')}</dt>
+          <dd>{formatDate(complaint.createdAt)}</dd>
+        </div>
+        {complaint.claimedAt && (
+          <div>
+            <dt>{t('Взята на рассмотрение:')}</dt>
+            <dd>{formatDate(complaint.claimedAt)}</dd>
+          </div>
+        )}
+        <div className="admin-user-meta-block">
+          <dt>{t('Описание:')}</dt>
+          <dd className="public-description">{complaint.description}</dd>
+        </div>
+      </dl>
+      {complaint.files.length > 0 && (
+        <div className="attachment-list">
+          {complaint.files.map((file) => (
+            <FileLink key={file.id} file={file} privateFile />
+          ))}
+        </div>
       )}
       {complaint.resolutionNote && (
         <div className="order-review-note">
           <strong>{t('Итог рассмотрения')}</strong>
-          <p className="public-description">{complaint.resolutionNote}</p>
-          <small>{formatDate(complaint.resolvedAt)}</small>
+          <dl className="admin-user-meta complaint-item-meta">
+            {complaint.resolvedAt && (
+              <div>
+                <dt>{t('Дата решения:')}</dt>
+                <dd>{formatDate(complaint.resolvedAt)}</dd>
+              </div>
+            )}
+            <div className="admin-user-meta-block">
+              <dt>{t('Обоснование:')}</dt>
+              <dd className="public-description">{complaint.resolutionNote}</dd>
+            </div>
+          </dl>
         </div>
       )}
-      <div className="proposal-actions">
-        <Link className="text-link" href={`/orders/${complaint.order.id}`}>
-          {complaint.order.title} ↗
-        </Link>
-        {detailHref && (
+      {detailHref && (
+        <div className="proposal-actions">
           <Link className="text-link" href={detailHref}>
             {t('Открыть жалобу ↗')}
           </Link>
-        )}
-      </div>
+        </div>
+      )}
       <ComplaintActions complaint={complaint} onSaved={onSaved} />
     </>
   );
 
   if (compact) {
     return (
-      <details className="audit-item compact-entry-item">
+      <details className="audit-item compact-entry-item context-item">
         <summary className="audit-item-summary">
           <span className="audit-item-main">
             <span className="audit-item-title">{complaint.reason}</span>

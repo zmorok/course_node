@@ -604,11 +604,7 @@ export function ProjectProposals({ project, user, onProjectChange }) {
 
   return (
     <section className="profile-card">
-      <p className="eyebrow">{t('Ваше предложение')}</p>
       <h2>{t('Откликнуться на проект')}</h2>
-      <p className="profile-help">
-        {t('Предложите цену и срок выполнения. Отправка отклика не создаёт заказ.')}
-      </p>
       {loading ? (
         <p role="status">{t('Проверяем ваши отклики…')}</p>
       ) : pending && !pending.expired ? (
@@ -647,7 +643,6 @@ export function ProjectProposals({ project, user, onProjectChange }) {
                     value={draft.offeredPrice}
                     onChange={(event) => setDraft({ ...draft, offeredPrice: event.target.value })}
                   />
-                  <small>{t('Если оставить пустой, согласованная цена будет не указана.')}</small>
                 </div>
                 <div className="field">
                   <label htmlFor="proposal-deadline">{t('Предлагаемый срок')}</label>
@@ -660,7 +655,6 @@ export function ProjectProposals({ project, user, onProjectChange }) {
                       setDraft({ ...draft, offeredDeadlineAt: event.target.value })
                     }
                   />
-                  <small>{t('Укажите дату и время в будущем.')}</small>
                 </div>
               </div>
               <button type="submit">{busy ? t('Отправляем…') : t('Отправить отклик ↗')}</button>

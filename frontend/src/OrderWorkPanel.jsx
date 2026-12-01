@@ -421,7 +421,7 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab, refre
           {submissions.items.length > 0 && (
             <div className="audit-list">
               {submissions.items.map((item) => (
-                <details className="audit-item compact-entry-item" key={item.id}>
+                <details className="audit-item compact-entry-item context-item" key={item.id}>
                   <summary className="audit-item-summary">
                     <span className="audit-item-main">
                       <span className="audit-item-title">
@@ -440,7 +440,18 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab, refre
                     </span>
                   </summary>
                   <div className="audit-item-body">
-                    <p className="public-description">{item.comment}</p>
+                    <dl className="admin-user-meta complaint-item-meta">
+                      <div>
+                        <dt>{t('Дата передачи:')}</dt>
+                        <dd>{formatDate(item.createdAt)}</dd>
+                      </div>
+                      {item.comment && (
+                        <div className="admin-user-meta-block">
+                          <dt>{t('Комментарий:')}</dt>
+                          <dd className="public-description">{item.comment}</dd>
+                        </div>
+                      )}
+                    </dl>
                     {item.links.length > 0 && (
                       <ul className="portfolio-links">
                         {item.links.map((link, index) => (
@@ -452,11 +463,13 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab, refre
                         ))}
                       </ul>
                     )}
-                    <div className="attachment-list">
-                      {item.files.map((file) => (
-                        <FileLink key={file.id} file={file} privateFile />
-                      ))}
-                    </div>
+                    {item.files.length > 0 && (
+                      <div className="attachment-list">
+                        {item.files.map((file) => (
+                          <FileLink key={file.id} file={file} privateFile />
+                        ))}
+                      </div>
+                    )}
                     {item.reviewedAt && (
                       <div className="order-review-note">
                         <strong>
@@ -464,10 +477,19 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab, refre
                             ? t('Заказчик принял версию')
                             : t('Замечания заказчика')}
                         </strong>
-                        <p className="public-description">
-                          {item.reviewComment ?? t('Работа принята без дополнительных замечаний.')}
-                        </p>
-                        <small>{formatDate(item.reviewedAt)}</small>
+                        <dl className="admin-user-meta complaint-item-meta">
+                          <div>
+                            <dt>{t('Дата рассмотрения:')}</dt>
+                            <dd>{formatDate(item.reviewedAt)}</dd>
+                          </div>
+                          <div className="admin-user-meta-block">
+                            <dt>{t('Решение:')}</dt>
+                            <dd className="public-description">
+                              {item.reviewComment ??
+                                t('Работа принята без дополнительных замечаний.')}
+                            </dd>
+                          </div>
+                        </dl>
                       </div>
                     )}
                     {item.id === order.lastSubmission?.id &&
@@ -651,7 +673,7 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab, refre
             {deadlines.items.length > 0 && (
               <div className="audit-list">
                 {deadlines.items.map((item) => (
-                  <details className="audit-item compact-entry-item" key={item.id}>
+                  <details className="audit-item compact-entry-item context-item" key={item.id}>
                     <summary className="audit-item-summary">
                       <span className="audit-item-main">
                         <span className="audit-item-title">
@@ -672,32 +694,45 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab, refre
                       </span>
                     </summary>
                     <div className="audit-item-body">
-                      <dl className="proposal-terms">
+                      <dl className="admin-user-meta complaint-item-meta">
                         <div>
-                          <dt>{t('Прежний срок')}</dt>
+                          <dt>{t('Прежний срок:')}</dt>
                           <dd>{formatDate(item.previousDeadlineAt)}</dd>
                         </div>
                         <div>
-                          <dt>{t('Предложенный срок')}</dt>
+                          <dt>{t('Предложенный срок:')}</dt>
                           <dd>{formatDate(item.proposedDeadlineAt)}</dd>
                         </div>
+                        <div className="admin-user-meta-block">
+                          <dt>{t('Причина:')}</dt>
+                          <dd className="public-description">{item.reason}</dd>
+                        </div>
                       </dl>
-                      <p className="public-description">{item.reason}</p>
                       {item.status === 'PENDING' && !item.isCurrent && (
                         <p className="profile-help">
                           {t('Запрос больше не актуален. Изменение срока по нему недоступно.')}
                         </p>
                       )}
                       {item.decidedAt && (
-                        <p className="order-review-note">
-                          {item.decisionReason
-                            ? item.status === 'EXPIRED'
-                              ? (getDeadlineClosureReasons()[item.decisionReason] ??
-                                t('Запрос закрыт'))
-                              : item.decisionReason
-                            : t('Заказчик одобрил новый срок')}{' '}
-                          · {formatDate(item.decidedAt)}
-                        </p>
+                        <div className="order-review-note">
+                          <dl className="admin-user-meta complaint-item-meta">
+                            <div>
+                              <dt>{t('Дата рассмотрения:')}</dt>
+                              <dd>{formatDate(item.decidedAt)}</dd>
+                            </div>
+                            <div className="admin-user-meta-block">
+                              <dt>{t('Решение:')}</dt>
+                              <dd className="public-description">
+                                {item.decisionReason
+                                  ? item.status === 'EXPIRED'
+                                    ? (getDeadlineClosureReasons()[item.decisionReason] ??
+                                      t('Запрос закрыт'))
+                                    : item.decisionReason
+                                  : t('Заказчик одобрил новый срок')}
+                              </dd>
+                            </div>
+                          </dl>
+                        </div>
                       )}
                       {item.id === order.pendingDeadlineRequest?.id &&
                         item.isCurrent &&

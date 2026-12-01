@@ -29,7 +29,7 @@ export function ImportedAudit() {
                     t('Запись архива');
 
                   return (
-                    <details className="audit-item compact-entry-item" key={item.id}>
+                    <details className="audit-item compact-entry-item context-item" key={item.id}>
                       <summary className="audit-item-summary">
                         <span className="audit-item-main">
                           <span className="audit-item-title">{summaryTitle}</span>
@@ -42,10 +42,12 @@ export function ImportedAudit() {
                         </span>
                       </summary>
                       <div className="audit-item-body">
-                        <p className="profile-help">
-                          {t('Импортировано: ')}
-                          {new Date(item.imported_at).toLocaleString(locale())}
-                        </p>
+                        <dl className="admin-user-meta complaint-item-meta">
+                          <div>
+                            <dt>{t('Импортировано:')}</dt>
+                            <dd>{new Date(item.imported_at).toLocaleString(locale())}</dd>
+                          </div>
+                        </dl>
                         <pre className="audit-details">
                           {JSON.stringify(item.original_data, null, 2)}
                         </pre>

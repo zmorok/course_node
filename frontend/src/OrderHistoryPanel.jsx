@@ -232,7 +232,7 @@ export function OrderHistoryPanel({ order, onChange, section = 'all' }) {
               {data.items.length > 0 && (
                 <div className="audit-list">
                   {data.items.map((item) => (
-                    <details className="audit-item compact-entry-item" key={item.id}>
+                    <details className="audit-item compact-entry-item context-item" key={item.id}>
                       <summary className="audit-item-summary">
                         <span className="audit-item-main">
                           <span className="audit-item-title">
@@ -250,31 +250,56 @@ export function OrderHistoryPanel({ order, onChange, section = 'all' }) {
                         </span>
                       </summary>
                       <div className="audit-item-body">
-                        <p className="profile-help">
-                          {item.actor
-                            ? `${item.actor.participantMode === 'customer' ? t('Заказчик') : t('Исполнитель')} · ${item.actor.firstName} ${item.actor.lastName}`
-                            : t('Система')}
-                        </p>
-                        {item.metadata.version && (
-                          <p>
-                            {t('Версия результата: ')}
-                            {item.metadata.version}
-                          </p>
-                        )}
-                        {item.metadata.proposedDeadlineAt && (
-                          <p>
-                            {t('Срок: ')}
-                            {formatDate(item.metadata.previousDeadlineAt)} →{' '}
-                            {formatDate(item.metadata.proposedDeadlineAt)}
-                          </p>
-                        )}
-                        {item.metadata.reason && (
-                          <p className="public-description">
-                            {item.type === 'DEADLINE_EXPIRED'
-                              ? (reasons()[item.metadata.reason] ?? t('Запрос закрыт'))
-                              : item.metadata.reason}
-                          </p>
-                        )}
+                        <dl className="admin-user-meta complaint-item-meta">
+                          <div>
+                            <dt>{t('Дата:')}</dt>
+                            <dd>{formatDate(item.createdAt)}</dd>
+                          </div>
+                          <div>
+                            <dt>{t('Кем выполнено:')}</dt>
+                            <dd>
+                              {item.actor ? (
+                                <>
+                                  {item.actor.firstName} {item.actor.lastName}{' '}
+                                  <span className="admin-role-tag">
+                                    (
+                                    {item.actor.participantMode === 'customer'
+                                      ? t('заказчик')
+                                      : t('исполнитель')}
+                                    )
+                                  </span>
+                                </>
+                              ) : (
+                                t('Система')
+                              )}
+                            </dd>
+                          </div>
+                          {item.metadata.version && (
+                            <div>
+                              <dt>{t('Версия:')}</dt>
+                              <dd>{item.metadata.version}</dd>
+                            </div>
+                          )}
+                          {item.metadata.proposedDeadlineAt && (
+                            <div>
+                              <dt>{t('Изменение срока:')}</dt>
+                              <dd>
+                                {formatDate(item.metadata.previousDeadlineAt)} →{' '}
+                                {formatDate(item.metadata.proposedDeadlineAt)}
+                              </dd>
+                            </div>
+                          )}
+                          {item.metadata.reason && (
+                            <div className="admin-user-meta-block">
+                              <dt>{t('Причина:')}</dt>
+                              <dd className="public-description">
+                                {item.type === 'DEADLINE_EXPIRED'
+                                  ? (reasons()[item.metadata.reason] ?? t('Запрос закрыт'))
+                                  : item.metadata.reason}
+                              </dd>
+                            </div>
+                          )}
+                        </dl>
                       </div>
                     </details>
                   ))}
