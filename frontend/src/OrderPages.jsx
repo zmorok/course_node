@@ -67,7 +67,7 @@ function OrderCard({ order }) {
   const counterpart = order.participantMode === 'customer' ? order.freelancer : order.customer;
 
   return (
-    <details className="audit-item compact-entry-item">
+    <details className="audit-item compact-entry-item offer-item">
       <summary className="audit-item-summary">
         <span className="audit-item-main">
           <span className="audit-item-title">{order.title}</span>
@@ -83,32 +83,32 @@ function OrderCard({ order }) {
         </span>
       </summary>
       <div className="audit-item-body">
-        <p className="order-person">
-          {order.participantMode === 'customer' ? t('Исполнитель') : t('Заказчик')}:{' '}
-          <Link className="text-link" href={`/users/${counterpart.id}`}>
-            {counterpart.firstName} {counterpart.lastName}
-          </Link>
-          {' · '}
-          {modeName(order.participantMode)}
-        </p>
-        <dl className="proposal-terms">
+        <dl className="admin-user-meta complaint-item-meta">
           <div>
-            <dt>{t('Цена')}</dt>
+            <dt>{order.participantMode === 'customer' ? t('Исполнитель:') : t('Заказчик:')}</dt>
+            <dd>
+              <Link className="text-link" href={`/users/${counterpart.id}`}>
+                {counterpart.firstName} {counterpart.lastName}
+              </Link>
+            </dd>
+          </div>
+          <div>
+            <dt>{t('Цена:')}</dt>
             <dd>{formatPrice(order.agreedPrice)}</dd>
           </div>
           <div>
-            <dt>{t('Срок работы')}</dt>
+            <dt>{t('Срок работы:')}</dt>
             <dd>{formatDate(order.deadlineAt)}</dd>
           </div>
           {order.completedAt && (
             <div>
-              <dt>{t('Завершён')}</dt>
+              <dt>{t('Дата завершения:')}</dt>
               <dd>{formatDate(order.completedAt)}</dd>
             </div>
           )}
           {order.cancelledAt && (
             <div>
-              <dt>{t('Отменён')}</dt>
+              <dt>{t('Дата отмены:')}</dt>
               <dd>{formatDate(order.cancelledAt)}</dd>
             </div>
           )}
