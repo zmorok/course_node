@@ -27,15 +27,60 @@ const average = (value) =>
         }),
       ]);
 
-function ReviewCard({ review, compact = false, titleMode = 'order' }) {
+function ReviewCard({ review, compact = false, publicProfile = false, showRecipient = false }) {
+  const projectLabel = review.order.title ?? review.projectTitle;
   const body = (
     <>
-      {compact && (
-        <p className="order-mode">
-          {review.recipientMode === 'customer' ? t('Отзыв о заказчике') : t('Отзыв об исполнителе')}
-        </p>
-      )}
-      <p className="public-description">{review.text}</p>
+      <dl className="admin-user-meta complaint-item-meta">
+        <div>
+          <dt>{t('От кого:')}</dt>
+          <dd>
+            <Link className="text-link" href={`/users/${review.author.id}`}>
+              {review.author.firstName} {review.author.lastName}
+            </Link>
+          </dd>
+        </div>
+        {showRecipient && (
+          <div>
+            <dt>{t('Кому:')}</dt>
+            <dd>
+              <Link className="text-link" href={`/users/${review.recipient.id}`}>
+                {review.recipient.firstName} {review.recipient.lastName}
+              </Link>
+            </dd>
+          </div>
+        )}
+        {projectLabel && (
+          <div>
+            <dt>{t('Проект:')}</dt>
+            <dd>
+              {!publicProfile && review.order.title ? (
+                <Link className="text-link" href={`/orders/${review.order.id}`}>
+                  &quot;{review.order.title}&quot; ↗
+                </Link>
+              ) : (
+                <>&quot;{projectLabel}&quot;</>
+              )}
+            </dd>
+          </div>
+        )}
+        <div className="admin-user-meta-block">
+          <dt>{t('Отзыв:')}</dt>
+          <dd className="public-description">{review.text}</dd>
+        </div>
+        <div>
+          <dt>{t('Дата:')}</dt>
+          <dd>
+            {formatDate(review.createdAt)}
+            {review.updatedAt !== review.createdAt && (
+              <>
+                {t(' · Изменён ')}
+                {formatDate(review.updatedAt)}
+              </>
+            )}
+          </dd>
+        </div>
+      </dl>
       {(review.files ?? []).map((file) => (
         <div key={file.id}>
           {!review.deletedAt && (
@@ -49,46 +94,14 @@ function ReviewCard({ review, compact = false, titleMode = 'order' }) {
           <FileLink file={file} privateFile={Boolean(review.deletedAt)} />
         </div>
       ))}
-      <p className="review-people">
-        <Link className="text-link" href={`/users/${review.author.id}`}>
-          {review.author.firstName} {review.author.lastName}
-        </Link>{' '}
-        →{' '}
-        <Link className="text-link" href={`/users/${review.recipient.id}`}>
-          {review.recipient.firstName} {review.recipient.lastName}
-        </Link>
-      </p>
-      <p className="order-closed">
-        {formatDate(review.createdAt)}
-        {review.updatedAt !== review.createdAt && (
-          <>
-            {t(' · Изменён ')}
-            {formatDate(review.updatedAt)}
-          </>
-        )}
-      </p>
-      {review.order.title ? (
-        <Link className="text-link review-order" href={`/orders/${review.order.id}`}>
-          {review.order.title} ↗
-        </Link>
-      ) : (
-        <p className="profile-help">
-          {review.order.status === 'COMPLETED'
-            ? t('После завершённого заказа')
-            : t('После отменённого заказа')}
-        </p>
-      )}
     </>
   );
 
   if (compact) {
-    const title =
-      titleMode === 'people' || !review.order.title
-        ? `${review.author.firstName} ${review.author.lastName} → ${review.recipient.firstName} ${review.recipient.lastName}`
-        : review.order.title;
+    const title = projectLabel || `${review.author.firstName} ${review.author.lastName}`;
 
     return (
-      <details className="audit-item compact-entry-item">
+      <details className="audit-item compact-entry-item review-item">
         <summary className="audit-item-summary">
           <span className="audit-item-main">
             <span className="audit-item-title">{title}</span>
@@ -517,14 +530,13 @@ export function PublicReviews({ userId }) {
       ) : (
         <>
           <p className="profile-help" role="status">
-            {average(data.rating)}
-            {t(' · Отзывов: ')}
+            {t('Отзывов: ')}
             {data.total}
           </p>
           {data.items.length > 0 && (
             <div className="audit-list">
               {data.items.map((review) => (
-                <ReviewCard key={review.id} review={review} compact titleMode="people" />
+                <ReviewCard key={review.id} review={review} compact publicProfile />
               ))}
             </div>
           )}
@@ -678,7 +690,12 @@ export function MyReviewsPage({ user }) {
           {data.items.length > 0 && (
             <div className="audit-list">
               {data.items.map((review) => (
-                <ReviewCard key={review.id} review={review} compact />
+                <ReviewCard
+                  key={review.id}
+                  review={review}
+                  compact
+                  showRecipient={direction === 'written'}
+                />
               ))}
             </div>
           )}

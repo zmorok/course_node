@@ -1443,4 +1443,6 @@ Object.assign(english, {
   'Код события:': 'Event code:',
   'Объект:': 'Entity:',
   Метаданные: 'Metadata',
+  'От кого:': 'From:',
+  'Кому:': 'To:',
 });

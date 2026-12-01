@@ -2659,7 +2659,8 @@ summary {
 .context-item[open] > .audit-item-summary .audit-item-actor,
 .context-item[open] > .audit-item-summary .audit-item-date,
 .audit-log-item[open] > .audit-item-summary .audit-item-actor,
-.audit-log-item[open] > .audit-item-summary .audit-item-date {
+.audit-log-item[open] > .audit-item-summary .audit-item-date,
+.review-item[open] > .audit-item-summary .audit-item-date {
   display: none;
 }
 
@@ -3138,7 +3139,8 @@ pre.audit-details {
   .sanction-item[open] > .audit-item-summary,
   .complaint-item[open] > .audit-item-summary,
   .context-item[open] > .audit-item-summary,
-  .audit-log-item[open] > .audit-item-summary {
+  .audit-log-item[open] > .audit-item-summary,
+  .review-item[open] > .audit-item-summary {
     flex-direction: row;
     align-items: center;
   }
@@ -3146,7 +3148,8 @@ pre.audit-details {
   .sanction-item[open] > .audit-item-summary .audit-item-meta,
   .complaint-item[open] > .audit-item-summary .audit-item-meta,
   .context-item[open] > .audit-item-summary .audit-item-meta,
-  .audit-log-item[open] > .audit-item-summary .audit-item-meta {
+  .audit-log-item[open] > .audit-item-summary .audit-item-meta,
+  .review-item[open] > .audit-item-summary .audit-item-meta {
     width: auto;
   }
 

@@ -15,7 +15,7 @@ import {
 } from './database-tools.js';
 
 const include = {
-  order: true,
+  order: { include: { project: { select: { title: true } } } },
   author: userInclude,
   recipient: userInclude,
   files: { ...fileInclude, orderBy: { file_id: 'asc' } },
@@ -24,6 +24,7 @@ const include = {
 const flatten = ({ order, author, recipient, files, ...row }) => ({
   ...plain(row),
   title_snapshot: order.title_snapshot,
+  project_title: order.project?.title ?? null,
   order_status: order.status,
   customer_id: order.customer_id,
   freelancer_id: order.freelancer_id,

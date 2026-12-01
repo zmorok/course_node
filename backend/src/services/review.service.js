@@ -21,6 +21,7 @@ function toReviewDto(row, isPublic = false) {
       lastName: row.recipient_last_name,
     },
     recipientMode: row.recipient_id === row.customer_id ? 'customer' : 'freelancer',
+    projectTitle: row.project_title ?? null,
     order: {
       id: row.order_id,
       status: row.order_status,
