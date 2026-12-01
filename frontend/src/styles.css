@@ -2338,9 +2338,29 @@ summary {
   line-height: 20px;
 }
 
-.admin-user-meta .admin-user-meta-ratings {
+.admin-user-meta .admin-user-meta-ratings,
+.admin-user-meta .admin-user-meta-block {
   flex-direction: column;
   gap: 2px;
+}
+
+.admin-user-meta .admin-user-meta-block dd.public-description {
+  margin: 0;
+}
+
+.admin-role-tag {
+  color: var(--wf-text-muted);
+}
+
+.complaint-detail-files {
+  margin: 12px 0;
+}
+
+.complaint-detail-label {
+  margin: 0 0 8px;
+  color: var(--wf-text-muted);
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .admin-user-ratings {
@@ -2618,7 +2638,9 @@ summary {
 
 .sanction-item[open] > .audit-item-summary .audit-item-actor,
 .sanction-item[open] > .audit-item-summary .audit-item-date,
-.complaint-item[open] > .audit-item-summary .audit-item-date {
+.complaint-item[open] > .audit-item-summary .audit-item-date,
+.context-item[open] > .audit-item-summary .audit-item-actor,
+.context-item[open] > .audit-item-summary .audit-item-date {
   display: none;
 }
 
@@ -3088,13 +3110,15 @@ pre.audit-details {
   }
 
   .sanction-item[open] > .audit-item-summary,
-  .complaint-item[open] > .audit-item-summary {
+  .complaint-item[open] > .audit-item-summary,
+  .context-item[open] > .audit-item-summary {
     flex-direction: row;
     align-items: center;
   }
 
   .sanction-item[open] > .audit-item-summary .audit-item-meta,
-  .complaint-item[open] > .audit-item-summary .audit-item-meta {
+  .complaint-item[open] > .audit-item-summary .audit-item-meta,
+  .context-item[open] > .audit-item-summary .audit-item-meta {
     width: auto;
   }
 

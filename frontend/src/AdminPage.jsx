@@ -883,7 +883,7 @@ const eventNames = () => ({
   DEADLINE_EXPIRED: t('Запрос закрыт'),
 });
 
-function ComplaintContext({ id }) {
+function ComplaintContext({ id, customer, freelancer }) {
   const [section, setSection] = useState('submissions');
   const [page, setPage] = useState(1);
   const remote = useRemote(`/admin/complaints/${id}/${section}?page=${page}`);
@@ -920,156 +920,219 @@ function ComplaintContext({ id }) {
             </p>
             {remote.data.items.length > 0 && (
               <div className="audit-list">
-                {remote.data.items.map((item) => (
-                  <details className="audit-item compact-entry-item" key={item.id}>
-                    <summary className="audit-item-summary">
-                      <span className="audit-item-main">
+                {remote.data.items.map((item) => {
+                  const reviewAuthor =
+                    section === 'reviews'
+                      ? item.author_id === customer?.id
+                        ? customer
+                        : item.author_id === freelancer?.id
+                          ? freelancer
+                          : null
+                      : null;
+
+                  return (
+                    <details className="audit-item compact-entry-item context-item" key={item.id}>
+                      <summary className="audit-item-summary">
+                        <span className="audit-item-main">
+                          {section === 'submissions' ? (
+                            <>
+                              <span className="audit-item-title">
+                                {t('Версия ')}
+                                {item.version}
+                              </span>
+                              <span
+                                className={`project-status status-${item.status.toLowerCase()} audit-item-badge`}
+                              >
+                                {submissionStatuses()[item.status]}
+                              </span>
+                            </>
+                          ) : section === 'deadline-requests' ? (
+                            <>
+                              <span className="audit-item-title">
+                                {formatDate(item.previousDeadlineAt)} →{' '}
+                                {formatDate(item.proposedDeadlineAt)}
+                              </span>
+                              <span
+                                className={`project-status status-${item.status.toLowerCase()} audit-item-badge`}
+                              >
+                                {deadlineStatuses()[item.status]}
+                              </span>
+                            </>
+                          ) : section === 'events' ? (
+                            <span className="audit-item-title">
+                              {eventNames()[item.event_type] ?? item.event_type}
+                            </span>
+                          ) : (
+                            <>
+                              <strong className="review-rating audit-item-badge">
+                                {item.rating} / 5
+                              </strong>
+                              <span className="audit-item-title">
+                                {item.text.length > 70 ? `${item.text.slice(0, 70)}…` : item.text}
+                              </span>
+                              {item.deleted_at && (
+                                <span className="project-status audit-item-badge">
+                                  {t('Скрыт автором')}
+                                </span>
+                              )}
+                            </>
+                          )}
+                        </span>
+                        <span className="audit-item-meta">
+                          {section === 'events' && (
+                            <span className="audit-item-actor">
+                              {item.first_name
+                                ? `${item.first_name} ${item.last_name}`
+                                : t('Система')}
+                            </span>
+                          )}
+                          <span className="audit-item-date">
+                            {formatDate(item.createdAt ?? item.created_at)}
+                          </span>
+                          <Icon name="chevron-down" className="audit-item-chevron" />
+                        </span>
+                      </summary>
+                      <div className="audit-item-body">
                         {section === 'submissions' ? (
                           <>
-                            <span className="audit-item-title">
-                              {t('Версия ')}
-                              {item.version}
-                            </span>
-                            <span
-                              className={`project-status status-${item.status.toLowerCase()} audit-item-badge`}
-                            >
-                              {submissionStatuses()[item.status]}
-                            </span>
-                          </>
-                        ) : section === 'deadline-requests' ? (
-                          <>
-                            <span className="audit-item-title">
-                              {formatDate(item.previousDeadlineAt)} →{' '}
-                              {formatDate(item.proposedDeadlineAt)}
-                            </span>
-                            <span
-                              className={`project-status status-${item.status.toLowerCase()} audit-item-badge`}
-                            >
-                              {deadlineStatuses()[item.status]}
-                            </span>
-                          </>
-                        ) : section === 'events' ? (
-                          <span className="audit-item-title">
-                            {eventNames()[item.event_type] ?? item.event_type}
-                          </span>
-                        ) : (
-                          <>
-                            <strong className="review-rating audit-item-badge">
-                              {item.rating} / 5
-                            </strong>
-                            <span className="audit-item-title">
-                              {item.text.length > 70 ? `${item.text.slice(0, 70)}…` : item.text}
-                            </span>
-                            {item.deleted_at && (
-                              <span className="project-status audit-item-badge">
-                                {t('Скрыт автором')}
-                              </span>
+                            <dl className="admin-user-meta complaint-item-meta">
+                              <div>
+                                <dt>{t('Дата передачи:')}</dt>
+                                <dd>{formatDate(item.createdAt)}</dd>
+                              </div>
+                              {item.reviewedAt && (
+                                <div>
+                                  <dt>{t('Дата рассмотрения:')}</dt>
+                                  <dd>{formatDate(item.reviewedAt)}</dd>
+                                </div>
+                              )}
+                              {item.comment && (
+                                <div className="admin-user-meta-block">
+                                  <dt>{t('Комментарий:')}</dt>
+                                  <dd className="public-description">{item.comment}</dd>
+                                </div>
+                              )}
+                              {item.reviewComment && (
+                                <div className="admin-user-meta-block">
+                                  <dt>{t('Решение:')}</dt>
+                                  <dd className="public-description">{item.reviewComment}</dd>
+                                </div>
+                              )}
+                            </dl>
+                            {item.links.map((link) => (
+                              <p key={link}>
+                                <Link
+                                  className="text-link"
+                                  href={link}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  {link} ↗
+                                </Link>
+                              </p>
+                            ))}
+                            {item.files.length > 0 && (
+                              <div className="attachment-preview-list">
+                                {item.files.map((file) => (
+                                  <FileLink key={file.id} file={file} privateFile preview />
+                                ))}
+                              </div>
                             )}
                           </>
-                        )}
-                      </span>
-                      <span className="audit-item-meta">
-                        {section === 'events' && (
-                          <span className="audit-item-actor">
-                            {item.first_name
-                              ? `${item.first_name} ${item.last_name}`
-                              : t('Система')}
-                          </span>
-                        )}
-                        <span className="audit-item-date">
-                          {formatDate(item.createdAt ?? item.created_at)}
-                        </span>
-                        <Icon name="chevron-down" className="audit-item-chevron" />
-                      </span>
-                    </summary>
-                    <div className="audit-item-body">
-                      {section === 'submissions' ? (
-                        <>
-                          <p className="public-description">{item.comment}</p>
-                          <p className="profile-help">
-                            {t('Передана ')}
-                            {formatDate(item.createdAt)}
-                            {item.reviewedAt &&
-                              t(' · Рассмотрена {0}', [formatDate(item.reviewedAt)])}
-                          </p>
-                          {item.reviewComment && (
-                            <p className="public-description">
-                              {t('Решение: ')}
-                              {item.reviewComment}
-                            </p>
-                          )}
-                          {item.links.map((link) => (
-                            <p key={link}>
-                              <Link
-                                className="text-link"
-                                href={link}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                              >
-                                {link} ↗
-                              </Link>
-                            </p>
-                          ))}
-                          {item.files.length > 0 && (
-                            <div className="attachment-preview-list">
-                              {item.files.map((file) => (
-                                <FileLink key={file.id} file={file} privateFile preview />
-                              ))}
+                        ) : section === 'deadline-requests' ? (
+                          <dl className="admin-user-meta complaint-item-meta">
+                            <div>
+                              <dt>{t('Дата запроса:')}</dt>
+                              <dd>{formatDate(item.createdAt)}</dd>
                             </div>
-                          )}
-                        </>
-                      ) : section === 'deadline-requests' ? (
-                        <>
-                          <p className="public-description">{item.reason}</p>
-                          {item.decisionReason && (
-                            <p className="public-description">
-                              {t('Решение: ')}
-                              {reasonText(item.decisionReason)}
-                            </p>
-                          )}
-                          {item.decidedAt && (
-                            <p className="profile-help">
-                              {t('Рассмотрено ')}
-                              {formatDate(item.decidedAt)}
-                            </p>
-                          )}
-                        </>
-                      ) : section === 'events' ? (
-                        <>
-                          <p className="profile-help">
-                            {formatDate(item.created_at)} ·{' '}
-                            {item.first_name
-                              ? `${item.first_name} ${item.last_name}`
-                              : t('Система')}
-                          </p>
-                          {item.metadata.version && (
-                            <p>
-                              {t('Версия ')}
-                              {item.metadata.version}
-                            </p>
-                          )}
-                          {item.metadata.reason && (
-                            <p className="public-description">{reasonText(item.metadata.reason)}</p>
-                          )}
-                          {item.metadata.proposedDeadlineAt && (
-                            <p>
-                              {formatDate(item.metadata.previousDeadlineAt)} →{' '}
-                              {formatDate(item.metadata.proposedDeadlineAt)}
-                            </p>
-                          )}
-                        </>
-                      ) : (
-                        <>
-                          <p className="public-description">{item.text}</p>
-                          <p className="profile-help">{formatDate(item.created_at)}</p>
-                          <Link className="text-link" href={`/admin/users/${item.author_id}`}>
-                            {t('Автор отзыва ↗')}
-                          </Link>
-                        </>
-                      )}
-                    </div>
-                  </details>
-                ))}
+                            {item.decidedAt && (
+                              <div>
+                                <dt>{t('Дата рассмотрения:')}</dt>
+                                <dd>{formatDate(item.decidedAt)}</dd>
+                              </div>
+                            )}
+                            <div className="admin-user-meta-block">
+                              <dt>{t('Причина:')}</dt>
+                              <dd className="public-description">{item.reason}</dd>
+                            </div>
+                            {item.decisionReason && (
+                              <div className="admin-user-meta-block">
+                                <dt>{t('Решение:')}</dt>
+                                <dd className="public-description">
+                                  {reasonText(item.decisionReason)}
+                                </dd>
+                              </div>
+                            )}
+                          </dl>
+                        ) : section === 'events' ? (
+                          <dl className="admin-user-meta complaint-item-meta">
+                            <div>
+                              <dt>{t('Дата:')}</dt>
+                              <dd>{formatDate(item.created_at)}</dd>
+                            </div>
+                            <div>
+                              <dt>{t('Кем выполнено:')}</dt>
+                              <dd>
+                                {item.first_name
+                                  ? `${item.first_name} ${item.last_name}`
+                                  : t('Система')}
+                              </dd>
+                            </div>
+                            {item.metadata.version && (
+                              <div>
+                                <dt>{t('Версия:')}</dt>
+                                <dd>{item.metadata.version}</dd>
+                              </div>
+                            )}
+                            {item.metadata.proposedDeadlineAt && (
+                              <div>
+                                <dt>{t('Изменение срока:')}</dt>
+                                <dd>
+                                  {formatDate(item.metadata.previousDeadlineAt)} →{' '}
+                                  {formatDate(item.metadata.proposedDeadlineAt)}
+                                </dd>
+                              </div>
+                            )}
+                            {item.metadata.reason && (
+                              <div className="admin-user-meta-block">
+                                <dt>{t('Причина:')}</dt>
+                                <dd className="public-description">
+                                  {reasonText(item.metadata.reason)}
+                                </dd>
+                              </div>
+                            )}
+                          </dl>
+                        ) : (
+                          <dl className="admin-user-meta complaint-item-meta">
+                            <div>
+                              <dt>{t('Дата:')}</dt>
+                              <dd>{formatDate(item.created_at)}</dd>
+                            </div>
+                            <div>
+                              <dt>{t('Автор:')}</dt>
+                              <dd>
+                                {reviewAuthor ? (
+                                  <UserLink user={reviewAuthor} />
+                                ) : (
+                                  <Link
+                                    className="text-link"
+                                    href={`/admin/users/${item.author_id}`}
+                                  >
+                                    {t('Автор отзыва ↗')}
+                                  </Link>
+                                )}
+                              </dd>
+                            </div>
+                            <div className="admin-user-meta-block">
+                              <dt>{t('Отзыв:')}</dt>
+                              <dd className="public-description">{item.text}</dd>
+                            </div>
+                          </dl>
+                        )}
+                      </div>
+                    </details>
+                  );
+                })}
               </div>
             )}
             {!remote.data.total && <p className="portfolio-empty">{t('Записей пока нет.')}</p>}
@@ -1122,264 +1185,374 @@ function AdminComplaint({ id, user }) {
         </div>
       </div>
       <RemoteState remote={remote}>
-        {data && (
-          <>
-            <section className="profile-card order-controls">
-              <div className="project-card-top">
-                <h2>{c.reason}</h2>
-                <StatusBadge status={c.status} labels={statuses()} />
-              </div>
-              <p className="profile-help">
-                {t('Подана ')}
-                {formatDate(c.createdAt)} ·{' '}
-                {c.assignedAdminId === user.id
-                  ? t('Назначена вам')
-                  : c.assignedAdminId
-                    ? t('Назначена другому администратору')
-                    : t('Обработчик не назначен')}
-              </p>
-              <p className="review-people">
-                {t('Заявитель: ')}
-                <UserLink
-                  user={c.reporterId === data.customer.id ? data.customer : data.freelancer}
-                />
-                {t(' · Адресат: ')}
-                <UserLink
-                  user={c.targetId === data.customer.id ? data.customer : data.freelancer}
-                />
-              </p>
-              <p className="public-description">{c.description}</p>
-              {c.files.length > 0 && (
-                <div className="attachment-preview-list">
-                  {c.files.map((file) => (
-                    <FileLink key={file.id} file={file} privateFile preview />
-                  ))}
-                </div>
-              )}
-              {c.resolutionNote && (
-                <div className="order-review-note">
-                  <strong>{t('Итог рассмотрения')}</strong>
-                  <p className="public-description">{c.resolutionNote}</p>
-                  <small>{formatDate(c.resolvedAt)}</small>
-                </div>
-              )}
-              <ErrorMessage error={command.error} />
-              <p role="status" className="save-message">
-                {t(command.message)}
-              </p>
-              {data.permissions.claim && (
-                <button
-                  disabled={command.busy}
-                  onClick={() =>
-                    command.run(
-                      `/admin/complaints/${id}/claim`,
-                      {},
-                      uiMessage('Жалоба назначена вам.'),
-                    )
-                  }
-                >
-                  {t('Взять на рассмотрение')}
-                </button>
-              )}
-              {data.permissions.resolve && (
-                <>
-                  <div className="proposal-actions">
-                    <button
-                      className="secondary"
-                      disabled={command.busy}
-                      onClick={() => setDecision('resolve')}
-                    >
-                      {t('Подтвердить нарушение')}
-                    </button>
-                    <button
-                      className="text-button"
-                      disabled={command.busy}
-                      onClick={() => setDecision('reject')}
-                    >
-                      {t('Отклонить жалобу')}
-                    </button>
-                  </div>
-                  {decision && (
-                    <form noValidate className="order-work-form" onSubmit={submit}>
-                      <fieldset disabled={command.busy}>
-                        <legend>
-                          {decision === 'reject'
-                            ? t('Отклонение без санкций')
-                            : t('Решение с санкциями')}
-                        </legend>
-                        <div className="field">
-                          <label htmlFor="resolution-note">{t('Итоговое обоснование')}</label>
-                          <textarea
-                            id="resolution-note"
-                            className="textarea-fixed"
-                            rows={4}
-                            maxLength={5000}
-                            required
-                            value={note}
-                            onChange={(event) => setNote(event.target.value)}
-                          />
-                        </div>
-                        {decision === 'resolve' && (
-                          <>
-                            <div className="admin-action-grid">
-                              {(() => {
-                                const targetIsCustomer = c.targetId === data.customer.id;
-                                const targetUser = targetIsCustomer
-                                  ? data.customer
-                                  : data.freelancer;
-                                const reporterUser = targetIsCustomer
-                                  ? data.freelancer
-                                  : data.customer;
+        {data &&
+          (() => {
+            const reporterIsCustomer = c.reporterId === data.customer.id;
+            const targetIsCustomer = c.targetId === data.customer.id;
+            const reporterUser = reporterIsCustomer ? data.customer : data.freelancer;
+            const targetUser = targetIsCustomer ? data.customer : data.freelancer;
 
-                                return (
-                                  <>
-                                    <div>
-                                      <h3>
-                                        {targetIsCustomer
-                                          ? t('Адресат (заказчик): ')
-                                          : t('Адресат (исполнитель): ')}
-                                        {name(targetUser)}
-                                      </h3>
-                                      <SanctionFields
-                                        prefix={
-                                          targetIsCustomer ? 'customer-action' : 'freelancer-action'
-                                        }
-                                        value={targetIsCustomer ? customerAction : freelancerAction}
-                                        onChange={
-                                          targetIsCustomer ? setCustomerAction : setFreelancerAction
-                                        }
-                                        allowNone
-                                      />
-                                    </div>
-                                    <div>
-                                      <h3>
-                                        {targetIsCustomer
-                                          ? t('Заявитель (исполнитель): ')
-                                          : t('Заявитель (заказчик): ')}
-                                        {name(reporterUser)}
-                                      </h3>
-                                      <SanctionFields
-                                        prefix={
-                                          targetIsCustomer ? 'freelancer-action' : 'customer-action'
-                                        }
-                                        value={targetIsCustomer ? freelancerAction : customerAction}
-                                        onChange={
-                                          targetIsCustomer ? setFreelancerAction : setCustomerAction
-                                        }
-                                        allowNone
-                                      />
-                                    </div>
-                                  </>
-                                );
-                              })()}
-                            </div>
-                            <p className="profile-help">
-                              {t(
-                                'Выберите хотя бы одну санкцию. Обе меры и решение сохранятся вместе. Заблокированные участники завершат действующие сессии.',
-                              )}
-                            </p>
+            return (
+              <>
+                <section className="profile-card order-controls">
+                  <div className="project-card-top">
+                    <h2>{c.reason}</h2>
+                    <StatusBadge status={c.status} labels={statuses()} />
+                  </div>
+                  <dl className="admin-user-meta">
+                    <div>
+                      <dt>{t('Заявитель:')}</dt>
+                      <dd>
+                        <UserLink user={reporterUser} />{' '}
+                        <span className="admin-role-tag">
+                          ({reporterIsCustomer ? t('заказчик') : t('исполнитель')})
+                        </span>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{t('Адресат:')}</dt>
+                      <dd>
+                        <UserLink user={targetUser} />{' '}
+                        <span className="admin-role-tag">
+                          ({targetIsCustomer ? t('заказчик') : t('исполнитель')})
+                        </span>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{t('Дата подачи:')}</dt>
+                      <dd>{formatDate(c.createdAt)}</dd>
+                    </div>
+                    <div>
+                      <dt>{t('Кому назначена:')}</dt>
+                      <dd>
+                        {c.assignedAdmin ? (
+                          <>
+                            <UserLink user={c.assignedAdmin} />
+                            {c.assignedAdminId === user.id && (
+                              <span className="admin-role-tag"> ({t('вы')})</span>
+                            )}
                           </>
+                        ) : (
+                          t('не назначено')
                         )}
+                      </dd>
+                    </div>
+                    <div className="admin-user-meta-block">
+                      <dt>{t('Описание:')}</dt>
+                      <dd className="public-description">{c.description}</dd>
+                    </div>
+                  </dl>
+                  {c.files.length > 0 && (
+                    <div className="complaint-detail-files">
+                      <p className="complaint-detail-label">{t('Доказательства:')}</p>
+                      <div className="attachment-preview-list">
+                        {c.files.map((file) => (
+                          <FileLink key={file.id} file={file} privateFile preview />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {c.resolutionNote && (
+                    <div className="order-review-note">
+                      <strong>{t('Итог рассмотрения')}</strong>
+                      <dl className="admin-user-meta complaint-item-meta">
+                        {c.resolvedAt && (
+                          <div>
+                            <dt>{t('Дата решения:')}</dt>
+                            <dd>{formatDate(c.resolvedAt)}</dd>
+                          </div>
+                        )}
+                        <div className="admin-user-meta-block">
+                          <dt>{t('Обоснование:')}</dt>
+                          <dd className="public-description">{c.resolutionNote}</dd>
+                        </div>
+                      </dl>
+                    </div>
+                  )}
+                  <ErrorMessage error={command.error} />
+                  {command.message && (
+                    <p role="status" className="save-message">
+                      {t(command.message)}
+                    </p>
+                  )}
+                  {data.permissions.claim && (
+                    <button
+                      disabled={command.busy}
+                      onClick={() =>
+                        command.run(
+                          `/admin/complaints/${id}/claim`,
+                          {},
+                          uiMessage('Жалоба назначена вам.'),
+                        )
+                      }
+                    >
+                      {t('Взять на рассмотрение')}
+                    </button>
+                  )}
+                  {data.permissions.resolve && (
+                    <>
+                      {!decision && (
                         <div className="proposal-actions">
-                          <button type="submit">{t('Подтвердить решение')}</button>
+                          <button disabled={command.busy} onClick={() => setDecision('resolve')}>
+                            {t('Подтвердить нарушение')}
+                          </button>
                           <button
-                            type="button"
                             className="secondary"
-                            onClick={() => setDecision(null)}
+                            disabled={command.busy}
+                            onClick={() => setDecision('reject')}
                           >
-                            {t('Отменить решение')}
+                            {t('Отклонить жалобу')}
                           </button>
                         </div>
-                      </fieldset>
-                    </form>
+                      )}
+                      {decision && (
+                        <form noValidate className="order-work-form" onSubmit={submit}>
+                          <fieldset disabled={command.busy}>
+                            <legend>
+                              {decision === 'reject'
+                                ? t('Отклонение без санкций')
+                                : t('Решение с санкциями')}
+                            </legend>
+                            <div className="field">
+                              <label htmlFor="resolution-note">{t('Итоговое обоснование')}</label>
+                              <textarea
+                                id="resolution-note"
+                                className="textarea-fixed"
+                                rows={4}
+                                maxLength={5000}
+                                required
+                                value={note}
+                                onChange={(event) => setNote(event.target.value)}
+                              />
+                            </div>
+                            {decision === 'resolve' && (
+                              <div className="admin-action-grid">
+                                <div>
+                                  <h3>
+                                    {targetIsCustomer
+                                      ? t('Адресат (заказчик): ')
+                                      : t('Адресат (исполнитель): ')}
+                                    {name(targetUser)}
+                                  </h3>
+                                  <SanctionFields
+                                    prefix={
+                                      targetIsCustomer ? 'customer-action' : 'freelancer-action'
+                                    }
+                                    label={t('Наказание')}
+                                    value={targetIsCustomer ? customerAction : freelancerAction}
+                                    onChange={
+                                      targetIsCustomer ? setCustomerAction : setFreelancerAction
+                                    }
+                                    allowNone
+                                  />
+                                </div>
+                                <div>
+                                  <h3>
+                                    {targetIsCustomer
+                                      ? t('Заявитель (исполнитель): ')
+                                      : t('Заявитель (заказчик): ')}
+                                    {name(reporterUser)}
+                                  </h3>
+                                  <SanctionFields
+                                    prefix={
+                                      targetIsCustomer ? 'freelancer-action' : 'customer-action'
+                                    }
+                                    label={t('Наказание')}
+                                    value={targetIsCustomer ? freelancerAction : customerAction}
+                                    onChange={
+                                      targetIsCustomer ? setFreelancerAction : setCustomerAction
+                                    }
+                                    allowNone
+                                  />
+                                </div>
+                              </div>
+                            )}
+                            <div className="proposal-actions">
+                              <button type="submit">{t('Подтвердить решение')}</button>
+                              <button
+                                type="button"
+                                className="secondary"
+                                onClick={() => setDecision(null)}
+                              >
+                                {t('Отменить решение')}
+                              </button>
+                            </div>
+                          </fieldset>
+                        </form>
+                      )}
+                    </>
                   )}
-                </>
-              )}
-            </section>
-            <section className="profile-card order-controls">
-              <h2>
-                {t('Согласованный заказ: ')}
-                {data.order.title}
-              </h2>
-              <p className="profile-help">
-                {orderStatuses()[data.order.status]}
-                {t(' · Цена: ')}
-                {data.order.price ?? t('Не указана')}
-              </p>
-              <p className="public-description">{data.order.description}</p>
-              <p className="profile-help">
-                {t('Первоначальный срок: ')}
-                {formatDate(data.order.initialDeadlineAt)}
-                {t(' · Текущий: ')}
-                {formatDate(data.order.deadlineAt)}
-              </p>
-              {data.order.cancellationReason && (
-                <div className="order-review-note">
-                  <strong>{t('Причина отмены')}</strong>
-                  <p className="public-description">{data.order.cancellationReason}</p>
-                  <small>
-                    {formatDate(data.order.cancelledAt)} ·{' '}
-                    {data.order.cancelledBy === data.customer.id ? t('Заказчик') : t('Исполнитель')}
-                  </small>
-                </div>
-              )}
-              {data.order.completedAt && (
-                <p className="profile-help">
-                  {t('Завершён ')}
-                  {formatDate(data.order.completedAt)}
-                </p>
-              )}
-              {data.order.files.length > 0 && (
-                <div className="attachment-preview-list">
-                  {data.order.files.map((file) => (
-                    <FileLink key={file.id} file={file} privateFile preview />
-                  ))}
-                </div>
-              )}
-              <h3>
-                {data.order.source.type === 'proposal'
-                  ? t('Принятый отклик')
-                  : t('Принятое приглашение')}
-              </h3>
-              <p className="public-description">{data.order.source.message}</p>
-              <p className="profile-help">
-                {t('Цена ')}
-                {data.order.source.price ?? t('Не указана')}
-                {t(' · Срок ')}
-                {formatDate(data.order.source.offered_deadline_at)}
-                {t(' · Принят ')}
-                {formatDate(data.order.source.decided_at)}
-              </p>
-              <details>
-                <summary>{t('Текущее состояние проекта')}</summary>
-                <p>
-                  {data.project.title} · {orderStatuses()[data.project.status]}
-                </p>
-                <p className="public-description">{data.project.description}</p>
-                <p className="profile-help">
-                  {t('Категория: ')}
-                  {t(data.project.category_name) ?? t('Не указана')}
-                  {t(' · Бюджет: ')}
-                  {data.project.budget ?? t('Не указан')}
-                  {t(' · Желаемый срок: ')}
-                  {formatDate(data.project.desired_deadline_at)}
-                </p>
-                {data.project.files.length > 0 && (
-                  <div className="attachment-preview-list">
-                    {data.project.files.map((file) => (
-                      <FileLink key={file.id} file={file} privateFile preview />
-                    ))}
+                </section>
+                <section className="profile-card order-controls">
+                  <div className="project-card-top">
+                    <h2>{t('Заказ "{0}"', [data.order.title])}</h2>
+                    <StatusBadge status={data.order.status} labels={orderStatuses()} />
                   </div>
-                )}
-              </details>
-              <div className="proposal-actions">
-                <UserLink user={data.customer} />
-                <UserLink user={data.freelancer} />
-              </div>
-            </section>
-            <ComplaintContext id={id} />
-          </>
-        )}
+                  <dl className="admin-user-meta">
+                    <div>
+                      <dt>{t('Заказчик:')}</dt>
+                      <dd>
+                        <UserLink user={data.customer} />
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{t('Исполнитель:')}</dt>
+                      <dd>
+                        <UserLink user={data.freelancer} />
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{t('Стоимость:')}</dt>
+                      <dd>{data.order.price ?? t('Не указана')}</dd>
+                    </div>
+                    <div>
+                      <dt>{t('Первоначальный срок:')}</dt>
+                      <dd>{formatDate(data.order.initialDeadlineAt)}</dd>
+                    </div>
+                    <div>
+                      <dt>{t('Текущий срок:')}</dt>
+                      <dd>{formatDate(data.order.deadlineAt)}</dd>
+                    </div>
+                    {data.order.completedAt && (
+                      <div>
+                        <dt>{t('Дата завершения:')}</dt>
+                        <dd>{formatDate(data.order.completedAt)}</dd>
+                      </div>
+                    )}
+                    <div className="admin-user-meta-block">
+                      <dt>{t('Описание:')}</dt>
+                      <dd className="public-description">{data.order.description}</dd>
+                    </div>
+                  </dl>
+                  {data.order.cancellationReason && (
+                    <div className="order-review-note">
+                      <strong>{t('Причина отмены')}</strong>
+                      <dl className="admin-user-meta complaint-item-meta">
+                        <div>
+                          <dt>{t('Дата отмены:')}</dt>
+                          <dd>{formatDate(data.order.cancelledAt)}</dd>
+                        </div>
+                        <div>
+                          <dt>{t('Кем отменён:')}</dt>
+                          <dd>
+                            <UserLink
+                              user={
+                                data.order.cancelledBy === data.customer.id
+                                  ? data.customer
+                                  : data.freelancer
+                              }
+                            />{' '}
+                            <span className="admin-role-tag">
+                              (
+                              {data.order.cancelledBy === data.customer.id
+                                ? t('заказчик')
+                                : t('исполнитель')}
+                              )
+                            </span>
+                          </dd>
+                        </div>
+                        <div className="admin-user-meta-block">
+                          <dt>{t('Причина:')}</dt>
+                          <dd className="public-description">{data.order.cancellationReason}</dd>
+                        </div>
+                      </dl>
+                    </div>
+                  )}
+                  {data.order.files.length > 0 && (
+                    <div className="complaint-detail-files">
+                      <p className="complaint-detail-label">{t('Вложения заказа:')}</p>
+                      <div className="attachment-preview-list">
+                        {data.order.files.map((file) => (
+                          <FileLink key={file.id} file={file} privateFile preview />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  <div className="audit-list">
+                    <details className="audit-item compact-entry-item">
+                      <summary className="audit-item-summary">
+                        <span className="audit-item-main">
+                          <span className="audit-item-title">
+                            {data.order.source.type === 'proposal'
+                              ? t('Принятый отклик')
+                              : t('Принятое приглашение')}
+                          </span>
+                        </span>
+                        <span className="audit-item-meta">
+                          <Icon name="chevron-down" className="audit-item-chevron" />
+                        </span>
+                      </summary>
+                      <div className="audit-item-body">
+                        <dl className="admin-user-meta complaint-item-meta">
+                          <div>
+                            <dt>{t('Цена:')}</dt>
+                            <dd>{data.order.source.price ?? t('Не указана')}</dd>
+                          </div>
+                          <div>
+                            <dt>{t('Предложенный срок:')}</dt>
+                            <dd>{formatDate(data.order.source.offered_deadline_at)}</dd>
+                          </div>
+                          <div>
+                            <dt>{t('Дата принятия:')}</dt>
+                            <dd>{formatDate(data.order.source.decided_at)}</dd>
+                          </div>
+                          {data.order.source.message && (
+                            <div className="admin-user-meta-block">
+                              <dt>{t('Сообщение:')}</dt>
+                              <dd className="public-description">{data.order.source.message}</dd>
+                            </div>
+                          )}
+                        </dl>
+                      </div>
+                    </details>
+                    <details className="audit-item compact-entry-item">
+                      <summary className="audit-item-summary">
+                        <span className="audit-item-main">
+                          <span className="audit-item-title">{t('Текущее состояние проекта')}</span>
+                          <StatusBadge status={data.project.status} labels={orderStatuses()} />
+                        </span>
+                        <span className="audit-item-meta">
+                          <Icon name="chevron-down" className="audit-item-chevron" />
+                        </span>
+                      </summary>
+                      <div className="audit-item-body">
+                        <dl className="admin-user-meta complaint-item-meta">
+                          <div>
+                            <dt>{t('Проект:')}</dt>
+                            <dd>&quot;{data.project.title}&quot;</dd>
+                          </div>
+                          <div>
+                            <dt>{t('Категория:')}</dt>
+                            <dd>{t(data.project.category_name) ?? t('Не указана')}</dd>
+                          </div>
+                          <div>
+                            <dt>{t('Бюджет:')}</dt>
+                            <dd>{data.project.budget ?? t('Не указан')}</dd>
+                          </div>
+                          <div>
+                            <dt>{t('Желаемый срок:')}</dt>
+                            <dd>{formatDate(data.project.desired_deadline_at)}</dd>
+                          </div>
+                          <div className="admin-user-meta-block">
+                            <dt>{t('Описание:')}</dt>
+                            <dd className="public-description">{data.project.description}</dd>
+                          </div>
+                        </dl>
+                        {data.project.files.length > 0 && (
+                          <div className="attachment-preview-list">
+                            {data.project.files.map((file) => (
+                              <FileLink key={file.id} file={file} privateFile preview />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </details>
+                  </div>
+                </section>
+                <ComplaintContext id={id} customer={data.customer} freelancer={data.freelancer} />
+              </>
+            );
+          })()}
       </RemoteState>
     </>
   );

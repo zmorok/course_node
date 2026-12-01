@@ -323,12 +323,13 @@ export function createAdminService({ repository, transaction }) {
         throw missing();
       }
 
-      const [complaint, order, project, customer, freelancer] = await Promise.all([
+      const [complaint, order, project, customer, freelancer, assignedAdmin] = await Promise.all([
         repository.complaints.own(id, context.reporter_id),
         repository.orders.find(context.order_id, context.customer_id),
         repository.project(context.project_id),
         repository.user(context.customer_id),
         repository.user(context.freelancer_id),
+        context.assigned_admin_id ? repository.user(context.assigned_admin_id) : null,
       ]);
 
       const source = await repository.source(order);
@@ -343,6 +344,14 @@ export function createAdminService({ repository, transaction }) {
           targetId: complaint.target_id,
           createdAt: complaint.created_at,
           assignedAdminId: complaint.assigned_admin_id,
+          assignedAdmin: assignedAdmin
+            ? {
+                id: assignedAdmin.id,
+                username: assignedAdmin.username,
+                firstName: assignedAdmin.first_name,
+                lastName: assignedAdmin.last_name,
+              }
+            : null,
           claimedAt: complaint.claimed_at,
           resolvedAt: complaint.resolved_at,
           resolutionNote: complaint.resolution_note,
