@@ -257,7 +257,11 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab, refre
       </button>
     </div>
   );
-  const actions = (
+  const hasActions =
+    (order.permissions.submit && !draft) ||
+    order.permissions.acceptSubmission ||
+    (order.permissions.requestDeadline && !deadlineDraft);
+  const actions = hasActions && (
     <div className="order-primary-actions">
       {order.permissions.submit && !draft && (
         <button

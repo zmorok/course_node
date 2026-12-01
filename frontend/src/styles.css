@@ -1688,6 +1688,7 @@ summary {
 .order-detail-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 312px;
+  grid-template-rows: auto 1fr;
   align-items: start;
   gap: 24px;
 }
@@ -1706,8 +1707,8 @@ summary {
   overflow-y: auto;
 }
 
-.order-tabs {
-  margin-bottom: 0;
+.invitation-tabs.order-tabs {
+  margin: -8px 0;
 }
 
 .order-primary-actions {
