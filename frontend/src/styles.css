@@ -2312,6 +2312,45 @@ summary {
   flex: 1;
 }
 
+.admin-user-meta {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 14px;
+}
+
+.admin-user-meta > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.admin-user-meta dt {
+  color: var(--wf-text-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.admin-user-meta dd {
+  margin: 0;
+  color: var(--wf-text-primary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.admin-user-meta .admin-user-meta-ratings {
+  flex-direction: column;
+  gap: 2px;
+}
+
+.admin-user-ratings {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 12px;
+  display: grid;
+  gap: 2px;
+}
+
 .admin-user-card-avatar {
   display: grid;
   place-items: center;

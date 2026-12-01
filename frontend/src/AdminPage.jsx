@@ -465,11 +465,11 @@ function AdminList({ kind }) {
   );
 }
 
-function SanctionFields({ value, onChange, allowNone = false, prefix }) {
+function SanctionFields({ value, onChange, allowNone = false, prefix, label = t('Мера') }) {
   return (
     <>
       <div className="field">
-        <label htmlFor={`${prefix}-type`}>{t('Мера')}</label>
+        <label htmlFor={`${prefix}-type`}>{label}</label>
         <select
           id={`${prefix}-type`}
           value={value.type}
@@ -637,24 +637,55 @@ function AdminUser({ id }) {
               <div className="admin-user-card-header">
                 <div className="admin-user-card-details">
                   <h2>{name(user)}</h2>
-                  <p>
-                    @{user.username} · {user.email}
-                  </p>
-                  <p className="profile-help">
-                    {user.role === 'ADMIN'
-                      ? t('Администратор')
-                      : user.status === 'BLOCKED'
-                        ? t('Клиент заблокирован')
-                        : t('Клиент активен')}
-                    {t(' · Зарегистрирован ')}
-                    {formatDate(user.createdAt)}
-                  </p>
-                  {user.phone && (
-                    <p className="profile-help">
-                      {t('Контакт: ')}
-                      {user.phone}
-                    </p>
-                  )}
+                  <dl className="admin-user-meta">
+                    <div>
+                      <dt>{t('Username:')}</dt>
+                      <dd>@{user.username}</dd>
+                    </div>
+                    <div>
+                      <dt>{t('Почта:')}</dt>
+                      <dd>{user.email}</dd>
+                    </div>
+                    <div>
+                      <dt>{t('Статус аккаунта:')}</dt>
+                      <dd>
+                        {user.deletedAt
+                          ? t('удалён')
+                          : user.status === 'BLOCKED'
+                            ? t('заблокирован')
+                            : user.role === 'ADMIN'
+                              ? t('администратор')
+                              : t('активен')}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{t('Дата регистрации:')}</dt>
+                      <dd>{formatDate(user.createdAt)}</dd>
+                    </div>
+                    {user.phone && (
+                      <div>
+                        <dt>{t('Контакт:')}</dt>
+                        <dd>{user.phone}</dd>
+                      </div>
+                    )}
+                    {user.role !== 'ADMIN' && (
+                      <div className="admin-user-meta-ratings">
+                        <dt>{t('Оценки:')}</dt>
+                        <dd>
+                          <ul className="admin-user-ratings">
+                            <li>
+                              {t('– как заказчик ')}
+                              {user.customerRating ?? '–'}
+                            </li>
+                            <li>
+                              {t('– как исполнитель ')}
+                              {user.freelancerRating ?? '–'}
+                            </li>
+                          </ul>
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
                   {user.blockReason && (
                     <div className="order-review-note">
                       <p className="public-description">{user.blockReason}</p>
@@ -668,47 +699,9 @@ function AdminUser({ id }) {
                     </div>
                   )}
                   {user.role !== 'ADMIN' && (
-                    <>
-                      <p className="profile-help">
-                        {t('Оценки: заказчик ')}
-                        {user.customerRating ?? '–'}
-                        {t(', исполнитель ')}
-                        {user.freelancerRating ?? '–'}
-                      </p>
-                      <Link className="text-link" href={`/admin/complaints?userId=${id}`}>
-                        {t('Все жалобы с участием клиента ↗')}
-                      </Link>
-                    </>
-                  )}
-                  <ErrorMessage error={command.error} />
-                  <p role="status" className="save-message">
-                    {t(command.message)}
-                  </p>
-                  {user.role === 'CLIENT' && (
-                    <div className="proposal-actions">
-                      <button
-                        className="secondary"
-                        disabled={command.busy}
-                        onClick={() => {
-                          setDraft({ type: 'WARNING', reason: '', expiresAt: '' });
-                          setConfirmUnblock(false);
-                        }}
-                      >
-                        {t('Применить меру')}
-                      </button>
-                      {user.status === 'BLOCKED' && (
-                        <button
-                          className="text-button"
-                          disabled={command.busy}
-                          onClick={() => {
-                            setConfirmUnblock(true);
-                            setDraft(null);
-                          }}
-                        >
-                          {t('Разблокировать')}
-                        </button>
-                      )}
-                    </div>
+                    <Link className="text-link" href={`/admin/complaints?userId=${id}`}>
+                      {t('Все жалобы с участием клиента ↗')}
+                    </Link>
                   )}
                 </div>
                 <AdminAvatar
@@ -716,96 +709,144 @@ function AdminUser({ id }) {
                   className={`admin-user-card-avatar${user.role === 'ADMIN' ? ' admin-user-card-avatar-compact' : ''}`}
                 />
               </div>
-              {user.role === 'CLIENT' && (
-                <>
-                  {draft && (
-                    <form
-                      noValidate
-                      className="order-work-form"
-                      onSubmit={(event) => {
-                        event.preventDefault();
-
-                        const body = actionBody(draft);
-
-                        command
-                          .run(
-                            `/admin/users/${id}/${draft.type === 'WARNING' ? 'warnings' : 'block'}`,
-                            draft.type === 'WARNING'
-                              ? { message: body.reason, expiresAt: body.expiresAt }
-                              : body,
-                            uiMessage('Мера сохранена.'),
-                          )
-                          .then((saved) => {
-                            if (saved) {
-                              setDraft(null);
-                            }
-                          });
-                      }}
-                    >
-                      <fieldset disabled={command.busy}>
-                        <legend>
-                          {t('Применить меру к ')}
-                          {name(user)}
-                        </legend>
-                        <SanctionFields prefix="user-sanction" value={draft} onChange={setDraft} />
-                        <p className="profile-help">
-                          {t(
-                            'Блокировка завершит действующие сессии. Более строгий действующий запрет сохраняется.',
-                          )}
-                        </p>
-                        <div className="proposal-actions">
-                          <button type="submit">{t('Подтвердить меру')}</button>
-                          <button
-                            type="button"
-                            className="secondary"
-                            onClick={() => setDraft(null)}
-                          >
-                            {t('Отменить')}
-                          </button>
-                        </div>
-                      </fieldset>
-                    </form>
-                  )}
-                  {confirmUnblock && (
-                    <form
-                      noValidate
-                      className="order-work-form"
-                      onSubmit={(event) => {
-                        event.preventDefault();
-                        command
-                          .run(
-                            `/admin/users/${id}/unblock`,
-                            { reason: unblock },
-                            uiMessage('Блокировка снята.'),
-                          )
-                          .then((saved) => {
-                            if (saved) {
-                              setConfirmUnblock(false);
-                            }
-                          });
-                      }}
-                    >
-                      <fieldset disabled={command.busy}>
-                        <legend>{t('Снять блокировку?')}</legend>
-                        <div className="field">
-                          <label htmlFor="unblock-reason">{t('Причина разблокировки')}</label>
-                          <textarea
-                            required
-                            id="unblock-reason"
-                            className="textarea-fixed"
-                            maxLength={5000}
-                            value={unblock}
-                            onChange={(event) => setUnblock(event.target.value)}
-                          />
-                        </div>
-                        <button>{t('Подтвердить разблокировку')}</button>
-                      </fieldset>
-                    </form>
-                  )}
-                </>
-              )}
             </section>
-            <AdminAccountEditor user={user} onSaved={() => remote.reload()} />
+            <AdminAccountEditor
+              user={user}
+              onSaved={() => remote.reload()}
+              middleAction={
+                user.role === 'CLIENT' ? (
+                  <button
+                    disabled={command.busy}
+                    onClick={() => {
+                      setDraft({ type: 'WARNING', reason: '', expiresAt: '' });
+                      setConfirmUnblock(false);
+                    }}
+                  >
+                    {t('Применить наказание')}
+                  </button>
+                ) : null
+              }
+              extraAction={
+                user.role === 'CLIENT' && user.status === 'BLOCKED' ? (
+                  <button
+                    className="text-button"
+                    disabled={command.busy}
+                    onClick={() => {
+                      setConfirmUnblock(true);
+                      setDraft(null);
+                    }}
+                  >
+                    {t('Разблокировать')}
+                  </button>
+                ) : null
+              }
+              extraOpen={Boolean(draft || confirmUnblock)}
+              extraPanel={
+                user.role === 'CLIENT' ? (
+                  <>
+                    <ErrorMessage error={command.error} />
+                    {command.message && (
+                      <p role="status" className="save-message">
+                        {t(command.message)}
+                      </p>
+                    )}
+                    {draft && (
+                      <form
+                        noValidate
+                        className="order-work-form"
+                        onSubmit={(event) => {
+                          event.preventDefault();
+
+                          const body = actionBody(draft);
+
+                          command
+                            .run(
+                              `/admin/users/${id}/${draft.type === 'WARNING' ? 'warnings' : 'block'}`,
+                              draft.type === 'WARNING'
+                                ? { message: body.reason, expiresAt: body.expiresAt }
+                                : body,
+                              uiMessage('Наказание сохранено.'),
+                            )
+                            .then((saved) => {
+                              if (saved) {
+                                setDraft(null);
+                              }
+                            });
+                        }}
+                      >
+                        <fieldset disabled={command.busy}>
+                          <legend>
+                            {t('Применить наказание к ')}
+                            {name(user)}
+                          </legend>
+                          <SanctionFields
+                            prefix="user-sanction"
+                            label={t('Наказание')}
+                            value={draft}
+                            onChange={setDraft}
+                          />
+                          <div className="proposal-actions">
+                            <button type="submit">{t('Подтвердить наказание')}</button>
+                            <button
+                              type="button"
+                              className="secondary"
+                              onClick={() => setDraft(null)}
+                            >
+                              {t('Отменить')}
+                            </button>
+                          </div>
+                        </fieldset>
+                      </form>
+                    )}
+                    {confirmUnblock && (
+                      <form
+                        noValidate
+                        className="order-work-form"
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          command
+                            .run(
+                              `/admin/users/${id}/unblock`,
+                              { reason: unblock },
+                              uiMessage('Блокировка снята.'),
+                            )
+                            .then((saved) => {
+                              if (saved) {
+                                setConfirmUnblock(false);
+                              }
+                            });
+                        }}
+                      >
+                        <fieldset disabled={command.busy}>
+                          <legend>{t('Снять блокировку?')}</legend>
+                          <div className="field">
+                            <label htmlFor="unblock-reason">{t('Причина разблокировки')}</label>
+                            <textarea
+                              required
+                              id="unblock-reason"
+                              className="textarea-fixed"
+                              maxLength={5000}
+                              value={unblock}
+                              onChange={(event) => setUnblock(event.target.value)}
+                            />
+                          </div>
+                          <div className="proposal-actions">
+                            <button>{t('Подтвердить разблокировку')}</button>
+                            <button
+                              type="button"
+                              className="secondary"
+                              onClick={() => setConfirmUnblock(false)}
+                            >
+                              {t('Отменить')}
+                            </button>
+                          </div>
+                        </fieldset>
+                      </form>
+                    )}
+                  </>
+                ) : null
+              }
+            />
             <SanctionsHistory key={`${id}-${user.status}-${command.version}`} userId={id} />
           </>
         )}

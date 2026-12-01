@@ -16,7 +16,14 @@ const fields = () => [
   ['country', t('Страна'), 100, 'text', t('Введите страну')],
 ];
 
-export function AdminAccountEditor({ user, onSaved }) {
+export function AdminAccountEditor({
+  user,
+  onSaved,
+  middleAction = null,
+  extraAction = null,
+  extraOpen = false,
+  extraPanel = null,
+}) {
   const Heading = user ? 'h2' : 'h1';
   const creating = !user;
   const [open, setOpen] = useState(creating);
@@ -106,14 +113,17 @@ export function AdminAccountEditor({ user, onSaved }) {
     <section className={`profile-card${creating ? ' admin-account-create' : ''}`}>
       <Heading>{creating ? t('Создать пользователя') : t('Управление аккаунтом')}</Heading>
       <ErrorMessage error={error} />
-      {!open && !removing && (
+      {!open && !removing && !extraOpen && (
         <div className="proposal-actions">
           <button onClick={() => setOpen(true)}>{t('Изменить данные и роль')}</button>
+          {middleAction}
           <button className="secondary danger" onClick={() => setRemoving(true)}>
             {t('Удалить пользователя')}
           </button>
+          {extraAction}
         </div>
       )}
+      {!open && !removing && extraPanel}
       {removing && (
         <form noValidate className="admin-delete-form" onSubmit={remove}>
           <fieldset disabled={busy}>
