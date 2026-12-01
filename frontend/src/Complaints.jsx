@@ -116,14 +116,21 @@ function ComplaintActions({ complaint, onSaved }) {
         </div>
       )}
       {confirm && (
-        <div>
-          <p>{t('Удалить новую жалобу и ее доказательства?')}</p>
-          <button disabled={busy} onClick={remove}>
-            {t('Подтвердить удаление')}
-          </button>
-          <button disabled={busy} onClick={() => setConfirm(false)}>
-            {t('Отмена')}
-          </button>
+        <div className="inline-confirm" role="group" aria-label={t('Подтверждение')}>
+          <span>{t('Удалить новую жалобу и ее доказательства?')}</span>
+          <div className="inline-confirm-actions">
+            <button type="button" disabled={busy} onClick={remove}>
+              {t('Подтвердить удаление')}
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy}
+              onClick={() => setConfirm(false)}
+            >
+              {t('Отмена')}
+            </button>
+          </div>
         </div>
       )}
       {draft && (

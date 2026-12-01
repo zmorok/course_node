@@ -912,6 +912,12 @@ footer {
   margin-top: 24px;
 }
 
+.account-actions .text-button {
+  min-height: 0;
+  padding: 6px 0;
+  margin: -6px 0;
+}
+
 /* Редактирование профиля и общие заголовки разделов. */
 
 .profile-page-heading {
@@ -1407,6 +1413,12 @@ summary {
   gap: 10px;
 }
 
+.inline-confirm-actions .text-button {
+  min-height: 0;
+  padding: 6px 0;
+  margin: -6px 0;
+}
+
 .inline-confirm-row {
   display: inline-flex;
   align-items: center;
@@ -1779,6 +1791,13 @@ summary {
   margin-top: 16px;
 }
 
+.order-work-feedback .text-button,
+.profile-card > .text-button:last-child {
+  min-height: 0;
+  padding: 6px 0;
+  margin: -6px 0;
+}
+
 .project-summary {
   position: sticky;
   top: 106px;
@@ -1827,6 +1846,12 @@ summary {
 .project-confirm button {
   width: 100%;
   margin-top: 12px;
+}
+
+.project-confirm .text-button {
+  min-height: 0;
+  padding: 6px 0;
+  margin: 6px 0 -6px;
 }
 
 .project-editor-heading {
@@ -2015,6 +2040,10 @@ summary {
   display: none;
 }
 
+.proposal-actions .profile-help {
+  margin: 0;
+}
+
 .proposal-agreement summary {
   line-height: 24px;
 }
@@ -2147,6 +2176,12 @@ summary {
 
 .notifications-meta-row .profile-help {
   margin: 0;
+}
+
+.notifications-meta-row .text-button {
+  min-height: 0;
+  padding: 6px 0;
+  margin: -6px 0;
 }
 
 .notification-item.notification-unread {
@@ -2773,10 +2808,17 @@ summary {
 
 .audit-item-body .audit-details pre,
 .audit-item-body pre.audit-details,
+.audit-item-body .inline-confirm,
 .audit-item-body .proposal-confirm,
 .audit-item-body .order-work-form {
   background: var(--wf-surface-card);
   border: 1px solid var(--wf-border-default);
+}
+
+.audit-item-body .proposal-actions .text-button {
+  min-height: 0;
+  padding: 6px 0;
+  margin: -6px 0;
 }
 
 .audit-item-body .profile-help {
@@ -3212,6 +3254,12 @@ pre.audit-details {
   .order-toolbar form,
   .order-toolbar .field {
     width: 100%;
+  }
+
+  .order-toolbar > .text-button {
+    min-height: 0;
+    padding: 6px 0;
+    margin: -6px 0;
   }
 
   .freelancer-heading {
