@@ -551,9 +551,11 @@ function SanctionsHistory({ userId }) {
                     <summary className="audit-item-summary">
                       <span className="audit-item-main">
                         <span className="audit-item-title">{actionNames()[item.action_type]}</span>
-                        <span className="project-status audit-item-badge">
-                          {item.current ? t('Срок не истёк') : t('Не действует')}
-                        </span>
+                        {(item.action_type !== 'WARNING' || item.expires_at) && (
+                          <span className="project-status audit-item-badge">
+                            {item.current ? t('Срок не истёк') : t('Не действует')}
+                          </span>
+                        )}
                       </span>
                       <span className="audit-item-meta">
                         <span className="audit-item-actor">
@@ -564,15 +566,39 @@ function SanctionsHistory({ userId }) {
                       </span>
                     </summary>
                     <div className="audit-item-body">
-                      <p className="public-description">{item.reason}</p>
-                      <p className="profile-help">
-                        {formatDate(item.created_at)} · {item.first_name} {item.last_name}
-                        {item.expires_at && t(' · До {0}', [formatDate(item.expires_at)])}
-                      </p>
+                      <dl className="sanction-details">
+                        <div>
+                          <dt>{t('Дата выдачи:')}</dt>
+                          <dd>{formatDate(item.created_at)}</dd>
+                        </div>
+                        <div>
+                          <dt>{t('Конечный срок:')}</dt>
+                          <dd>
+                            {item.expires_at
+                              ? `${formatDate(item.expires_at)}${new Date(item.expires_at) <= new Date() ? t(' · Истёк') : ''}`
+                              : t('Не указан')}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>{t('Кем выдано:')}</dt>
+                          <dd>
+                            {item.first_name} {item.last_name}
+                          </dd>
+                        </div>
+                        <div className="sanction-details-full">
+                          <dt>{t('Сообщение:')}</dt>
+                          <dd className="public-description">{item.reason}</dd>
+                        </div>
+                      </dl>
                       {item.complaint_id && (
-                        <Link className="text-link" href={`/admin/complaints/${item.complaint_id}`}>
-                          {t('Связанная жалоба ↗')}
-                        </Link>
+                        <div className="proposal-actions">
+                          <Link
+                            className="text-link"
+                            href={`/admin/complaints/${item.complaint_id}`}
+                          >
+                            {t('Связанная жалоба ↗')}
+                          </Link>
+                        </div>
                       )}
                     </div>
                   </details>

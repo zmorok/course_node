@@ -845,20 +845,30 @@ export function WarningsPage({ user }) {
                     </span>
                   </summary>
                   <div className="audit-item-body">
-                    <p className="public-description">{item.message}</p>
-                    <p className="profile-help">
-                      {formatDate(item.createdAt)}
-                      {t(' · Администратор: ')}
-                      {item.admin.firstName} {item.admin.lastName}
-                    </p>
-                    <p className="profile-help">
-                      {item.expiresAt
-                        ? t('Срок: до {0}{1}', [
-                            formatDate(item.expiresAt),
-                            new Date(item.expiresAt) <= new Date() ? t(' · Истёк') : '',
-                          ])
-                        : t('Конечный срок не указан')}
-                    </p>
+                    <dl className="sanction-details">
+                      <div>
+                        <dt>{t('Дата выдачи:')}</dt>
+                        <dd>{formatDate(item.createdAt)}</dd>
+                      </div>
+                      <div>
+                        <dt>{t('Конечный срок:')}</dt>
+                        <dd>
+                          {item.expiresAt
+                            ? `${formatDate(item.expiresAt)}${new Date(item.expiresAt) <= new Date() ? t(' · Истёк') : ''}`
+                            : t('Не указан')}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{t('Кем выдано:')}</dt>
+                        <dd>
+                          {item.admin.firstName} {item.admin.lastName}
+                        </dd>
+                      </div>
+                      <div className="sanction-details-full">
+                        <dt>{t('Сообщение:')}</dt>
+                        <dd className="public-description">{item.message}</dd>
+                      </div>
+                    </dl>
                   </div>
                 </details>
               ))}

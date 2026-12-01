@@ -2579,6 +2579,35 @@ summary {
   margin-bottom: 6px;
 }
 
+.sanction-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 20px;
+  margin: 8px 0 4px;
+}
+
+.sanction-details dt {
+  color: var(--wf-text-muted);
+  font-size: 13px;
+  line-height: 18px;
+  margin-bottom: 2px;
+}
+
+.sanction-details dd {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--wf-text-primary);
+}
+
+.sanction-details-full {
+  grid-column: 1 / -1;
+}
+
+.sanction-details-full dd.public-description {
+  margin: 0;
+}
+
 .audit-details {
   margin-top: 8px;
 }
@@ -2932,6 +2961,7 @@ pre.audit-details {
   }
 
   .proposal-terms,
+  .sanction-details,
   .project-editor-meta-row,
   .admin-filter-inputs,
   .admin-create-fields {
