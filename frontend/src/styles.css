@@ -623,6 +623,16 @@ footer {
   padding: 24px;
 }
 
+.profile-card > :last-child,
+.profile-card > :has(+ :empty:last-child),
+.profile-card > :last-child > .proposal-actions:last-child,
+.profile-card > :last-child > .attachment-list:last-child,
+.profile-card > :last-child > .profile-help:last-child,
+.profile-card > :last-child > p:last-child,
+.profile-card > form:last-child fieldset:last-child > .proposal-actions:last-child {
+  margin-bottom: 0;
+}
+
 .auth-area {
   min-width: 0;
 }
@@ -2079,7 +2089,7 @@ summary {
 }
 
 .notification-item.notification-unread {
-  padding-left: 12px;
+  padding-left: 8px;
 }
 
 .order-toolbar form,
@@ -2112,6 +2122,11 @@ summary {
   background: var(--wf-status-warning-bg);
   border-radius: 0 8px 8px 0;
   font-size: 14px;
+}
+
+.order-overdue-note > :last-child,
+.order-review-note > :last-child {
+  margin-bottom: 0;
 }
 
 .order-work-form .upload-label {
@@ -2578,8 +2593,8 @@ summary {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 8px;
-  margin: 0 -8px;
+  padding: 12px 16px;
+  margin: 0 -16px;
   border-radius: 8px;
   cursor: pointer;
 }
@@ -2645,7 +2660,7 @@ summary {
 
 .audit-item[open] > .audit-item-summary {
   background: var(--wf-surface-subtle);
-  margin: 4px -8px 0;
+  margin: 4px -16px 0;
   border-radius: 8px 8px 0 0;
 }
 
@@ -2671,14 +2686,20 @@ summary {
 }
 
 .audit-item-body {
-  padding: 6px 0 14px;
+  padding: 4px 0 16px;
 }
 
 .audit-item[open] > .audit-item-body {
   background: var(--wf-surface-subtle);
-  padding: 6px 8px 14px;
-  margin: 0 -8px 4px;
+  padding: 4px 16px 16px;
+  margin: 0 -16px 4px;
   border-radius: 0 0 8px 8px;
+}
+
+.notification-item.notification-unread > .audit-item-summary,
+.notification-item.notification-unread[open] > .audit-item-summary,
+.notification-item.notification-unread[open] > .audit-item-body {
+  margin-left: 0;
 }
 
 .audit-item-body .audit-details pre,
@@ -2691,6 +2712,20 @@ summary {
 
 .audit-item-body .profile-help {
   margin-bottom: 6px;
+}
+
+.audit-item-body > :last-child,
+.audit-item-body > :has(+ :empty:last-child),
+.audit-item-body > :last-child > .proposal-actions:last-child,
+.audit-item-body > :last-child > .attachment-list:last-child,
+.audit-item-body > :last-child > .profile-help:last-child,
+.audit-item-body > :last-child > p:last-child,
+.audit-item-body
+  > :last-child
+  > form:last-child
+  fieldset:last-child
+  > .proposal-actions:last-child {
+  margin-bottom: 0;
 }
 
 .sanction-details {
