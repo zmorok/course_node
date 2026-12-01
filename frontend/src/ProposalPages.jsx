@@ -185,7 +185,13 @@ function ProposalCard({ proposal, onChange, compact = false, titleMode = 'projec
           )}
         </p>
       )}
-      {proposal.order && <Agreement order={proposal.order} />}
+      {proposal.order && (
+        <div className="proposal-actions">
+          <Link className="text-link" href={`/orders/${proposal.order.id}`}>
+            {t('Открыть заказ ↗')}
+          </Link>
+        </div>
+      )}
       {!action && (
         <div className="proposal-actions">
           {proposal.canDecide && (

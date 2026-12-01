@@ -408,7 +408,13 @@ function InvitationCard({ invitation, onChange, compact = false, titleMode = 'pr
           {t('Срок истёк. Для начала работы потребуется новое приглашение.')}
         </p>
       )}
-      {invitation.order && <Agreement order={invitation.order} />}
+      {invitation.order && (
+        <div className="proposal-actions">
+          <Link className="text-link" href={`/orders/${invitation.order.id}`}>
+            {t('Открыть заказ ↗')}
+          </Link>
+        </div>
+      )}
       {!action && invitation.canRespond && (
         <div className="proposal-actions">
           <button
