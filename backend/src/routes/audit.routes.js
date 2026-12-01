@@ -15,7 +15,7 @@ export function createAuditRouter(service, authService) {
   const router = Router();
   const controller = createAuditController(service);
 
-  const writeRateLimit = createRateLimit(15, 20);
+  const writeRateLimit = createRateLimit(1, 300);
 
   router.get(
     '/admin/audit/export',

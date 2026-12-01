@@ -23,7 +23,7 @@ export function createReviewRouter(service, authService) {
   const controller = createReviewController(service);
   const clientMiddleware = [authMiddleware(authService), roleMiddleware('CLIENT')];
 
-  const writeRateLimit = createRateLimit(15, 60);
+  const writeRateLimit = createRateLimit(1, 300);
 
   router.get(
     '/users/:userId/reviews',

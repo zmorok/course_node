@@ -14,8 +14,8 @@ export function createAuthRouter(service, config) {
   const router = Router();
   const controller = createAuthController(service, config);
 
-  const credentialsLimit = createRateLimit(15, 20);
-  const sessionLimit = createRateLimit(15, 120);
+  const credentialsLimit = createRateLimit(1, 20, { skipSuccessfulRequests: true });
+  const sessionLimit = createRateLimit(1, 600);
 
   router.post(
     '/auth/register',

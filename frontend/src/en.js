@@ -1427,4 +1427,8 @@ Object.assign(english, {
   'Изменение срока:': 'Deadline change:',
   'Автор:': 'Author:',
   'Отзыв:': 'Review:',
+  'Аккаунт временно заблокирован': 'Account is temporarily blocked',
+  'Аккаунт заблокирован навсегда': 'Account is permanently blocked',
+  'Блокировка действует до {0}': 'Blocked until {0}',
+  'Бюджет (BYN)': 'Budget (BYN)',
 });

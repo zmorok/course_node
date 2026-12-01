@@ -17,7 +17,7 @@ export function createComplaintRouter(service, authService) {
   const controller = createComplaintController(service);
   const clientMiddleware = [authMiddleware(authService), roleMiddleware('CLIENT')];
 
-  const writeRateLimit = createRateLimit(15, 30);
+  const writeRateLimit = createRateLimit(1, 300);
 
   router.get(
     '/orders/:orderId/complaints',

@@ -1,8 +1,75 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { getLocation } from './navigation.js';
 import { Link, useLocation } from './Navigation.jsx';
 import { t } from './i18n.js';
 import { Icon } from './Icon.jsx';
+import { api } from './api.js';
+
+export const fullUserName = (user) =>
+  [user.lastName, user.firstName, user.middleName].filter(Boolean).join(' ');
+
+export function HeaderUserAvatar({ user }) {
+  const isPublic = user.role === 'CLIENT' && user.status === 'ACTIVE';
+  const [src, setSrc] = useState(
+    user.avatarFileId && isPublic ? `/api/files/${user.avatarFileId}` : null,
+  );
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+
+    if (!user.avatarFileId) {
+      setSrc(null);
+
+      return undefined;
+    }
+
+    if (isPublic) {
+      setSrc(`/api/files/${user.avatarFileId}`);
+
+      return undefined;
+    }
+
+    let active = true;
+    let objectUrl = null;
+
+    api(`/files/${user.avatarFileId}`, { responseType: 'blob' })
+      .then((blob) => {
+        if (!active) {
+          return;
+        }
+
+        objectUrl = URL.createObjectURL(blob);
+        setSrc(objectUrl);
+      })
+      .catch(() => {
+        if (active) {
+          setSrc(null);
+        }
+      });
+
+    return () => {
+      active = false;
+
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [user.avatarFileId, isPublic]);
+
+  return (
+    <span className="header-user-avatar" aria-hidden="true">
+      {src && !failed ? (
+        <img src={src} alt="" onError={() => setFailed(true)} />
+      ) : (
+        <>
+          {user.firstName.slice(0, 1)}
+          {user.lastName.slice(0, 1)}
+        </>
+      )}
+    </span>
+  );
+}
 
 const publicItems = () => [
   ['/projects', t('Каталог проектов'), 'folder'],
@@ -139,13 +206,32 @@ export function MobileNavigation({ user }) {
         <Icon name="bars-3" />
       </summary>
       <nav className="mobile-menu" aria-label={t('Мобильная навигация')}>
-        {[...publicItems(), ...(user ? workspaceItems(user) : [['/', t('Войти'), 'user']])].map(
-          (item, index) =>
-            item ? (
-              <NavLink key={item[0]} item={item} icon scrollTop />
-            ) : (
-              <hr key={`divider-${index}`} className="workspace-nav-divider" />
-            ),
+        {user && (
+          <>
+            <Link
+              className="mobile-menu-profile"
+              href="/me/profile"
+              aria-current={current('/me/profile') ? 'page' : undefined}
+              onClick={() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' })}
+            >
+              <HeaderUserAvatar user={user} />
+              <span className="mobile-menu-profile-name">{fullUserName(user)}</span>
+            </Link>
+            <hr className="workspace-nav-divider" />
+          </>
+        )}
+        {[
+          ...publicItems(),
+          null,
+          ...(user
+            ? workspaceItems(user).filter((item) => !item || item[0] !== '/me/profile')
+            : [['/', t('Войти'), 'user']]),
+        ].map((item, index) =>
+          item ? (
+            <NavLink key={item[0]} item={item} icon scrollTop />
+          ) : (
+            <hr key={`divider-${index}`} className="workspace-nav-divider" />
+          ),
         )}
       </nav>
     </details>

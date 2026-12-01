@@ -27,7 +27,7 @@ export function createProjectRouter(service, authService) {
   const optionalAuth = (request, response, next) =>
     request.get('authorization') ? authenticate(request, response, next) : next();
 
-  const writeRateLimit = createRateLimit(15, 60);
+  const writeRateLimit = createRateLimit(1, 300);
 
   const client = [authenticate, roleMiddleware('CLIENT'), writeRateLimit];
 

@@ -25,7 +25,7 @@ export function createWarningRouter(service, authService) {
     asyncHandler(controller.list),
   );
 
-  const writeRateLimit = createRateLimit(15, 60);
+  const writeRateLimit = createRateLimit(1, 300);
 
   router.post(
     '/admin/users/:userId/warnings',

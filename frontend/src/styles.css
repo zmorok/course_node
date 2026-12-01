@@ -499,6 +499,18 @@ small {
   flex-basis: 20px;
 }
 
+.mobile-menu a.mobile-menu-profile {
+  padding: 9px 12px;
+  font-weight: 600;
+}
+
+.mobile-menu-profile-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .workspace-nav-divider {
   border: 0;
   border-top: 1px solid var(--wf-border-default);

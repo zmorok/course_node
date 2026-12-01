@@ -23,10 +23,10 @@ const reasons = () => ({
 const formatPrice = (value) =>
   value === null
     ? t('Не указана')
-    : new Intl.NumberFormat(locale(), {
+    : `${new Intl.NumberFormat(locale(), {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
-      }).format(Number(value));
+      }).format(Number(value))} BYN`;
 const formatDate = (value) =>
   new Date(value).toLocaleString(locale(), {
     day: 'numeric',

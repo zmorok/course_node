@@ -3,7 +3,12 @@ import { hashPassword, verifyPassword } from '../utils/password.js';
 import { newRefreshToken, hashRefreshToken, isRefreshToken } from '../utils/tokens.js';
 
 const unauthorized = () => new AppError(401, 'UNAUTHENTICATED', 'Войдите в аккаунт');
-const blocked = () => new AppError(403, 'ACCOUNT_BLOCKED', 'Аккаунт заблокирован');
+const blocked = (user) =>
+  user?.blocked_until
+    ? new AppError(403, 'ACCOUNT_BLOCKED', 'Аккаунт временно заблокирован', {
+        details: [{ field: 'blockedUntil', message: new Date(user.blocked_until).toISOString() }],
+      })
+    : new AppError(403, 'ACCOUNT_BLOCKED', 'Аккаунт заблокирован навсегда');
 const isAccountBlocked = (user) =>
   user.status === 'BLOCKED' &&
   (!user.blocked_until || new Date(user.blocked_until).getTime() > Date.now());
@@ -79,7 +84,7 @@ export async function createAuthService({ repository, transaction, accessTokens,
       }
 
       if (isAccountBlocked(user)) {
-        throw blocked();
+        throw blocked(user);
       }
 
       return transaction(async (transactionRepository) => {
@@ -95,7 +100,7 @@ export async function createAuthService({ repository, transaction, accessTokens,
         }
 
         if (isAccountBlocked(current)) {
-          throw blocked();
+          throw blocked(current);
         }
 
         const result = await issueSession(transactionRepository, current);
@@ -130,7 +135,7 @@ export async function createAuthService({ repository, transaction, accessTokens,
             user.id,
           );
 
-          return { error: isAccountBlocked(user) ? blocked() : unauthorized() };
+          return { error: isAccountBlocked(user) ? blocked(user) : unauthorized() };
         }
 
         await transactionRepository.touchPresence(user.id);
@@ -176,7 +181,7 @@ export async function createAuthService({ repository, transaction, accessTokens,
       }
 
       if (isAccountBlocked(user)) {
-        throw blocked();
+        throw blocked(user);
       }
 
       await repository.touchPresence(user.id);

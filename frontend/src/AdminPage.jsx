@@ -55,6 +55,10 @@ const reasonNames = () => ({
 });
 const reasonText = (value) => reasonNames()[value] ?? value;
 const name = (user) => `${user.firstName} ${user.lastName}`;
+const formatMoney = (value, emptyLabel) =>
+  value == null
+    ? emptyLabel
+    : `${new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(Number(value))} BYN`;
 
 function AdminAvatar({ user, className }) {
   const isPublic = user.role === 'CLIENT' && user.status === 'ACTIVE';
@@ -1403,7 +1407,7 @@ function AdminComplaint({ id, user }) {
                     </div>
                     <div>
                       <dt>{t('Стоимость:')}</dt>
-                      <dd>{data.order.price ?? t('Не указана')}</dd>
+                      <dd>{formatMoney(data.order.price, t('Не указана'))}</dd>
                     </div>
                     <div>
                       <dt>{t('Первоначальный срок:')}</dt>
@@ -1486,7 +1490,7 @@ function AdminComplaint({ id, user }) {
                         <dl className="admin-user-meta complaint-item-meta">
                           <div>
                             <dt>{t('Цена:')}</dt>
-                            <dd>{data.order.source.price ?? t('Не указана')}</dd>
+                            <dd>{formatMoney(data.order.source.price, t('Не указана'))}</dd>
                           </div>
                           <div>
                             <dt>{t('Предложенный срок:')}</dt>
@@ -1527,7 +1531,7 @@ function AdminComplaint({ id, user }) {
                           </div>
                           <div>
                             <dt>{t('Бюджет:')}</dt>
-                            <dd>{data.project.budget ?? t('Не указан')}</dd>
+                            <dd>{formatMoney(data.project.budget, t('Не указан'))}</dd>
                           </div>
                           <div>
                             <dt>{t('Желаемый срок:')}</dt>

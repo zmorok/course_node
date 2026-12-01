@@ -46,7 +46,7 @@ export function createOrderRouter(service, authService, workService) {
   if (workService) {
     const workController = createOrderWorkController(workService);
 
-    const writeRateLimit = createRateLimit(15, 60);
+    const writeRateLimit = createRateLimit(1, 300);
 
     for (const [suffix, handler] of [
       ['submissions', workController.submissions],

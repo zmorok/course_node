@@ -34,10 +34,10 @@ const formatDate = (value) =>
 const formatPrice = (value) =>
   value === null
     ? t('Не указана')
-    : new Intl.NumberFormat(locale(), {
+    : `${new Intl.NumberFormat(locale(), {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
-      }).format(Number(value));
+      }).format(Number(value))} BYN`;
 const localDate = (value) =>
   value
     ? new Date(new Date(value).getTime() - new Date(value).getTimezoneOffset() * 60000)

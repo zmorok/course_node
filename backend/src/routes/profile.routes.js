@@ -20,7 +20,7 @@ export function createProfileRouter(service, authService) {
   const controller = createProfileController(service);
   const authenticated = authMiddleware(authService);
 
-  const writeRateLimit = createRateLimit(15, 30);
+  const writeRateLimit = createRateLimit(1, 300);
 
   router.get('/skills', asyncHandler(controller.listSkills));
 

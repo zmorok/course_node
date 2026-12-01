@@ -23,10 +23,10 @@ const active = ['IN_PROGRESS', 'SUBMITTED', 'REVISION_REQUESTED'];
 const formatPrice = (value) =>
   value === null
     ? t('Цена не указана')
-    : new Intl.NumberFormat(locale(), {
+    : `${new Intl.NumberFormat(locale(), {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
-      }).format(Number(value));
+      }).format(Number(value))} BYN`;
 const formatDate = (value) =>
   value
     ? new Date(value).toLocaleString(locale(), {

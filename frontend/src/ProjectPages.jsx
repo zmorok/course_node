@@ -20,7 +20,7 @@ const getProjectStatusLabels = () => ({
 const formatMoney = (value) =>
   value === null
     ? t('Бюджет не указан')
-    : new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(Number(value));
+    : `${new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(Number(value))} BYN`;
 const formatDate = (value) =>
   value
     ? new Date(value).toLocaleDateString(locale(), {
@@ -899,7 +899,7 @@ export function ProjectEditorPage({ projectId, user }) {
                     </select>
                   </div>
                   <div className="field">
-                    <label htmlFor="project-budget">{t('Бюджет')}</label>
+                    <label htmlFor="project-budget">{t('Бюджет (BYN)')}</label>
                     <input
                       id="project-budget"
                       type="number"

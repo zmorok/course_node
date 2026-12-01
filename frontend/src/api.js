@@ -35,10 +35,18 @@ export class ApiError extends Error {
     return errorText(this.sourceMessage);
   }
   get details() {
-    return this.sourceDetails.map((issue) => ({
-      ...issue,
-      message: errorText(issue.message, 'Check this field.'),
-    }));
+    return this.sourceDetails.map((issue) => {
+      if (issue.field === 'blockedUntil' && issue.message) {
+        const formatted = new Date(issue.message).toLocaleString(locale(), {
+          dateStyle: 'short',
+          timeStyle: 'short',
+        });
+
+        return { ...issue, message: t('Блокировка действует до {0}', [formatted]) };
+      }
+
+      return { ...issue, message: errorText(issue.message, 'Check this field.') };
+    });
   }
 }
 

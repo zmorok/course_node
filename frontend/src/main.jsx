@@ -1,7 +1,13 @@
 import { Link, useLocation, RouteFocus } from './Navigation.jsx';
 import { uiMessage, t, locale } from './i18n.js';
 import { Preferences, usePreferences } from './Preferences.jsx';
-import { SiteNavigation, WorkspaceNavigation, MobileNavigation } from './SiteNavigation.jsx';
+import {
+  SiteNavigation,
+  WorkspaceNavigation,
+  MobileNavigation,
+  HeaderUserAvatar,
+  fullUserName,
+} from './SiteNavigation.jsx';
 import { NotificationsPage, NotificationLink } from './Notifications.jsx';
 import { navigate, isAppUrl } from './navigation.js';
 import { Icon } from './Icon.jsx';
@@ -11,72 +17,9 @@ import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
 import { AuthPanel, AccountPanel } from './AuthPanel.jsx';
-import { authenticate, restoreSession, logout, api } from './api.js';
+import { authenticate, restoreSession, logout } from './api.js';
 
 const lazyPage = (load, name) => lazy(() => load().then((module) => ({ default: module[name] })));
-
-function HeaderUserAvatar({ user }) {
-  const isPublic = user.role === 'CLIENT' && user.status === 'ACTIVE';
-  const [src, setSrc] = useState(
-    user.avatarFileId && isPublic ? `/api/files/${user.avatarFileId}` : null,
-  );
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    setFailed(false);
-
-    if (!user.avatarFileId) {
-      setSrc(null);
-
-      return undefined;
-    }
-
-    if (isPublic) {
-      setSrc(`/api/files/${user.avatarFileId}`);
-
-      return undefined;
-    }
-
-    let active = true;
-    let objectUrl = null;
-
-    api(`/files/${user.avatarFileId}`, { responseType: 'blob' })
-      .then((blob) => {
-        if (!active) {
-          return;
-        }
-
-        objectUrl = URL.createObjectURL(blob);
-        setSrc(objectUrl);
-      })
-      .catch(() => {
-        if (active) {
-          setSrc(null);
-        }
-      });
-
-    return () => {
-      active = false;
-
-      if (objectUrl) {
-        URL.revokeObjectURL(objectUrl);
-      }
-    };
-  }, [user.avatarFileId, isPublic]);
-
-  return (
-    <span className="header-user-avatar" aria-hidden="true">
-      {src && !failed ? (
-        <img src={src} alt="" onError={() => setFailed(true)} />
-      ) : (
-        <>
-          {user.firstName.slice(0, 1)}
-          {user.lastName.slice(0, 1)}
-        </>
-      )}
-    </span>
-  );
-}
 const ProfilePage = lazyPage(() => import('./ProfilePage.jsx'), 'ProfilePage');
 const PublicProfilePage = lazyPage(() => import('./ProfilePage.jsx'), 'PublicProfilePage');
 const ProjectListPage = lazyPage(() => import('./ProjectPages.jsx'), 'ProjectListPage');
@@ -437,9 +380,7 @@ function App() {
             >
               {user ? (
                 <>
-                  <span className="header-user-name">
-                    {[user.lastName, user.firstName, user.middleName].filter(Boolean).join(' ')}
-                  </span>
+                  <span className="header-user-name">{fullUserName(user)}</span>
                   <HeaderUserAvatar user={user} />
                 </>
               ) : (

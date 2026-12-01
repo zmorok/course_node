@@ -16,7 +16,7 @@ export function createFileRouter(service, authService) {
   const controller = createFileController(service);
   const authenticated = authMiddleware(authService);
 
-  const writeRateLimit = createRateLimit(15, 60);
+  const writeRateLimit = createRateLimit(1, 300);
 
   router.get(
     '/files/:fileId',

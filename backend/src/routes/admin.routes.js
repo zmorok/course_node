@@ -31,7 +31,7 @@ export function createAdminRouter(service, authService) {
   const controller = createAdminController(service);
   const adminMiddleware = [authMiddleware(authService), roleMiddleware('ADMIN')];
 
-  const writeRateLimit = createRateLimit(15, 60);
+  const writeRateLimit = createRateLimit(1, 300);
 
   router.post(
     '/admin/users',

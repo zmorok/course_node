@@ -14,7 +14,7 @@ export function createPortfolioRouter(service, authService) {
   const router = Router();
   const controller = createPortfolioController(service);
 
-  const writeRateLimit = createRateLimit(15, 60);
+  const writeRateLimit = createRateLimit(1, 300);
 
   router.get(
     '/users/:userId/portfolio',
