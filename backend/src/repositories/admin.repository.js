@@ -211,18 +211,28 @@ export function createAdminRepository(database) {
           order: { select: { project_id: true, title_snapshot: true } },
           reporter: { select: { username: true } },
           target: { select: { username: true } },
+          admin: {
+            select: {
+              id: true,
+              username: true,
+              profile: { select: { first_name: true, last_name: true } },
+            },
+          },
         },
         orderBy: query.sort === 'newest' ? newest : oldest,
       });
 
       return {
         ...result,
-        items: result.items.map(({ order, reporter, target, ...row }) => ({
+        items: result.items.map(({ order, reporter, target, admin, ...row }) => ({
           ...row,
           title_snapshot: order.title_snapshot,
           project_id: order.project_id,
           reporter_username: reporter.username,
           target_username: target.username,
+          assigned_admin_username: admin?.username ?? null,
+          assigned_admin_first_name: admin?.profile?.first_name ?? null,
+          assigned_admin_last_name: admin?.profile?.last_name ?? null,
         })),
       };
     },

@@ -1395,4 +1395,9 @@ Object.assign(english, {
   'Применить наказание к': 'Apply penalty to',
   'Подтвердить наказание': 'Confirm penalty',
   'Наказание сохранено.': 'Penalty saved.',
+  'Адресат:': 'Recipient:',
+  'Заказ:': 'Order:',
+  'Дата подачи:': 'Submitted at:',
+  'Кому назначена:': 'Assigned to:',
+  'не назначено': 'unassigned',
 });

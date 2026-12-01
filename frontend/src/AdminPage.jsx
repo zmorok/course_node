@@ -283,18 +283,34 @@ function ComplaintSummary({ item }) {
         </span>
       </summary>
       <div className="audit-item-body">
-        <p className="complaint-item-order">{item.order.title}</p>
-        <p className="profile-help">
-          {t('Заявитель: ')}
-          <UserLink user={item.reporter} />
-          {t(' · Адресат: ')}
-          <UserLink user={item.target} />
-        </p>
-        <p className="profile-help">
-          {t('Подана ')}
-          {formatDate(item.createdAt)} ·{' '}
-          {item.assignedAdminId ? t('Назначен администратор') : t('Ожидает назначения')}
-        </p>
+        <dl className="admin-user-meta complaint-item-meta">
+          <div>
+            <dt>{t('Заявитель:')}</dt>
+            <dd>
+              <UserLink user={item.reporter} />
+            </dd>
+          </div>
+          <div>
+            <dt>{t('Адресат:')}</dt>
+            <dd>
+              <UserLink user={item.target} />
+            </dd>
+          </div>
+          <div>
+            <dt>{t('Заказ:')}</dt>
+            <dd>&quot;{item.order.title}&quot;</dd>
+          </div>
+          <div>
+            <dt>{t('Дата подачи:')}</dt>
+            <dd>{formatDate(item.createdAt)}</dd>
+          </div>
+          <div>
+            <dt>{t('Кому назначена:')}</dt>
+            <dd>
+              {item.assignedAdmin ? <UserLink user={item.assignedAdmin} /> : t('не назначено')}
+            </dd>
+          </div>
+        </dl>
         <Link className="text-link" href={`/admin/complaints/${item.id}`}>
           {t('Разобрать жалобу ↗')}
         </Link>

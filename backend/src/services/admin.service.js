@@ -57,6 +57,14 @@ const toComplaintSummary = (row) => ({
   claimedAt: row.claimed_at,
   resolvedAt: row.resolved_at,
   assignedAdminId: row.assigned_admin_id,
+  assignedAdmin: row.assigned_admin_id
+    ? {
+        id: row.assigned_admin_id,
+        username: row.assigned_admin_username,
+        firstName: row.assigned_admin_first_name,
+        lastName: row.assigned_admin_last_name,
+      }
+    : null,
   order: { id: row.order_id, title: row.title_snapshot, projectId: row.project_id },
   reporter: { id: row.reporter_id, username: row.reporter_username },
   target: { id: row.target_id, username: row.target_username },
