@@ -2571,6 +2571,11 @@ summary {
   transform: rotate(180deg);
 }
 
+.sanction-item[open] > .audit-item-summary .audit-item-actor,
+.sanction-item[open] > .audit-item-summary .audit-item-date {
+  display: none;
+}
+
 .audit-item-body {
   padding: 6px 0 14px;
 }
@@ -3015,6 +3020,15 @@ pre.audit-details {
   .audit-item-meta {
     width: 100%;
     justify-content: space-between;
+  }
+
+  .sanction-item[open] > .audit-item-summary {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .sanction-item[open] > .audit-item-summary .audit-item-meta {
+    width: auto;
   }
 
   .admin-user-card-header {

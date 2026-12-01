@@ -831,7 +831,7 @@ export function WarningsPage({ user }) {
           {data.items.length > 0 && (
             <div className="audit-list">
               {data.items.map((item) => (
-                <details className="audit-item compact-entry-item" key={item.id}>
+                <details className="audit-item compact-entry-item sanction-item" key={item.id}>
                   <summary className="audit-item-summary">
                     <span className="audit-item-main">
                       <span className="audit-item-title">{types[item.type]}</span>

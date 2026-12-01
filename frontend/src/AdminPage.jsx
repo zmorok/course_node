@@ -547,7 +547,7 @@ function SanctionsHistory({ userId }) {
             {remote.data.items.length > 0 && (
               <div className="audit-list">
                 {remote.data.items.map((item) => (
-                  <details className="audit-item compact-entry-item" key={item.id}>
+                  <details className="audit-item compact-entry-item sanction-item" key={item.id}>
                     <summary className="audit-item-summary">
                       <span className="audit-item-main">
                         <span className="audit-item-title">{actionNames()[item.action_type]}</span>
