@@ -2606,6 +2606,12 @@ summary {
   transition: transform 0.15s ease;
 }
 
+.audit-item[open] > .audit-item-summary {
+  background: var(--wf-surface-subtle);
+  margin: 4px -8px 0;
+  border-radius: 8px 8px 0 0;
+}
+
 .audit-item[open] > .audit-item-summary .audit-item-chevron {
   transform: rotate(180deg);
 }
@@ -2622,6 +2628,21 @@ summary {
 
 .audit-item-body {
   padding: 6px 0 14px;
+}
+
+.audit-item[open] > .audit-item-body {
+  background: var(--wf-surface-subtle);
+  padding: 6px 8px 14px;
+  margin: 0 -8px 4px;
+  border-radius: 0 0 8px 8px;
+}
+
+.audit-item-body .audit-details pre,
+.audit-item-body pre.audit-details,
+.audit-item-body .proposal-confirm,
+.audit-item-body .order-work-form {
+  background: var(--wf-surface-card);
+  border: 1px solid var(--wf-border-default);
 }
 
 .audit-item-body .profile-help {
