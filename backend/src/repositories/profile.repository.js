@@ -78,7 +78,7 @@ export function createProfileRepository(database) {
       await database.users.updateMany({ where: { id }, data: { password_hash: hash } });
     },
 
-    // метод отзыва всех ещё действующих сессий пользователя
+    // метод отзыва всех еще действующих сессий пользователя
     async revokeSessions(id) {
       await database.auth_sessions.updateMany({
         where: { user_id: id, revoked_at: null },
@@ -86,14 +86,14 @@ export function createProfileRepository(database) {
       });
     },
 
-    // метод изменения разрешённых полей email и имени пользователя
+    // метод изменения разрешенных полей email и имени пользователя
     async updateAccount(id, patch) {
       const data = fields(patch, accountColumns);
 
       if (Object.keys(data).length) await database.users.updateMany({ where: { id }, data });
     },
 
-    // метод изменения разрешённых полей профиля с обновлением даты изменения
+    // метод изменения разрешенных полей профиля с обновлением даты изменения
     async updateProfile(id, patch) {
       const data = fields(patch, profileColumns);
 

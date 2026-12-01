@@ -505,7 +505,7 @@ export function PortfolioPanel({ userId, editable = false }) {
       await api(`${path}/${id}`, { method: 'DELETE' });
       setItems((previous) => previous.filter((item) => item.id !== id));
       setConfirmId(null);
-      setMessage(uiMessage('Работа и её вложения удалены'));
+      setMessage(uiMessage('Работа и ее вложения удалены'));
       await files();
     } catch (problem) {
       setError(problem);
@@ -531,7 +531,7 @@ export function PortfolioPanel({ userId, editable = false }) {
       <p className="profile-help">
         {editable
           ? t(
-              'Расскажите о своих работах. Сохранённые работы и вложения видны всем в публичном профиле.',
+              'Расскажите о своих работах. Сохраненные работы и вложения видны всем в публичном профиле.',
             )
           : t('Проекты и результаты, которыми поделился пользователь.')}
       </p>

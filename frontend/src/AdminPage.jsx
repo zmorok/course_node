@@ -29,8 +29,8 @@ const orderStatuses = () => ({
   IN_PROGRESS: t('В работе'),
   SUBMITTED: t('На проверке'),
   REVISION_REQUESTED: t('На доработке'),
-  COMPLETED: t('Завершён'),
-  CANCELLED: t('Отменён'),
+  COMPLETED: t('Завершен'),
+  CANCELLED: t('Отменен'),
   OPEN: t('Открыт'),
   DRAFT: t('Черновик'),
 });
@@ -43,14 +43,14 @@ const submissionStatuses = () => ({
 const deadlineStatuses = () => ({
   PENDING: t('Ожидает решения'),
   APPROVED: t('Одобрен'),
-  REJECTED: t('Отклонён'),
+  REJECTED: t('Отклонен'),
   EXPIRED: t('Закрыт'),
 });
 const reasonNames = () => ({
   ORDER_SUBMITTED: t('Результат передан на проверку'),
-  ORDER_COMPLETED: t('Заказ завершён'),
-  ORDER_CANCELLED: t('Заказ отменён'),
-  TIME_EXPIRED: t('Предложенный срок истёк'),
+  ORDER_COMPLETED: t('Заказ завершен'),
+  ORDER_CANCELLED: t('Заказ отменен'),
+  TIME_EXPIRED: t('Предложенный срок истек'),
   DEADLINE_CHANGED: t('Исходный срок изменился'),
 });
 const reasonText = (value) => reasonNames()[value] ?? value;
@@ -573,7 +573,7 @@ function SanctionsHistory({ userId }) {
                         <span className="audit-item-title">{actionNames()[item.action_type]}</span>
                         {(item.action_type !== 'WARNING' || item.expires_at) && (
                           <span className="project-status audit-item-badge">
-                            {item.current ? t('Срок не истёк') : t('Не действует')}
+                            {item.current ? t('Срок не истек') : t('Не действует')}
                           </span>
                         )}
                       </span>
@@ -595,7 +595,7 @@ function SanctionsHistory({ userId }) {
                           <dt>{t('Конечный срок:')}</dt>
                           <dd>
                             {item.expires_at
-                              ? `${formatDate(item.expires_at)}${new Date(item.expires_at) <= new Date() ? t(' · Истёк') : ''}`
+                              ? `${formatDate(item.expires_at)}${new Date(item.expires_at) <= new Date() ? t(' · Истек') : ''}`
                               : t('Не указан')}
                           </dd>
                         </div>
@@ -670,7 +670,7 @@ function AdminUser({ id }) {
                       <dt>{t('Статус аккаунта:')}</dt>
                       <dd>
                         {user.deletedAt
-                          ? t('удалён')
+                          ? t('удален')
                           : user.status === 'BLOCKED'
                             ? t('заблокирован')
                             : user.role === 'ADMIN'
@@ -880,10 +880,10 @@ const eventNames = () => ({
   SUBMISSION_CREATED: t('Сдача результата'),
   REVISION_REQUESTED: t('Запрошена доработка'),
   ORDER_COMPLETED: t('Работа принята'),
-  ORDER_CANCELLED: t('Заказ отменён'),
+  ORDER_CANCELLED: t('Заказ отменен'),
   DEADLINE_REQUESTED: t('Запрошен новый срок'),
   DEADLINE_APPROVED: t('Срок одобрен'),
-  DEADLINE_REJECTED: t('Срок отклонён'),
+  DEADLINE_REJECTED: t('Срок отклонен'),
   DEADLINE_EXPIRED: t('Запрос закрыт'),
 });
 
@@ -1437,7 +1437,7 @@ function AdminComplaint({ id, user }) {
                           <dd>{formatDate(data.order.cancelledAt)}</dd>
                         </div>
                         <div>
-                          <dt>{t('Кем отменён:')}</dt>
+                          <dt>{t('Кем отменен:')}</dt>
                           <dd>
                             <UserLink
                               user={

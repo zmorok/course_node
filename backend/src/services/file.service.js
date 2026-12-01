@@ -43,7 +43,7 @@ export function createFileService({ repository, transaction, storage, logger = c
       return (await repository.listOwn(actor.id)).map(fileDto);
     },
 
-    // метод проверки и сохранения файла с удалением сохранённой копии при ошибке транзакции
+    // метод проверки и сохранения файла с удалением сохраненной копии при ошибке транзакции
     async upload(actor, input) {
       requireFileActor(actor);
 
@@ -116,7 +116,7 @@ export function createFileService({ repository, transaction, storage, logger = c
       return { file: fileDto(row), stream: object.stream };
     },
 
-    // метод удаления собственного файла, который не связан с сохранёнными данными
+    // метод удаления собственного файла, который не связан с сохраненными данными
     async remove(actor, id) {
       await transaction(async (transactionRepository) => {
         requireFileActor(await transactionRepository.lockActor(actor.id));
@@ -131,7 +131,7 @@ export function createFileService({ repository, transaction, storage, logger = c
           throw new AppError(
             409,
             'FILE_IN_USE',
-            'Файл связан с сохранёнными данными. Удалить его нельзя',
+            'Файл связан с сохраненными данными. Удалить его нельзя',
           );
         }
 

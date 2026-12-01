@@ -14,8 +14,8 @@ const getProjectStatusLabels = () => ({
   DRAFT: t('Черновик'),
   OPEN: t('Открыт'),
   IN_PROGRESS: t('В работе'),
-  COMPLETED: t('Завершён'),
-  CANCELLED: t('Отменён'),
+  COMPLETED: t('Завершен'),
+  CANCELLED: t('Отменен'),
 });
 const formatMoney = (value) =>
   value === null
@@ -433,7 +433,7 @@ export function ProjectDetailsPage({ projectId, user }) {
       setMessage(
         kind === 'publish'
           ? uiMessage('Проект опубликован в каталоге')
-          : uiMessage('Проект отменён'),
+          : uiMessage('Проект отменен'),
       );
     } catch (problem) {
       setError(problem);

@@ -214,7 +214,7 @@ export function ProfilePage({ user, onUserChange }) {
       setProfile(result.profile);
       setDraft(asForm(result.profile, isClient));
       setCurrentPassword('');
-      setMessage(uiMessage('Профиль сохранён'));
+      setMessage(uiMessage('Профиль сохранен'));
       onUserChange({
         ...user,
         email: result.profile.email,
@@ -567,7 +567,7 @@ export function ProfilePage({ user, onUserChange }) {
         </div>
         <aside
           className="profile-card profile-summary"
-          aria-label={t('Сохранённые данные профиля')}
+          aria-label={t('Сохраненные данные профиля')}
         >
           <ProfileIdentity profile={profile} showHeadline={isClient} showLocation={isClient}>
             <span className="role-badge">{isClient ? t('Клиент') : t('Администратор')}</span>

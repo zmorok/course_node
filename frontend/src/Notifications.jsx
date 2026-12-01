@@ -134,7 +134,7 @@ export function NotificationsPage() {
           <p className="profile-help">
             {remote.data
               ? t('Непрочитанных: {0}', [remote.data.unreadCount])
-              : t('Загружаем счётчик…')}
+              : t('Загружаем счетчик…')}
           </p>
           <button
             className="text-button"
@@ -155,7 +155,7 @@ export function NotificationsPage() {
             {!remote.data.total && (
               <div className="portfolio-empty">
                 <h2>
-                  {filter === 'unread' ? t('Всё прочитано') : t('Здесь пока нет уведомлений')}
+                  {filter === 'unread' ? t('Все прочитано') : t('Здесь пока нет уведомлений')}
                 </h2>
                 <p>{t('Новые события появятся здесь автоматически.')}</p>
               </div>

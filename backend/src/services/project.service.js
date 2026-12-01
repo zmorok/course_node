@@ -43,7 +43,7 @@ function toProjectDto(row, actor) {
   };
 }
 
-// проверка того, что заданный желаемый срок ещё не истёк
+// проверка того, что заданный желаемый срок еще не истек
 function requireFutureDeadline(value) {
   if (value && new Date(value).getTime() <= Date.now()) {
     throw new ValidationError([
@@ -374,7 +374,7 @@ export function createProjectService({ repository, transaction, fileService }) {
           const ids = await transactionRepository.files(id);
 
           if (ids.includes(fileId)) {
-            throw new AppError(409, 'FILE_IN_USE', 'Файл уже прикреплён к проекту');
+            throw new AppError(409, 'FILE_IN_USE', 'Файл уже прикреплен к проекту');
           }
 
           if (ids.length >= 8) {

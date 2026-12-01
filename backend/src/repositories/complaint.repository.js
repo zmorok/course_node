@@ -49,7 +49,7 @@ export function createComplaintRepository(database) {
     // метод получения жалобы текущего заявителя по конкретному заказу
     ownForOrder: (id, actorId) => own({ order_id: id, reporter_id: actorId }),
 
-    // метод получения жалобы по идентификатору и её заявителю
+    // метод получения жалобы по идентификатору и ее заявителю
     own: (id, actorId) => own({ id, reporter_id: actorId }),
 
     // метод получения жалоб заявителя по его режиму участия и статусу
@@ -103,7 +103,7 @@ export function createComplaintRepository(database) {
       });
     },
 
-    // метод удаления связей жалобы с её вложениями
+    // метод удаления связей жалобы с ее вложениями
     async detach(id) {
       await database.complaint_files.deleteMany({ where: { complaint_id: id } });
     },

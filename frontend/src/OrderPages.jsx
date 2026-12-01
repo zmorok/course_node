@@ -15,8 +15,8 @@ const statuses = () => ({
   IN_PROGRESS: t('В работе'),
   SUBMITTED: t('На проверке'),
   REVISION_REQUESTED: t('На доработке'),
-  COMPLETED: t('Завершён'),
-  CANCELLED: t('Отменён'),
+  COMPLETED: t('Завершен'),
+  CANCELLED: t('Отменен'),
 });
 const historyStatuses = ['COMPLETED', 'CANCELLED'];
 const active = ['IN_PROGRESS', 'SUBMITTED', 'REVISION_REQUESTED'];
@@ -58,7 +58,7 @@ function OrderBadges({ order }) {
     <div className="project-card-top">
       <StatusBadge status={order.status} labels={statuses()} />
       <span className="order-mode">{modeName(order.participantMode)}</span>
-      {order.isOverdue && <span className="order-overdue">{t('Срок истёк')}</span>}
+      {order.isOverdue && <span className="order-overdue">{t('Срок истек')}</span>}
     </div>
   );
 }
@@ -73,7 +73,7 @@ function OrderCard({ order }) {
           <span className="audit-item-title">{order.title}</span>
           <StatusBadge status={order.status} labels={statuses()} />
           {order.isOverdue && (
-            <span className="order-overdue audit-item-badge">{t('Срок истёк')}</span>
+            <span className="order-overdue audit-item-badge">{t('Срок истек')}</span>
           )}
         </span>
         <span className="audit-item-meta">
@@ -306,7 +306,7 @@ export function OrderListPage({ user }) {
                     : filtered
                       ? t('Выберите другой статус или покажите все заказы этого раздела.')
                       : scope === 'history'
-                        ? t('Здесь сохраняются завершённые и отменённые заказы.')
+                        ? t('Здесь сохраняются завершенные и отмененные заказы.')
                         : mode === 'customer'
                           ? t(
                               'Выберите исполнителя через отклик или приглашение, чтобы начать работу.',
@@ -426,7 +426,7 @@ export function OrderDetailsPage({ orderId, user }) {
   const messages = {
     IN_PROGRESS: t('Исполнитель выполняет согласованное задание.'),
     SUBMITTED: t('Результат передан заказчику на проверку.'),
-    REVISION_REQUESTED: t('Результат возвращён исполнителю на доработку.'),
+    REVISION_REQUESTED: t('Результат возвращен исполнителю на доработку.'),
     COMPLETED: t('Заказчик принял работу. Соглашение сохранено в истории.'),
     CANCELLED: t('Работа по заказу прекращена. Согласованные условия сохранены в истории.'),
   };
@@ -468,7 +468,7 @@ export function OrderDetailsPage({ orderId, user }) {
               <p className="public-description">{messages[order.status]}</p>
               {order.isOverdue && (
                 <p className="order-overdue-note">
-                  {t('Согласованный срок истёк. Заказ остаётся активным.')}
+                  {t('Согласованный срок истек. Заказ остается активным.')}
                 </p>
               )}
               {order.lastSubmission && (
@@ -515,7 +515,7 @@ export function OrderDetailsPage({ orderId, user }) {
                 <dd>{formatDate(order.createdAt)}</dd>
                 {order.completedAt && (
                   <>
-                    <dt>{t('Завершён')}</dt>
+                    <dt>{t('Завершен')}</dt>
                     <dd>{formatDate(order.completedAt)}</dd>
                   </>
                 )}

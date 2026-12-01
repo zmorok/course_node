@@ -8,8 +8,8 @@ const titles = () => ({
   ORDER_CREATED: t('Заказ создан'),
   SUBMISSION_CREATED: t('Результат передан на проверку'),
   REVISION_REQUESTED: t('Запрошена доработка'),
-  ORDER_COMPLETED: t('Работа принята, заказ завершён'),
-  ORDER_CANCELLED: t('Заказ отменён, проект снова открыт'),
+  ORDER_COMPLETED: t('Работа принята, заказ завершен'),
+  ORDER_CANCELLED: t('Заказ отменен, проект снова открыт'),
   DEADLINE_REQUESTED: t('Предложен новый срок'),
   DEADLINE_APPROVED: t('Новый срок согласован'),
   DEADLINE_REJECTED: t('Изменение срока отклонено'),
@@ -17,8 +17,8 @@ const titles = () => ({
 });
 const reasons = () => ({
   ORDER_SUBMITTED: t('Работа передана на проверку'),
-  ORDER_COMPLETED: t('Заказ завершён'),
-  ORDER_CANCELLED: t('Заказ отменён'),
+  ORDER_COMPLETED: t('Заказ завершен'),
+  ORDER_CANCELLED: t('Заказ отменен'),
   TIME_EXPIRED: t('Предложенная дата прошла'),
   DEADLINE_CHANGED: t('Исходный срок изменился'),
 });
@@ -108,7 +108,7 @@ export function OrderHistoryPanel({ order, onChange, section = 'all' }) {
       setReason('');
       await onChange();
       setPage(1);
-      setMessage(uiMessage('Заказ отменён. Соглашение и результаты сохранены в истории.'));
+      setMessage(uiMessage('Заказ отменен. Соглашение и результаты сохранены в истории.'));
     } catch (problem) {
       setError(
         saved
@@ -161,7 +161,7 @@ export function OrderHistoryPanel({ order, onChange, section = 'all' }) {
                   <legend>{t('Подтверждение отмены')}</legend>
                   <p className="profile-help">
                     {t(
-                      'Текущий заказ закроется. Для новой договорённости потребуется новый отклик или приглашение.',
+                      'Текущий заказ закроется. Для новой договоренности потребуется новый отклик или приглашение.',
                     )}
                   </p>
                   <div className="field">

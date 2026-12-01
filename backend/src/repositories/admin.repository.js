@@ -39,7 +39,7 @@ export function createAdminRepository(database) {
     complaints: createComplaintRepository(database),
     warnings: createWarningRepository(database),
 
-    // метод поиска неудалённых пользователей с фильтрами и пагинацией
+    // метод поиска неудаленных пользователей с фильтрами и пагинацией
     async users(query) {
       const now = await databaseNow(database),
         where = { deleted_at: null, role: query.role };
@@ -314,7 +314,7 @@ export function createAdminRepository(database) {
         orderBy: oldest,
       }),
 
-    // метод назначения администратора на жалобу и перевода её на рассмотрение
+    // метод назначения администратора на жалобу и перевода ее на рассмотрение
     async claim(id, actorId) {
       await database.complaints.updateMany({
         where: { id },
@@ -365,7 +365,7 @@ export function createAdminRepository(database) {
       });
     },
 
-    // метод отзыва всех ещё действующих сессий пользователя
+    // метод отзыва всех еще действующих сессий пользователя
     async revokeSessions(id) {
       await database.auth_sessions.updateMany({
         where: { user_id: id, revoked_at: null },
@@ -388,7 +388,7 @@ export function createAdminRepository(database) {
       });
     },
 
-    // метод сохранения уведомления о решении по жалобе или применённой санкции
+    // метод сохранения уведомления о решении по жалобе или примененной санкции
     async notify(recipientId, type, message, { complaintId = null, actionId = null } = {}) {
       await database.notifications.create({
         data: {

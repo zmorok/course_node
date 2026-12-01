@@ -16,7 +16,7 @@ export const english = {
   '+ Прикрепить файл': '+ Attach file',
   '+ Создать проект': '+ Create project',
   ', исполнитель': ', freelancer',
-  '. До одобрения заказчиком он остаётся прежним.':
+  '. До одобрения заказчиком он остается прежним.':
     '. It remains unchanged until the customer approves it.',
   '. Передана': '. Submitted',
   '. Разблокировка сохраняет прежние решения.': '. Unblocking preserves earlier decisions.',
@@ -55,8 +55,8 @@ export const english = {
   '· До {0}': '· Until {0}',
   '· Желаемый срок:': '· Desired deadline:',
   '· Зарегистрирован': '· Registered',
-  '· Изменён': '· Updated',
-  '· Истёк': '· Expired',
+  '· Изменен': '· Updated',
+  '· Истек': '· Expired',
   '· Объект:': '· Entity:',
   '· Отзывов:': '· Reviews:',
   '· Подана': '· Filed',
@@ -76,7 +76,7 @@ export const english = {
   'Аккаунт Workify': 'Workify account',
   'Аккаунт будет закрыт, сессии завершены, личные данные очищены. История заказов и аудита сохранится.':
     'The account will be closed, sessions revoked and personal details cleared. Orders and audit history will be preserved.',
-  'Аккаунт удалён. История работы сохранена.': 'Account deleted. Work history is preserved.',
+  'Аккаунт удален. История работы сохранена.': 'Account deleted. Work history is preserved.',
   'Активен': 'Active',
   'Активные': 'Active',
   'Активные заказы': 'Active orders',
@@ -89,9 +89,9 @@ export const english = {
     'Blocking ends active sessions. Any stricter existing restriction remains in effect.',
   'Блокировка снята.': 'Account unblocked.',
   'Блокировка:': 'Block:',
-  'Будет создан заказ между вами и заказчиком. Проект перейдёт в работу, остальные ожидающие предложения закроются.':
+  'Будет создан заказ между вами и заказчиком. Проект перейдет в работу, остальные ожидающие предложения закроются.':
     'An order between you and the customer will be created. The project will start and other pending offers will close.',
-  'Будет создан заказ, проект перейдёт в работу, остальные ожидающие предложения закроются.':
+  'Будет создан заказ, проект перейдет в работу, остальные ожидающие предложения закроются.':
     'An order will be created, the project will start and other pending offers will close.',
   'Будущая дата и время, отличные от текущего срока.':
     'A future date and time different from the current deadline.',
@@ -106,7 +106,7 @@ export const english = {
   'В каталог проектов': 'Project catalog',
   'В начало списка': 'Back to first page',
   'В работе': 'In progress',
-  'Ваш отзыв скрыт. Он не виден другим и не влияет на рейтинг. Восстановление вернёт ту же запись.':
+  'Ваш отзыв скрыт. Он не виден другим и не влияет на рейтинг. Восстановление вернет ту же запись.':
     'Your review is hidden. Others cannot see it and it does not affect ratings. Restoring it restores the same record.',
   'Ваш открытый проект': 'Your open project',
   'Ваш проект': 'Your project',
@@ -152,13 +152,13 @@ export const english = {
   'Все решения': 'All decisions',
   'Все статусы': 'All statuses',
   'Вся очередь': 'Entire queue',
-  'Всё прочитано': 'All caught up',
+  'Все прочитано': 'All caught up',
   'Вход': 'Sign in',
   'Вход в аккаунт': 'Account sign-in',
   'Входящие': 'Incoming',
   'Вы в Workify': 'Welcome to Workify',
   'Вы вышли из аккаунта': 'You have signed out',
-  'Вы ещё не подавали жалобу по этому заказу.':
+  'Вы еще не подавали жалобу по этому заказу.':
     'You have not filed a complaint about this order yet.',
   'Вы можете быть заказчиком и исполнителем. Заполните профиль и укажите свои навыки.':
     'You can be both a customer and a freelancer. Complete your profile and add your skills.',
@@ -191,7 +191,7 @@ export const english = {
   'Дата с': 'From date',
   'Действие сохранено, но карточку не удалось обновить. Обновите данные заказа.':
     'The action was saved, but the order could not be refreshed. Refresh the order details.',
-  'Действия с аккаунтами, проектами, договорённостями и решениями администратора.':
+  'Действия с аккаунтами, проектами, договоренностями и решениями администратора.':
     'Actions involving accounts, projects, agreements and administrative decisions.',
   'Действия с заказом': 'Order actions',
   'Действует до': 'Effective until',
@@ -212,7 +212,7 @@ export const english = {
   'Доказательства ·': 'Evidence ·',
   'Дополнительные данные': 'Additional data',
   'Доработка версии {0}': 'Revision of version {0}',
-  'Доступ администратора подтверждён': 'Administrator access confirmed',
+  'Доступ администратора подтвержден': 'Administrator access confirmed',
   'Доступ к аккаунту': 'Account access',
   'Доступ только администратору': 'Administrators only',
   'Доступны только вам. Прикрепите их к работе или удалите.':
@@ -221,8 +221,8 @@ export const english = {
   'Если оставить пустой, согласованная цена будет не указана.':
     'Leave blank if no price has been agreed.',
   'Есть запрос изменения срока до': 'A deadline change has been requested to',
-  'Ещё': 'More',
-  'Жалоб в этом разделе пока нет. Подать обращение можно в завершённом или отменённом заказе.':
+  'Еще': 'More',
+  'Жалоб в этом разделе пока нет. Подать обращение можно в завершенном или отмененном заказе.':
     'No complaints in this section yet. You can file one from a completed or cancelled order.',
   'Жалоба': 'Complaint',
   'Жалоба на участника:': 'Complaint about:',
@@ -236,8 +236,8 @@ export const english = {
   'Журнал аудита': 'Audit log',
   'Журнал доступен администратору': 'The audit log is available to administrators',
   'Заблокирован': 'Blocked',
-  'Завершён': 'Completed',
-  'Завершён:': 'Completed:',
+  'Завершен': 'Completed',
+  'Завершен:': 'Completed:',
   'Загружаем ваши открытые проекты…': 'Loading your open projects…',
   'Загружаем версии…': 'Loading versions…',
   'Загружаем данные…': 'Loading data…',
@@ -257,17 +257,17 @@ export const english = {
   'Загружаем профиль…': 'Loading profile…',
   'Загружаем рабочее пространство…': 'Loading workspace…',
   'Загружаем события…': 'Loading events…',
-  'Загружаем счётчик…': 'Loading count…',
+  'Загружаем счетчик…': 'Loading count…',
   'Загружаем форму…': 'Loading form…',
   'Загружаем…': 'Loading…',
   'Заказ': 'Order',
   'Заказ в работе': 'Order in progress',
-  'Заказ завершён': 'Order completed',
+  'Заказ завершен': 'Order completed',
   'Заказ и проект будут завершены. Решение сохранится в истории.':
     'The order and project will be completed. The decision will be saved in the history.',
-  'Заказ отменён': 'Order cancelled',
-  'Заказ отменён, проект снова открыт': 'Order cancelled, project reopened',
-  'Заказ отменён. Соглашение и результаты сохранены в истории.':
+  'Заказ отменен': 'Order cancelled',
+  'Заказ отменен, проект снова открыт': 'Order cancelled, project reopened',
+  'Заказ отменен. Соглашение и результаты сохранены в истории.':
     'Order cancelled. The agreement and results are preserved in the history.',
   'Заказ по принятому отклику': 'Order from accepted proposal',
   'Заказ по принятому приглашению': 'Order from accepted invitation',
@@ -298,7 +298,7 @@ export const english = {
   'Запрос закрыт': 'Request closed',
   'Запрос изменения срока': 'Deadline change request',
   'Запрос от': 'Request from',
-  'Запрос отклонён. Текущий срок сохранён.': 'Request rejected. The current deadline is unchanged.',
+  'Запрос отклонен. Текущий срок сохранен.': 'Request rejected. The current deadline is unchanged.',
   'Запрос срока закрыт': 'Deadline request closed',
   'Запрос срока отправлен. Текущий срок изменится после одобрения.':
     'Deadline request sent. The current deadline will change after approval.',
@@ -310,7 +310,7 @@ export const english = {
   'Здесь пока нет уведомлений': 'No notifications yet',
   'Здесь появятся ваши проекты, примеры работ и результаты.':
     'Your projects, work samples and results will appear here.',
-  'Здесь сохраняются завершённые и отменённые заказы.':
+  'Здесь сохраняются завершенные и отмененные заказы.':
     'Completed and cancelled orders are preserved here.',
   'Здесь только ваши обращения, ход рассмотрения и итоговое обоснование.':
     'Your complaints, review progress and decision details.',
@@ -390,7 +390,7 @@ export const english = {
   'Клиент заблокирован': 'Client is blocked',
   'Код действия': 'Action code',
   'Код:': 'Code:',
-  'Комментарий к приёмке (необязательно)': 'Acceptance comment (optional)',
+  'Комментарий к приемке (необязательно)': 'Acceptance comment (optional)',
   'Комментарий к результату': 'Result comment',
   'Комментарий к решению (необязательно)': 'Decision comment (optional)',
   'Конечный срок не указан': 'No end date specified',
@@ -559,12 +559,12 @@ export const english = {
     'Review restored and included in the rating again.',
   'Отзыв и оценка видны в публичном профиле получателя. Условия и файлы заказа остаются приватными.':
     "The review and rating appear on the recipient's public profile. Order terms and files remain private.",
-  'Отзыв обновлён.': 'Review updated.',
+  'Отзыв обновлен.': 'Review updated.',
   'Отзыв опубликован.': 'Review published.',
   'Отзыв сессии': 'Session revoked',
   'Отзыв скрыт. Его можно восстановить.': 'Review hidden. You can restore it.',
   'Отзывов в этом контексте пока нет.': 'No reviews in this context yet.',
-  'Отзывов в этом разделе пока нет. Откройте завершённый или отменённый заказ, чтобы оставить отзыв второй стороне.':
+  'Отзывов в этом разделе пока нет. Откройте завершенный или отмененный заказ, чтобы оставить отзыв второй стороне.':
     'No reviews here yet. Open a completed or cancelled order to review the other party.',
   'Отзывов:': 'Reviews:',
   'Отзывы': 'Reviews',
@@ -576,7 +576,7 @@ export const english = {
   'Отказался исполнитель': 'Freelancer declined',
   'Отказаться от заказа': 'Decline order',
   'Отклик': 'Proposal',
-  'Отклик отклонён.': 'Proposal rejected.',
+  'Отклик отклонен.': 'Proposal rejected.',
   'Отклик отозван.': 'Proposal withdrawn.',
   'Отклик отозван. Можно отправить новое предложение.':
     'Proposal withdrawn. You can submit a new offer.',
@@ -599,8 +599,8 @@ export const english = {
   'Отклонить жалобу': 'Reject complaint',
   'Отклонить приглашение': 'Decline invitation',
   'Отклонить срок': 'Reject deadline',
-  'Отклонён': 'Rejected',
-  'Отклонён заказчиком': 'Rejected by customer',
+  'Отклонен': 'Rejected',
+  'Отклонен заказчиком': 'Rejected by customer',
   'Откройте профиль исполнителя в каталоге, чтобы предложить ему этот проект.':
     "Open a freelancer's profile in the catalog to offer this project.",
   'Открыт': 'Open',
@@ -632,8 +632,8 @@ export const english = {
   'Отменить решение': 'Cancel decision',
   'Отменить сдачу': 'Cancel submission',
   'Отменяем…': 'Cancelling…',
-  'Отменён': 'Cancelled',
-  'Отменён:': 'Cancelled:',
+  'Отменен': 'Cancelled',
+  'Отменен:': 'Cancelled:',
   'Отметить прочитанным': 'Mark as read',
   'Отметка прочтения сохранена': 'Read status saved',
   'Отметка сохранена. Обновите список, когда связь восстановится.':
@@ -660,7 +660,7 @@ export const english = {
   'Очередь жалоб': 'Complaint queue',
   'Пароли не совпадают': 'Passwords do not match',
   'Пароль': 'Password',
-  'Пароль изменён. Войдите с новым паролем.': 'Password changed. Sign in with your new password.',
+  'Пароль изменен. Войдите с новым паролем.': 'Password changed. Sign in with your new password.',
   'Первая страница': 'First page',
   'Первоначальный срок': 'Initial deadline',
   'Первоначальный срок:': 'Initial deadline:',
@@ -701,7 +701,7 @@ export const english = {
   'Подтвердить отклонение': 'Confirm rejection',
   'Подтвердить отмену': 'Confirm cancellation',
   'Подтвердить отмену заказа': 'Confirm order cancellation',
-  'Подтвердить приёмку': 'Confirm acceptance',
+  'Подтвердить приемку': 'Confirm acceptance',
   'Подтвердить разблокировку': 'Confirm unblocking',
   'Подтвердить решение': 'Confirm decision',
   'Подтвердить скрытие': 'Confirm hiding',
@@ -727,11 +727,11 @@ export const english = {
     'Try changing filters or returning to the first page.',
   'Портфолио': 'Portfolio',
   'Порядок': 'Sort order',
-  'После завершения или отмены можно подать одну жалобу на вторую сторону. До начала рассмотрения её можно изменить или удалить. Жалобы другого участника здесь не отображаются.':
+  'После завершения или отмены можно подать одну жалобу на вторую сторону. До начала рассмотрения ее можно изменить или удалить. Жалобы другого участника здесь не отображаются.':
     "After completion or cancellation, you can file one complaint about the other party. You may edit or delete it before review starts. Other participants' complaints are not shown here.",
-  'После завершённого заказа': 'After a completed order',
+  'После завершенного заказа': 'After a completed order',
   'После изменения': 'After change',
-  'После отменённого заказа': 'After a cancelled order',
+  'После отмененного заказа': 'After a cancelled order',
   'После отправки содержимое версии изменить нельзя. Отмена формы оставит загруженные файлы в вашем личном списке файлов.':
     'Submitted versions cannot be changed. Cancelling the form leaves uploaded files in your personal files.',
   'После редактирования отзыв останется скрытым до восстановления.':
@@ -747,19 +747,19 @@ export const english = {
   'Предлагаемый срок': 'Offered deadline',
   'Предложен новый срок': 'New deadline proposed',
   'Предложение начать вместе': 'An offer to work together',
-  'Предложения и договорённости': 'Offers and agreements',
+  'Предложения и договоренности': 'Offers and agreements',
   'Предложения, принятые решения и зафиксированные условия заказа.':
     'Offers, decisions and agreed order terms.',
   'Предложенная дата прошла': 'Proposed date has passed',
   'Предложенная дата уже прошла': 'The proposed date has already passed',
   'Предложенная цена': 'Offered price',
   'Предложенный срок': 'Offered deadline',
-  'Предложенный срок истёк': 'Offered deadline expired',
-  'Предложенный срок работы истёк': 'Offered work deadline expired',
+  'Предложенный срок истек': 'Offered deadline expired',
+  'Предложенный срок работы истек': 'Offered work deadline expired',
   'Предложите совместную работу': 'Offer to work together',
   'Предложите специалисту задание, цену и срок. Заказ появится после принятия приглашения исполнителем.':
     'Offer this freelancer a task, price and deadline. An order is created after the freelancer accepts the invitation.',
-  'Предложите цену и срок выполнения. Отправка отклика не создаёт заказ.':
+  'Предложите цену и срок выполнения. Отправка отклика не создает заказ.':
     'Offer your price and deadline. Sending a proposal does not create an order.',
   'Предложить новый срок': 'Propose new deadline',
   'Предупреждение': 'Warning',
@@ -813,7 +813,7 @@ export const english = {
   'Причина отмены проекта': 'Project cancellation reason',
   'Причина разблокировки': 'Unblocking reason',
   'Причина удаления': 'Deletion reason',
-  'Приёмка результата': 'Result accepted',
+  'Приемка результата': 'Result accepted',
   'Проверить доступ администратора': 'Check administrator access',
   'Проверить подключение': 'Check connection',
   'Проверить состояние и продолжить': 'Check status and continue',
@@ -823,33 +823,33 @@ export const english = {
   'Продолжить работу': 'Continue working',
   'Проект': 'Project',
   'Проект опубликован в каталоге': 'Project published in the catalog',
-  'Проект останется в вашей истории и уйдёт из каталога.':
+  'Проект останется в вашей истории и уйдет из каталога.':
     'The project will remain in your history and leave the catalog.',
-  'Проект отменён': 'Project cancelled',
+  'Проект отменен': 'Project cancelled',
   'Проекты и результаты, которыми поделился пользователь.':
     'Projects and results shared by this user.',
   'Проекты не найдены': 'No projects found',
   'Профиль аккаунта': 'Account profile',
   'Профиль и приглашение в проект ↗': 'Profile and project invitation ↗',
   'Профиль клиента': 'Client profile',
-  'Профиль сохранён': 'Profile saved',
+  'Профиль сохранен': 'Profile saved',
   'Прочитанные': 'Read',
   'Прочитано': 'Read',
   'Прочитать все': 'Mark all as read',
   'Публикация проекта': 'Project published',
   'Публичных отзывов по этому заказу пока нет.': 'No public reviews for this order yet.',
   'Пустое поле означает, что цена не указана.': 'A blank field means no price is specified.',
-  'Работа в процессе и история договорённостей – в двух режимах одного аккаунта.':
+  'Работа в процессе и история договоренностей – в двух режимах одного аккаунта.':
     'Work in progress and agreement history, in both roles of one account.',
   'Работа глазами участников': "Work through participants' eyes",
-  'Работа и её вложения удалены': 'Work and its attachments deleted',
+  'Работа и ее вложения удалены': 'Work and its attachments deleted',
   'Работа начинается здесь': 'Work starts here',
   'Работа передана на проверку': 'Work submitted for review',
   'Работа по заказу прекращена. Согласованные условия сохранены в истории.':
     'Work on the order has stopped. Agreed terms are preserved in history.',
   'Работа принята': 'Work accepted',
   'Работа принята без дополнительных замечаний.': 'Work accepted without additional feedback.',
-  'Работа принята, заказ завершён': 'Work accepted, order completed',
+  'Работа принята, заказ завершен': 'Work accepted, order completed',
   'Работа сохранена': 'Work saved',
   'Разблокировать': 'Unblock',
   'Разблокировка': 'Unblocking',
@@ -858,7 +858,7 @@ export const english = {
   'Разделы администратора': 'Administration sections',
   'Разобрать жалобу ↗': 'Review complaint ↗',
   'Ранее загруженные файлы ·': 'Previously uploaded files ·',
-  'Расскажите о своих работах. Сохранённые работы и вложения видны всем в публичном профиле.':
+  'Расскажите о своих работах. Сохраненные работы и вложения видны всем в публичном профиле.':
     'Share your work. Saved work and attachments are visible on your public profile.',
   'Расскажите о себе и выберите навыки для будущих проектов.':
     'Tell people about yourself and choose skills for future projects.',
@@ -875,14 +875,14 @@ export const english = {
   'Редактировать проект': 'Edit project',
   'Режим заказчика или исполнителя определяется участием в конкретном заказе.':
     'Your customer or freelancer role depends on your participation in each order.',
-  'Результат возвращён исполнителю на доработку.':
+  'Результат возвращен исполнителю на доработку.':
     'The result was returned to the freelancer for revision.',
   'Результат на проверке': 'Result under review',
   'Результат передан заказчику на проверку.': 'Result submitted to customer for review.',
   'Результат передан на проверку': 'Result submitted for review',
   'Результат принят. Заказ и проект завершены.':
     'Result accepted. The order and project are completed.',
-  'Результаты ещё не переданы на проверку.': 'No results have been submitted for review yet.',
+  'Результаты еще не переданы на проверку.': 'No results have been submitted for review yet.',
   'Результаты работы': 'Work results',
   'Решение по жалобе': 'Complaint decision',
   'Решение с санкциями': 'Decision with sanctions',
@@ -932,7 +932,7 @@ export const english = {
   'Согласованные условия заказа': 'Agreed order terms',
   'Согласованный заказ:': 'Agreed order:',
   'Согласованный срок': 'Agreed deadline',
-  'Согласованный срок истёк. Заказ остаётся активным.':
+  'Согласованный срок истек. Заказ остается активным.':
     'The agreed deadline has passed. The order remains active.',
   'Согласованный срок останется прежним.': 'The agreed deadline will remain unchanged.',
   'Согласовать новый срок?': 'Agree to the new deadline?',
@@ -960,20 +960,20 @@ export const english = {
   'Сохранить работу': 'Save work',
   'Сохранить черновик': 'Save draft',
   'Сохраняем…': 'Saving…',
-  'Сохранённые данные профиля': 'Saved profile details',
+  'Сохраненные данные профиля': 'Saved profile details',
   'Специализация': 'Specialization',
   'Специалист пока не добавил описание.': 'This freelancer has not added a description yet.',
   'Списки приглашений': 'Invitation lists',
   'Срок выполнения работы': 'Work deadline',
   'Срок изменится с {0} на {1}.': 'The deadline will change from {0} to {1}.',
-  'Срок истёк': 'Expired',
-  'Срок истёк. Для начала работы потребуется новое приглашение.':
+  'Срок истек': 'Expired',
+  'Срок истек. Для начала работы потребуется новое приглашение.':
     'Expired. A new invitation is needed to start work.',
-  'Срок не истёк': 'Not expired',
+  'Срок не истек': 'Not expired',
   'Срок одобрен': 'Deadline approved',
   'Срок ответа': 'Response deadline',
-  'Срок ответа истёк': 'Response deadline expired',
-  'Срок отклонён': 'Deadline rejected',
+  'Срок ответа истек': 'Response deadline expired',
+  'Срок отклонен': 'Deadline rejected',
   'Срок по согласию сторон': 'Deadline agreed by both parties',
   'Срок предупреждения (необязательно)': 'Warning expiry (optional)',
   'Срок работы': 'Work deadline',
@@ -1000,11 +1000,11 @@ export const english = {
   'Страницы публичных отзывов': 'Public review pages',
   'Страницы событий заказа': 'Order event pages',
   'Страницы списка': 'List pages',
-  'Так ваши сохранённые данные увидят другие пользователи.':
+  'Так ваши сохраненные данные увидят другие пользователи.':
     'This is how other users see your saved profile.',
   'Текст отзыва': 'Review text',
   'Текущее состояние проекта': 'Current project status',
-  'Текущий заказ закроется. Для новой договорённости потребуется новый отклик или приглашение.':
+  'Текущий заказ закроется. Для новой договоренности потребуется новый отклик или приглашение.':
     'The current order will close. A new agreement requires a new proposal or invitation.',
   'Текущий пароль': 'Current password',
   'Текущий пароль для смены email': 'Current password to change email',
@@ -1013,7 +1013,7 @@ export const english = {
   'Телефон': 'Phone',
   'Тип объекта': 'Entity type',
   'Тип решения': 'Decision type',
-  'Тёмная тема': 'Dark theme',
+  'Темная тема': 'Dark theme',
   'У вас пока нет предупреждений или ограничений.': 'You have no warnings or restrictions yet.',
   'Убранные вложения удалятся после сохранения.':
     'Removed attachments will be deleted after saving.',
@@ -1027,7 +1027,7 @@ export const english = {
   'Удаление черновика': 'Draft deleted',
   'Удалить аватар': 'Delete avatar',
   'Удалить жалобу': 'Delete complaint',
-  'Удалить новую жалобу и её доказательства?': 'Delete this new complaint and its evidence?',
+  'Удалить новую жалобу и ее доказательства?': 'Delete this new complaint and its evidence?',
   'Удалить пользователя': 'Delete user',
   'Удалить работу': 'Delete work',
   'Удалить работу и вложения?': 'Delete this work and its attachments?',
@@ -1106,7 +1106,7 @@ Object.assign(english, {
     'Add a description and category before publishing',
   'Для смены email нужен текущий пароль': 'Changing email requires the current password',
   'Добавьте хотя бы один файл или ссылку на результат': 'Add at least one result file or link',
-  'Доступ запрещён': 'Access denied',
+  'Доступ запрещен': 'Access denied',
   'Жалоба доступна после завершения или отмены заказа':
     'A complaint can be filed after completion or cancellation',
   'Жалоба не найдена': 'Complaint not found',
@@ -1117,7 +1117,7 @@ Object.assign(english, {
     'The customer is currently unavailable for assignment',
   'Запрос изменения срока больше не актуален': 'This deadline change request is no longer current',
   'Запрос изменения срока не найден': 'Deadline change request not found',
-  'Запрос отклонён. Обновите страницу': 'Request rejected. Refresh the page',
+  'Запрос отклонен. Обновите страницу': 'Request rejected. Refresh the page',
   'Запрос срока рассматривает заказчик': 'The customer reviews deadline requests',
   'Запрос срока уже рассмотрен или закрыт':
     'This deadline request has already been decided or closed',
@@ -1179,7 +1179,7 @@ Object.assign(english, {
   'Поле не поддерживается': 'Unsupported field',
   'Пользователь не найден': 'User not found',
   'Превышен размер запроса': 'Request size exceeded',
-  'Предложенный срок истёк. Нужен новый отклик':
+  'Предложенный срок истек. Нужен новый отклик':
     'The offered deadline expired. Submit a new proposal',
   'Предложите срок в будущем': 'Propose a future deadline',
   'Приглашение не найдено': 'Invitation not found',
@@ -1243,12 +1243,12 @@ Object.assign(english, {
   'Файл временно недоступен': 'File temporarily unavailable',
   'Файл должен содержать корректный JSON': 'The file must contain valid JSON',
   'Файл не найден': 'File not found',
-  'Файл связан с сохранёнными данными. Удалить его нельзя':
+  'Файл связан с сохраненными данными. Удалить его нельзя':
     'This file is attached to saved data and cannot be deleted',
   'Файл уже используется': 'This file is already in use',
   'Файл уже используется. Загрузите отдельную копию':
     'This file is already in use. Upload a separate copy',
-  'Файл уже прикреплён к проекту': 'This file is already attached to the project',
+  'Файл уже прикреплен к проекту': 'This file is already attached to the project',
   'Файлы не должны повторяться': 'Files must not repeat',
   'Этот исполнитель уже получил ожидающее приглашение на проект':
     'This freelancer already has a pending invitation to the project',
@@ -1388,7 +1388,7 @@ Object.assign(english, {
   '– как исполнитель': '– as freelancer',
   активен: 'active',
   заблокирован: 'blocked',
-  удалён: 'deleted',
+  удален: 'deleted',
   администратор: 'administrator',
   Наказание: 'Penalty',
   'Применить наказание': 'Apply penalty',
@@ -1411,7 +1411,7 @@ Object.assign(english, {
   'Стоимость:': 'Budget:',
   'Дата завершения:': 'Completed at:',
   'Дата отмены:': 'Cancelled at:',
-  'Кем отменён:': 'Cancelled by:',
+  'Кем отменен:': 'Cancelled by:',
   'Причина:': 'Reason:',
   'Вложения заказа:': 'Order attachments:',
   'Предложенный срок:': 'Proposed deadline:',

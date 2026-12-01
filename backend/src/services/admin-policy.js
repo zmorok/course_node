@@ -14,6 +14,6 @@ export function requireAdmin(actor) {
   }
 
   if (actor.role !== 'ADMIN') {
-    throw new AppError(403, 'FORBIDDEN', 'Доступ запрещён');
+    throw new AppError(403, 'FORBIDDEN', 'Доступ запрещен');
   }
 }

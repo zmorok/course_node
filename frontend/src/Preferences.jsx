@@ -34,8 +34,8 @@ export function Preferences() {
       <button
         type="button"
         className="icon-button"
-        aria-label={theme === 'dark' ? t('Светлая тема') : t('Тёмная тема')}
-        title={theme === 'dark' ? t('Светлая тема') : t('Тёмная тема')}
+        aria-label={theme === 'dark' ? t('Светлая тема') : t('Темная тема')}
+        title={theme === 'dark' ? t('Светлая тема') : t('Темная тема')}
         aria-pressed={theme === 'dark'}
         onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
       >

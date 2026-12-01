@@ -31,7 +31,7 @@ export const roleMiddleware =
     }
 
     if (!roles.includes(request.user.role)) {
-      return next(new AppError(403, 'FORBIDDEN', 'Доступ запрещён'));
+      return next(new AppError(403, 'FORBIDDEN', 'Доступ запрещен'));
     }
 
     next();
@@ -43,7 +43,7 @@ export function authCsrf(request, _response, next) {
     request.get('X-Workify-Client') !== 'browser' ||
     request.get('Sec-Fetch-Site') === 'cross-site'
   ) {
-    return next(new AppError(403, 'CSRF_REJECTED', 'Запрос отклонён. Обновите страницу'));
+    return next(new AppError(403, 'CSRF_REJECTED', 'Запрос отклонен. Обновите страницу'));
   }
 
   next();

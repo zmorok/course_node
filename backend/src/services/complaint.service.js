@@ -24,7 +24,7 @@ const toComplaintDto = (row) => ({
 });
 
 export function createComplaintService({ repository, transaction, fileService }) {
-  // изменение или удаление собственной жалобы до начала её рассмотрения
+  // изменение или удаление собственной жалобы до начала ее рассмотрения
   async function changeOwnComplaint(actor, id, input) {
     requireFileActor(actor);
 
@@ -123,7 +123,7 @@ export function createComplaintService({ repository, transaction, fileService })
       };
     },
 
-    // метод подачи жалобы на вторую сторону завершённого или отменённого заказа
+    // метод подачи жалобы на вторую сторону завершенного или отмененного заказа
     async create(actor, id, input) {
       requireFileActor(actor);
 

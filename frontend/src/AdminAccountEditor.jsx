@@ -72,7 +72,7 @@ export function AdminAccountEditor({
   }
 
   if (user?.deletedAt) {
-    return <p className="profile-help">{t('Аккаунт удалён. История работы сохранена.')}</p>;
+    return <p className="profile-help">{t('Аккаунт удален. История работы сохранена.')}</p>;
   }
 
   async function save(event) {

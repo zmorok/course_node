@@ -9,7 +9,7 @@ export async function recordProposalChange(repository, row, actorId, status, rea
     'PROPOSAL_STATUS_CHANGED',
     row.project_id,
     row.id,
-    'Статус вашего отклика изменён',
+    'Статус вашего отклика изменен',
     { status, reason },
   );
 

@@ -156,7 +156,7 @@ export function createReviewService({ repository, transaction }) {
   }
 
   return {
-    // метод создания отзыва о второй стороне завершённого или отменённого заказа
+    // метод создания отзыва о второй стороне завершенного или отмененного заказа
     async create(actor, orderId, input) {
       requireFileActor(actor);
 

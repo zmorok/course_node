@@ -27,7 +27,7 @@ export function createFileRepository(database) {
       return database.users.findUnique({ where: { id } });
     },
 
-    // метод подсчёта собственных файлов, не помеченных на удаление
+    // метод подсчета собственных файлов, не помеченных на удаление
     countOwn: (id) => database.stored_files.count({ where: { uploaded_by: id, deleted_at: null } }),
 
     // метод сохранения метаданных файла и внутреннего ключа его хранения
@@ -43,7 +43,7 @@ export function createFileRepository(database) {
         },
       }),
 
-    // метод получения собственных файлов с признаком использования в сохранённых данных
+    // метод получения собственных файлов с признаком использования в сохраненных данных
     async listOwn(actorId) {
       const [rows, used] = await Promise.all([
         database.stored_files.findMany({
@@ -82,7 +82,7 @@ export function createFileRepository(database) {
       );
     },
 
-    // метод получения файла с учётом владельца, публичных связей и доступа администратора
+    // метод получения файла с учетом владельца, публичных связей и доступа администратора
     async findReadable(id, actorId) {
       const now = await databaseNow(database);
       const client = { role: 'CLIENT', ...activeUser(now) };
@@ -124,7 +124,7 @@ export function createFileRepository(database) {
       );
     },
 
-    // метод пометки на удаление только файлов без связей с сохранёнными данными
+    // метод пометки на удаление только файлов без связей с сохраненными данными
     async markUnusedDeleted(ids) {
       await database.stored_files.updateMany({
         where: { id: { in: ids }, deleted_at: null, NOT: usedWhere },

@@ -305,7 +305,7 @@ test('password changes end the session and show the login notice without loading
   await page.getByRole('button', { name: 'Изменить пароль', exact: true }).click();
   await expect(page).toHaveURL(/\/\?passwordChanged=1$/);
   await expect(
-    page.getByText('Пароль изменён. Войдите с новым паролем.', { exact: true }),
+    page.getByText('Пароль изменен. Войдите с новым паролем.', { exact: true }),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Войти', exact: true })).toBeEnabled();
   expect(app.documents).toHaveLength(1);

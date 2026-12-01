@@ -157,7 +157,7 @@ export function createOrderWorkRepository(database) {
       });
     },
 
-    // метод изменения срока заказа, если исходный срок совпадает и новый ещё не истёк
+    // метод изменения срока заказа, если исходный срок совпадает и новый еще не истек
     async changeDeadline(orderId, requestId) {
       const [order, request, now] = await Promise.all([
         database.orders.findUnique({

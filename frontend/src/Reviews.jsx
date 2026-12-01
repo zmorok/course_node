@@ -74,7 +74,7 @@ function ReviewCard({ review, compact = false, publicProfile = false, showRecipi
             {formatDate(review.createdAt)}
             {review.updatedAt !== review.createdAt && (
               <>
-                {t(' · Изменён ')}
+                {t(' · Изменен ')}
                 {formatDate(review.updatedAt)}
               </>
             )}
@@ -283,7 +283,7 @@ export function OrderReviews({ order }) {
             <>
               <p className="profile-help">
                 {t(
-                  'Ваш отзыв скрыт. Он не виден другим и не влияет на рейтинг. Восстановление вернёт ту же запись.',
+                  'Ваш отзыв скрыт. Он не виден другим и не влияет на рейтинг. Восстановление вернет ту же запись.',
                 )}
               </p>
               <ReviewCard review={data.ownReview} />
@@ -386,7 +386,7 @@ export function OrderReviews({ order }) {
                     text: draft.text,
                     fileIds: (draft.files ?? []).map((file) => file.id),
                   },
-                  data.ownReview ? t('Отзыв обновлён.') : t('Отзыв опубликован.'),
+                  data.ownReview ? t('Отзыв обновлен.') : t('Отзыв опубликован.'),
                 );
               }}
             >
@@ -702,7 +702,7 @@ export function MyReviewsPage({ user }) {
           {!data.items.length && (
             <p className="portfolio-empty">
               {t(
-                'Отзывов в этом разделе пока нет. Откройте завершённый или отменённый заказ, чтобы оставить отзыв второй стороне.',
+                'Отзывов в этом разделе пока нет. Откройте завершенный или отмененный заказ, чтобы оставить отзыв второй стороне.',
               )}
             </p>
           )}

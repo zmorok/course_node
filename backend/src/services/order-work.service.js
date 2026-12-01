@@ -49,8 +49,8 @@ async function recordOrderEvent(
   const messages = {
     SUBMISSION_CREATED: 'Исполнитель сдал новую версию результата',
     REVISION_REQUESTED: 'Заказчик запросил доработку результата',
-    ORDER_COMPLETED: 'Заказчик принял результат. Заказ завершён',
-    ORDER_CANCELLED: 'Заказ отменён с указанием причины. Проект снова открыт',
+    ORDER_COMPLETED: 'Заказчик принял результат. Заказ завершен',
+    ORDER_CANCELLED: 'Заказ отменен с указанием причины. Проект снова открыт',
     DEADLINE_REQUESTED: 'Исполнитель предложил изменить срок',
     DEADLINE_APPROVED: 'Заказчик одобрил новый срок',
     DEADLINE_REJECTED: 'Заказчик отклонил изменение срока',

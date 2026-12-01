@@ -27,7 +27,7 @@ export function createAuthRepository(database) {
       });
     },
 
-    // метод получения аккаунта с профилем по email без учёта регистра
+    // метод получения аккаунта с профилем по email без учета регистра
     async findByEmail(email) {
       return publicUser(
         await database.users.findFirst({
@@ -127,7 +127,7 @@ export function createAuthRepository(database) {
       });
     },
 
-    // метод отзыва сессии с сохранением даты её первого отзыва
+    // метод отзыва сессии с сохранением даты ее первого отзыва
     async revokeSession(id) {
       await database.auth_sessions.updateMany({
         where: { id, revoked_at: null },
@@ -135,7 +135,7 @@ export function createAuthRepository(database) {
       });
     },
 
-    // метод поиска сессии по хешу токена обновления и её отзыва
+    // метод поиска сессии по хешу токена обновления и ее отзыва
     async revokeByRefreshToken(tokenHash) {
       const token = await database.auth_refresh_tokens.findUnique({
         where: { token_hash: tokenHash },

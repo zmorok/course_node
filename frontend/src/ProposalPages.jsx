@@ -9,16 +9,16 @@ import { Icon } from './Icon.jsx';
 const getProposalStatusLabels = () => ({
   PENDING: t('Ожидает решения'),
   ACCEPTED: t('Принят'),
-  REJECTED: t('Отклонён'),
+  REJECTED: t('Отклонен'),
   WITHDRAWN: t('Отозван'),
 });
 const reasons = () => ({
   AUTHOR_WITHDRAWN: t('Отозван исполнителем'),
-  CUSTOMER_REJECTED: t('Отклонён заказчиком'),
+  CUSTOMER_REJECTED: t('Отклонен заказчиком'),
   TERMS_CHANGED: t('Условия проекта изменились'),
-  PROJECT_CANCELLED: t('Проект отменён'),
+  PROJECT_CANCELLED: t('Проект отменен'),
   OTHER_SOURCE_ACCEPTED: t('Выбран другой исполнитель'),
-  TERMS_EXPIRED: t('Предложенный срок истёк'),
+  TERMS_EXPIRED: t('Предложенный срок истек'),
 });
 const formatPrice = (value) =>
   value === null
@@ -45,8 +45,8 @@ export function Agreement({ order }) {
             IN_PROGRESS: t('Заказ в работе'),
             SUBMITTED: t('Результат на проверке'),
             REVISION_REQUESTED: t('Ожидается доработка'),
-            COMPLETED: t('Заказ завершён'),
-            CANCELLED: t('Заказ отменён'),
+            COMPLETED: t('Заказ завершен'),
+            CANCELLED: t('Заказ отменен'),
           }[order.status]
         }
       </p>
@@ -115,7 +115,7 @@ function ProposalCard({ proposal, onChange, compact = false, titleMode = 'projec
   };
 
   const statusLabel = proposal.expired
-    ? t('Срок истёк')
+    ? t('Срок истек')
     : getProposalStatusLabels()[proposal.status];
 
   const onProjectPage = titleMode === 'freelancer';
@@ -227,7 +227,7 @@ function ProposalCard({ proposal, onChange, compact = false, titleMode = 'projec
                 </p>
                 <p>
                   {t(
-                    'Будет создан заказ, проект перейдёт в работу, остальные ожидающие предложения закроются.',
+                    'Будет создан заказ, проект перейдет в работу, остальные ожидающие предложения закроются.',
                   )}
                 </p>
               </>
@@ -418,7 +418,7 @@ function ProposalList({
             ? t('Отклик принят. Заказ создан, проект в работе.')
             : completed.status === 'WITHDRAWN'
               ? t('Отклик отозван.')
-              : t('Отклик отклонён.')}
+              : t('Отклик отклонен.')}
         </p>
       )}
       {completed?.order && (loading || !data?.items.some((item) => item.id === completed.id)) && (

@@ -77,7 +77,7 @@ export function createProposalRepository(database) {
       });
     },
 
-    // метод отклонения ожидающих откликов с истёкшим предложенным сроком
+    // метод отклонения ожидающих откликов с истекшим предложенным сроком
     async expire(projectId) {
       const now = await databaseNow(database);
 

@@ -123,7 +123,7 @@ export function createProjectRepository(database) {
       return plain(await database.projects.findFirst({ where: { id, customer_id: actorId } }));
     },
 
-    // метод подсчёта всех проектов текущего заказчика
+    // метод подсчета всех проектов текущего заказчика
     countOwn: (actorId) => database.projects.count({ where: { customer_id: actorId } }),
 
     // метод проверки категории и навыков с блокировкой записей справочников
@@ -218,13 +218,13 @@ export function createProjectRepository(database) {
           event_type: kind === 'proposal' ? 'PROPOSAL_STATUS_CHANGED' : 'INVITATION_STATUS_CHANGED',
           project_id: projectId,
           [kind === 'proposal' ? 'proposal_id' : 'invitation_id']: sourceId,
-          message: 'Предложение закрыто: условия проекта изменились или проект отменён',
+          message: 'Предложение закрыто: условия проекта изменились или проект отменен',
           metadata: { status, reason },
         },
       });
     },
 
-    // метод проверки наличия активного или завершённого заказа по проекту
+    // метод проверки наличия активного или завершенного заказа по проекту
     async blockingOrder(id) {
       return Boolean(
         await database.orders.findFirst({

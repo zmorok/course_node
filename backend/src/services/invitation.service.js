@@ -35,7 +35,7 @@ export function createInvitationService({ repository, transaction, assignmentSer
     return rows.map((row) => row.id);
   }
 
-  // выполнение транзакции с обработкой конфликта и ошибки после её фиксации
+  // выполнение транзакции с обработкой конфликта и ошибки после ее фиксации
   async function runInvitationTransaction(operation) {
     try {
       const result = await transaction(operation);

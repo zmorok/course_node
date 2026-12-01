@@ -117,7 +117,7 @@ function ComplaintActions({ complaint, onSaved }) {
       )}
       {confirm && (
         <div>
-          <p>{t('Удалить новую жалобу и её доказательства?')}</p>
+          <p>{t('Удалить новую жалобу и ее доказательства?')}</p>
           <button disabled={busy} onClick={remove}>
             {t('Подтвердить удаление')}
           </button>
@@ -435,7 +435,7 @@ export function OrderComplaint({ order }) {
         </>
       ) : (
         <>
-          <p className="profile-help">{t('Вы ещё не подавали жалобу по этому заказу.')}</p>
+          <p className="profile-help">{t('Вы еще не подавали жалобу по этому заказу.')}</p>
           {data.canComplain && !draft && (
             <button className="secondary" disabled={locked} onClick={open}>
               {t('Подать жалобу')}
@@ -711,7 +711,7 @@ export function ComplaintsPage({ user, complaintId }) {
               {!data.items.length && (
                 <p className="portfolio-empty">
                   {t(
-                    'Жалоб в этом разделе пока нет. Подать обращение можно в завершённом или отменённом заказе.',
+                    'Жалоб в этом разделе пока нет. Подать обращение можно в завершенном или отмененном заказе.',
                   )}
                 </p>
               )}
@@ -877,7 +877,7 @@ export function WarningsPage({ user }) {
                         <dt>{t('Конечный срок:')}</dt>
                         <dd>
                           {item.expiresAt
-                            ? `${formatDate(item.expiresAt)}${new Date(item.expiresAt) <= new Date() ? t(' · Истёк') : ''}`
+                            ? `${formatDate(item.expiresAt)}${new Date(item.expiresAt) <= new Date() ? t(' · Истек') : ''}`
                             : t('Не указан')}
                         </dd>
                       </div>

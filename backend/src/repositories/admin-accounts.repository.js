@@ -33,7 +33,7 @@ export function createAdminAccountsRepository(database) {
     // метод получения записи аккаунта по идентификатору
     account: (id) => database.users.findUnique({ where: { id } }),
 
-    // метод подсчёта неудалённых администраторов без действующей блокировки
+    // метод подсчета неудаленных администраторов без действующей блокировки
     async activeAdmins() {
       return database.users.count({
         where: { role: 'ADMIN', deleted_at: null, ...activeUser(await databaseNow(database)) },
@@ -70,7 +70,7 @@ export function createAdminAccountsRepository(database) {
       return user.id;
     },
 
-    // метод изменения только разрешённых полей аккаунта и профиля
+    // метод изменения только разрешенных полей аккаунта и профиля
     async patchAccount(id, input) {
       const userData = fields(input, account),
         profileData = fields(input, profile);
@@ -82,7 +82,7 @@ export function createAdminAccountsRepository(database) {
         await database.profiles.updateMany({ where: { user_id: id }, data: profileData });
     },
 
-    // метод обезличивания и пометки аккаунта как удалённого с блокировкой доступа
+    // метод обезличивания и пометки аккаунта как удаленного с блокировкой доступа
     async deleteAccount(id, actorId, reason) {
       const now = await databaseNow(database);
 
@@ -102,7 +102,7 @@ export function createAdminAccountsRepository(database) {
       await database.profiles.updateMany({
         where: { user_id: id },
         data: {
-          first_name: 'Удалённый',
+          first_name: 'Удаленный',
           last_name: 'пользователь',
           middle_name: null,
           gender: null,

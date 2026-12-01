@@ -45,7 +45,7 @@ function App() {
   const [restoring, setRestoring] = useState(true);
   const [notice, setNotice] = useState(
     new URLSearchParams(location.search).has('passwordChanged')
-      ? t('Пароль изменён. Войдите с новым паролем.')
+      ? t('Пароль изменен. Войдите с новым паролем.')
       : '',
   );
   const [restoreFailed, setRestoreFailed] = useState(false);
@@ -301,7 +301,7 @@ function App() {
               restoring={restoring}
               notice={
                 new URLSearchParams(location.search).has('passwordChanged')
-                  ? t('Пароль изменён. Войдите с новым паролем.')
+                  ? t('Пароль изменен. Войдите с новым паролем.')
                   : notice
               }
               onAuthenticate={async (mode, values) => {

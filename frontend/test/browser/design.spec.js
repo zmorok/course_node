@@ -10,7 +10,7 @@ const person = {
   email: 'anna@example.invalid',
   headline: 'Frontend-разработчик · React и TypeScript',
   description:
-    'Создаю понятные интерфейсы для сервисов и команд. Работаю с адаптивной вёрсткой, доступностью и интеграцией API.',
+    'Создаю понятные интерфейсы для сервисов и команд. Работаю с адаптивной версткой, доступностью и интеграцией API.',
   city: 'Минск',
   country: 'Беларусь',
   skills: [
@@ -299,7 +299,7 @@ async function fixture(
           status: 'BLOCKED',
           createdAt: stamp,
           blockedAt: stamp,
-          blockReason: 'Подтверждённое нарушение условий работы. '.repeat(3),
+          blockReason: 'Подтвержденное нарушение условий работы. '.repeat(3),
         },
       };
     } else if (path === '/admin/users/freelancer-b/sanctions') {
@@ -403,7 +403,7 @@ for (const width of [1440, 768, 390, 320]) {
 
       if ((await page.locator('html').getAttribute('data-theme')) !== preferences.theme) {
         await page
-          .getByRole('button', { name: /Тёмная тема|Светлая тема|Dark theme|Light theme/ })
+          .getByRole('button', { name: /Темная тема|Светлая тема|Dark theme|Light theme/ })
           .click();
       }
 
@@ -464,7 +464,7 @@ for (const width of [1440, 768, 390, 320]) {
 
       if ((await page.locator('html').getAttribute('data-theme')) !== preferences.theme) {
         await page
-          .getByRole('button', { name: /Тёмная тема|Светлая тема|Dark theme|Light theme/ })
+          .getByRole('button', { name: /Темная тема|Светлая тема|Dark theme|Light theme/ })
           .click();
       }
 
@@ -517,7 +517,7 @@ test('mobile navigation closes on route change and Escape; filters keep values a
   await expect(page.locator('.mobile-navigation')).not.toHaveAttribute('open');
   await page.locator('.filter-toggle').click();
   await page.locator('#filter-minBudget').fill('500');
-  await page.getByRole('button', { name: 'Тёмная тема', exact: true }).click();
+  await page.getByRole('button', { name: 'Темная тема', exact: true }).click();
   await expect(page.locator('#filter-minBudget')).toHaveValue('500');
   await noOverflow(page);
 });
@@ -665,7 +665,7 @@ test('customer accepts a submitted version through the existing confirmation', a
   await page.getByRole('button', { name: 'Принять результат', exact: true }).click();
   await page.locator('#submission-review').fill('Принимаю работу');
   await noOverflow(page);
-  await page.getByRole('button', { name: 'Подтвердить приёмку', exact: true }).click();
+  await page.getByRole('button', { name: 'Подтвердить приемку', exact: true }).click();
   await expect(page.locator('.order-lead .status-completed')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Проверить результат', exact: true })).toHaveCount(0);
   expect(
@@ -691,7 +691,7 @@ test('administrator detail and sanction forms fit 320px in both themes', async (
   await page.getByRole('button', { name: 'Подтвердить нарушение', exact: true }).click();
   await page.locator('#resolution-note').fill('Обоснование решения администратора');
   await noOverflow(page);
-  await page.getByRole('button', { name: 'Тёмная тема', exact: true }).click();
+  await page.getByRole('button', { name: 'Темная тема', exact: true }).click();
   await noOverflow(page);
   await page.screenshot({
     path: '../runtime/design-review/320-dark-admin-complaint-decision.png',

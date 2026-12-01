@@ -40,7 +40,7 @@ const labels = () => ({
   ORDER_CREATED: t('Создание заказа'),
   SUBMISSION_CREATED: t('Сдача результата'),
   REVISION_REQUESTED: t('Запрос доработки'),
-  ORDER_COMPLETED: t('Приёмка результата'),
+  ORDER_COMPLETED: t('Приемка результата'),
   ORDER_CANCELLED: t('Отмена заказа'),
   DEADLINE_REQUESTED: t('Запрос изменения срока'),
   DEADLINE_APPROVED: t('Одобрение нового срока'),

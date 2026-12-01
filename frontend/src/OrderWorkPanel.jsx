@@ -26,13 +26,13 @@ const getSubmissionStatusLabels = () => ({
 const getDeadlineStatusLabels = () => ({
   PENDING: t('Ожидает решения'),
   APPROVED: t('Одобрен'),
-  REJECTED: t('Отклонён'),
+  REJECTED: t('Отклонен'),
   EXPIRED: t('Закрыт'),
 });
 const getDeadlineClosureReasons = () => ({
   ORDER_SUBMITTED: t('Работа передана на проверку'),
-  ORDER_COMPLETED: t('Заказ завершён'),
-  ORDER_CANCELLED: t('Заказ отменён'),
+  ORDER_COMPLETED: t('Заказ завершен'),
+  ORDER_CANCELLED: t('Заказ отменен'),
   TIME_EXPIRED: t('Предложенная дата уже прошла'),
   DEADLINE_CHANGED: t('Исходный срок изменился'),
 });
@@ -416,7 +416,7 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab, refre
       ) : (
         <>
           {!submissions.items.length && (
-            <p className="portfolio-empty">{t('Результаты ещё не переданы на проверку.')}</p>
+            <p className="portfolio-empty">{t('Результаты еще не переданы на проверку.')}</p>
           )}
           {submissions.items.length > 0 && (
             <div className="audit-list">
@@ -551,7 +551,7 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab, refre
                                   <div className="field">
                                     <label htmlFor="submission-review">
                                       {review.kind === 'accept'
-                                        ? t('Комментарий к приёмке (необязательно)')
+                                        ? t('Комментарий к приемке (необязательно)')
                                         : t('Замечания к доработке')}
                                     </label>
                                     <textarea
@@ -571,7 +571,7 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab, refre
                                       {busy
                                         ? t('Сохраняем…')
                                         : review.kind === 'accept'
-                                          ? t('Подтвердить приёмку')
+                                          ? t('Подтвердить приемку')
                                           : t('Отправить замечания')}
                                     </button>
                                     <button
@@ -782,7 +782,7 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab, refre
                                         : {},
                                       deadlineDecision.kind === 'approve'
                                         ? t('Новый срок согласован.')
-                                        : t('Запрос отклонён. Текущий срок сохранён.'),
+                                        : t('Запрос отклонен. Текущий срок сохранен.'),
                                       () => setDeadlineDecision(null),
                                     );
                                   }}

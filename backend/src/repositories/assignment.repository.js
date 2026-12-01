@@ -21,7 +21,7 @@ export function createAssignmentRepository(database) {
   }
 
   return {
-    // метод проверки наличия активного или завершённого заказа по проекту
+    // метод проверки наличия активного или завершенного заказа по проекту
     async blockingOrder(projectId) {
       return Boolean(
         await database.orders.findFirst({

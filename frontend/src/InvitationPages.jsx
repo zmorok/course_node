@@ -16,10 +16,10 @@ const getInvitationStatusLabels = () => ({
 const reasons = () => ({
   RECIPIENT_DECLINED: t('Исполнитель отклонил приглашение'),
   TERMS_CHANGED: t('Условия проекта изменились'),
-  PROJECT_CANCELLED: t('Проект отменён'),
+  PROJECT_CANCELLED: t('Проект отменен'),
   OTHER_SOURCE_ACCEPTED: t('На проект выбран исполнитель'),
-  TERMS_EXPIRED: t('Предложенный срок работы истёк'),
-  TIME_EXPIRED: t('Срок ответа истёк'),
+  TERMS_EXPIRED: t('Предложенный срок работы истек'),
+  TIME_EXPIRED: t('Срок ответа истек'),
 });
 const formatDate = (value) =>
   value
@@ -336,7 +336,7 @@ function InvitationCard({ invitation, onChange, compact = false, titleMode = 'pr
   }
 
   const statusLabel = invitation.expired
-    ? t('Срок истёк')
+    ? t('Срок истек')
     : getInvitationStatusLabels()[invitation.status];
 
   const onProjectPage = titleMode === 'freelancer';
@@ -405,7 +405,7 @@ function InvitationCard({ invitation, onChange, compact = false, titleMode = 'pr
       )}
       {invitation.expired && (
         <p className="profile-help">
-          {t('Срок истёк. Для начала работы потребуется новое приглашение.')}
+          {t('Срок истек. Для начала работы потребуется новое приглашение.')}
         </p>
       )}
       {invitation.order && (
@@ -450,7 +450,7 @@ function InvitationCard({ invitation, onChange, compact = false, titleMode = 'pr
                 </p>
                 <p>
                   {t(
-                    'Будет создан заказ между вами и заказчиком. Проект перейдёт в работу, остальные ожидающие предложения закроются.',
+                    'Будет создан заказ между вами и заказчиком. Проект перейдет в работу, остальные ожидающие предложения закроются.',
                   )}
                 </p>
               </>

@@ -22,7 +22,7 @@ function toProposalDto(row, actor) {
 }
 
 export function createProposalService({ repository, transaction, assignmentService }) {
-  // закрытие откликов с истёкшим предложенным сроком с аудитом и уведомлениями
+  // закрытие откликов с истекшим предложенным сроком с аудитом и уведомлениями
   async function expirePendingProposals(transactionRepository, projectId) {
     const rows = await transactionRepository.expire(projectId);
 
@@ -33,7 +33,7 @@ export function createProposalService({ repository, transaction, assignmentServi
     return rows.map((row) => row.id);
   }
 
-  // выполнение транзакции с обработкой конфликта и ошибки после её фиксации
+  // выполнение транзакции с обработкой конфликта и ошибки после ее фиксации
   async function runProposalTransaction(operation) {
     try {
       const result = await transaction(operation);
@@ -104,7 +104,7 @@ export function createProposalService({ repository, transaction, assignmentServi
           error: new AppError(
             409,
             'PROPOSAL_EXPIRED',
-            'Предложенный срок истёк. Нужен новый отклик',
+            'Предложенный срок истек. Нужен новый отклик',
           ),
         };
       }

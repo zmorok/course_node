@@ -2,7 +2,7 @@ import { databaseNow, newest, page } from './database-tools.js';
 
 export function createNotificationRepository(database) {
   return {
-    // метод получения страницы уведомлений пользователя со счётчиком непрочитанных
+    // метод получения страницы уведомлений пользователя со счетчиком непрочитанных
     async list(recipientId, query) {
       const where = {
         recipient_id: recipientId,
@@ -19,7 +19,7 @@ export function createNotificationRepository(database) {
       };
     },
 
-    // метод подсчёта непрочитанных уведомлений пользователя
+    // метод подсчета непрочитанных уведомлений пользователя
     unread: (recipientId) =>
       database.notifications.count({ where: { recipient_id: recipientId, read_at: null } }),
 

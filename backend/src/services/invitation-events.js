@@ -8,7 +8,7 @@ export async function recordInvitationChange(transactionRepository, row, actorId
     row.customer_id,
     'INVITATION_STATUS_CHANGED',
     row,
-    'Статус приглашения изменён',
+    'Статус приглашения изменен',
     { status, reason },
   );
 

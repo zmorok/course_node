@@ -91,7 +91,7 @@ try {
   });
 
   // выполнение удаления файлов, которые ранее были запланированы на удаление
-  // т.е. удаление из хранилища удалённых файлов из платформы
+  // т.е. удаление из хранилища удаленных файлов из платформы
   await fileService.drainDeletes();
   const cleanupTimer = setInterval(() => fileService.drainDeletes(), 60_000).unref();
 
@@ -193,7 +193,7 @@ try {
       withTransaction(prisma, (client) => operation(createAdminRepository(client))),
   });
 
-  // сервис уведомлений: список, счётчик непрочитанных и отметки о прочтении
+  // сервис уведомлений: список, счетчик непрочитанных и отметки о прочтении
   const notificationService = createNotificationService({
     repository: createNotificationRepository(prisma),
   });
