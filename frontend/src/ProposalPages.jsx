@@ -1,5 +1,5 @@
 import { Link } from './Navigation.jsx';
-import { uiMessage, t, locale } from './i18n.js';
+import { uiMessage, t, locale, formatByn } from './i18n.js';
 import { ErrorMessage } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
@@ -20,13 +20,7 @@ const reasons = () => ({
   OTHER_SOURCE_ACCEPTED: t('Выбран другой исполнитель'),
   TERMS_EXPIRED: t('Предложенный срок истек'),
 });
-const formatPrice = (value) =>
-  value === null
-    ? t('Не указана')
-    : `${new Intl.NumberFormat(locale(), {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      }).format(Number(value))} BYN`;
+const formatPrice = (value) => formatByn(value, t('Не указана'));
 const formatDate = (value) =>
   new Date(value).toLocaleString(locale(), {
     day: 'numeric',

@@ -3,6 +3,20 @@ import { getLanguage } from './preferences.js';
 
 export const locale = () => (getLanguage() === 'en' ? 'en-GB' : 'ru-RU');
 
+export function formatByn(value, emptyLabel) {
+  if (value === null || value === undefined || value === '') {
+    return emptyLabel;
+  }
+
+  const amount = Number(value);
+  const digits = Number.isInteger(amount) ? 0 : 2;
+
+  return `${new Intl.NumberFormat(locale(), {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(amount)} BYN`;
+}
+
 const messageKey = Symbol('interface-message');
 
 export const uiMessage = (key, values = []) => ({ [messageKey]: true, key, values });

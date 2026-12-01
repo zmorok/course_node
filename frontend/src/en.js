@@ -1451,4 +1451,5 @@ Object.assign(english, {
   'Срок ответа:': 'Response deadline:',
   'Взята на рассмотрение:': 'Claimed at:',
   'Прежний срок:': 'Previous deadline:',
+  'Стоимость заказа': 'Order budget',
 });

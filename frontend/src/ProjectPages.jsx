@@ -1,6 +1,6 @@
 import { navigate, getLocation } from './navigation.js';
 import { Link } from './Navigation.jsx';
-import { uiMessage, t, locale } from './i18n.js';
+import { uiMessage, t, locale, formatByn } from './i18n.js';
 import { Pagination, ErrorMessage, StatusBadge } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
@@ -17,10 +17,7 @@ const getProjectStatusLabels = () => ({
   COMPLETED: t('Завершен'),
   CANCELLED: t('Отменен'),
 });
-const formatMoney = (value) =>
-  value === null
-    ? t('Бюджет не указан')
-    : `${new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(Number(value))} BYN`;
+const formatMoney = (value) => formatByn(value, t('Бюджет не указан'));
 const formatDate = (value) =>
   value
     ? new Date(value).toLocaleDateString(locale(), {

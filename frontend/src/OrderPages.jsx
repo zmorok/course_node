@@ -1,6 +1,6 @@
 import { navigate, getLocation } from './navigation.js';
 import { Link } from './Navigation.jsx';
-import { t, locale } from './i18n.js';
+import { t, locale, formatByn } from './i18n.js';
 import { Icon } from './Icon.jsx';
 import { Pagination, ErrorMessage, StatusBadge } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
@@ -20,13 +20,7 @@ const statuses = () => ({
 });
 const historyStatuses = ['COMPLETED', 'CANCELLED'];
 const active = ['IN_PROGRESS', 'SUBMITTED', 'REVISION_REQUESTED'];
-const formatPrice = (value) =>
-  value === null
-    ? t('Цена не указана')
-    : `${new Intl.NumberFormat(locale(), {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      }).format(Number(value))} BYN`;
+const formatPrice = (value) => formatByn(value, t('Цена не указана'));
 const formatDate = (value) =>
   value
     ? new Date(value).toLocaleString(locale(), {
@@ -493,6 +487,7 @@ export function OrderDetailsPage({ orderId, user }) {
               {feedback}
             </section>
             <aside className="profile-card project-summary order-summary">
+              <p className="eyebrow">{t('Стоимость заказа')}</p>
               <p className="project-budget">{formatPrice(order.agreedPrice)}</p>
               <dl>
                 <dt>{t('Текущий срок')}</dt>

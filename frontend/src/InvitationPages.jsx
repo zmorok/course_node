@@ -1,6 +1,6 @@
 import { getLocation } from './navigation.js';
 import { Link } from './Navigation.jsx';
-import { uiMessage, t, locale } from './i18n.js';
+import { uiMessage, t, locale, formatByn } from './i18n.js';
 import { ErrorMessage } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
@@ -31,13 +31,7 @@ const formatDate = (value) =>
         minute: '2-digit',
       })
     : t('Не ограничен');
-const formatPrice = (value) =>
-  value === null
-    ? t('Не указана')
-    : `${new Intl.NumberFormat(locale(), {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      }).format(Number(value))} BYN`;
+const formatPrice = (value) => formatByn(value, t('Не указана'));
 const localDate = (value) =>
   value
     ? new Date(new Date(value).getTime() - new Date(value).getTimezoneOffset() * 60000)

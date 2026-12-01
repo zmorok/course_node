@@ -1,6 +1,6 @@
 import { navigate, getLocation } from './navigation.js';
 import { Link } from './Navigation.jsx';
-import { uiMessage, t, locale } from './i18n.js';
+import { uiMessage, t, locale, formatByn } from './i18n.js';
 import { StatusBadge } from './Ui.jsx';
 import { ErrorMessage, useRemote, RemoteState, Pages, listPage } from './Ui.jsx';
 
@@ -55,10 +55,7 @@ const reasonNames = () => ({
 });
 const reasonText = (value) => reasonNames()[value] ?? value;
 const name = (user) => `${user.firstName} ${user.lastName}`;
-const formatMoney = (value, emptyLabel) =>
-  value == null
-    ? emptyLabel
-    : `${new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(Number(value))} BYN`;
+const formatMoney = (value, emptyLabel) => formatByn(value, emptyLabel);
 
 function AdminAvatar({ user, className }) {
   const isPublic = user.role === 'CLIENT' && user.status === 'ACTIVE';
