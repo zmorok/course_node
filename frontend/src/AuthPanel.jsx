@@ -81,10 +81,15 @@ export function AuthPanel({ onAuthenticate, restoring, notice }) {
 
     for (const name of names) {
       const control = form.elements.namedItem(name);
+      const invalidEmail =
+        name === 'email' &&
+        control?.value?.trim() &&
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(control.value.trim());
 
-      if (control && control.willValidate && !control.validity.valid) {
-        const message =
-          name === 'username' && (control.validity.tooShort || control.validity.patternMismatch)
+      if (control && control.willValidate && (!control.validity.valid || invalidEmail)) {
+        const message = invalidEmail
+          ? uiMessage('Введите корректный email')
+          : name === 'username' && (control.validity.tooShort || control.validity.patternMismatch)
             ? uiMessage('3–40 символов: латиница, цифры и _')
             : name === 'password' && isRegister && control.validity.tooShort
               ? uiMessage('От 12 до 128 символов. Пробелы учитываются.')

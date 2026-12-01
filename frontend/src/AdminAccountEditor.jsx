@@ -41,6 +41,36 @@ export function AdminAccountEditor({
   const [removing, setRemoving] = useState(false);
   const [reason, setReason] = useState('');
 
+  const knownFieldKeys = new Set([
+    ...fields().map(([key]) => key),
+    'gender',
+    'role',
+    'password',
+    'newPassword',
+    'reason',
+  ]);
+  const fieldIssue = (key) => error?.details?.find((item) => item.field === `body.${key}`);
+  const unmappedIssues =
+    error?.details?.filter(
+      (item) => !item.field?.startsWith('body.') || !knownFieldKeys.has(item.field.slice(5)),
+    ) ?? [];
+  const topError =
+    error && (!error.details?.length || unmappedIssues.length > 0)
+      ? unmappedIssues.length !== (error.details?.length ?? 0)
+        ? { ...error, details: unmappedIssues }
+        : error
+      : null;
+
+  function clearFieldIssue(key) {
+    if (!error?.details?.some((item) => item.field === `body.${key}`)) {
+      return;
+    }
+
+    const remaining = error.details.filter((item) => item.field !== `body.${key}`);
+
+    setError(remaining.length > 0 ? { ...error, details: remaining } : null);
+  }
+
   if (user?.deletedAt) {
     return <p className="profile-help">{t('Аккаунт удалён. История работы сохранена.')}</p>;
   }
@@ -112,7 +142,7 @@ export function AdminAccountEditor({
   return (
     <section className={`profile-card${creating ? ' admin-account-create' : ''}`}>
       <Heading>{creating ? t('Создать пользователя') : t('Управление аккаунтом')}</Heading>
-      <ErrorMessage error={error} />
+      <ErrorMessage error={topError} />
       {!open && !removing && !extraOpen && (
         <div className="proposal-actions">
           <button onClick={() => setOpen(true)}>{t('Изменить данные и роль')}</button>
@@ -136,14 +166,25 @@ export function AdminAccountEditor({
               <label htmlFor="admin-delete-reason">{t('Причина удаления')}</label>
               <textarea
                 id="admin-delete-reason"
+                name="reason"
                 className="textarea-fixed"
                 rows={3}
                 required
                 maxLength={1000}
                 placeholder={t('Укажите причину удаления аккаунта')}
                 value={reason}
-                onChange={(event) => setReason(event.target.value)}
+                aria-invalid={Boolean(fieldIssue('reason'))}
+                aria-describedby={fieldIssue('reason') ? 'admin-delete-reason-error' : undefined}
+                onChange={(event) => {
+                  setReason(event.target.value);
+                  clearFieldIssue('reason');
+                }}
               />
+              {fieldIssue('reason') && (
+                <small className="field-error" id="admin-delete-reason-error">
+                  {t(fieldIssue('reason').message)}
+                </small>
+              )}
             </div>
             <div className="proposal-actions">
               <button>{t('Подтвердить удаление')}</button>
@@ -158,67 +199,134 @@ export function AdminAccountEditor({
         <form noValidate onSubmit={save}>
           <fieldset disabled={busy}>
             <div className={creating ? 'profile-fields admin-create-fields' : 'profile-fields'}>
-              {fields().map(([key, label, max, type = 'text', placeholder]) => (
-                <div className="field" key={key}>
-                  <label htmlFor={`admin-edit-${key}`}>{label}</label>
-                  <input
-                    id={`admin-edit-${key}`}
-                    type={type}
-                    placeholder={placeholder}
-                    maxLength={max}
-                    required={['firstName', 'lastName', 'email', 'username'].includes(key)}
-                    value={draft[key]}
-                    onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
-                  />
-                </div>
-              ))}
+              {fields().map(([key, label, max, type = 'text', placeholder]) => {
+                const issue = fieldIssue(key);
+
+                return (
+                  <div className="field" key={key}>
+                    <label htmlFor={`admin-edit-${key}`}>{label}</label>
+                    <input
+                      id={`admin-edit-${key}`}
+                      name={key}
+                      type={type}
+                      placeholder={placeholder}
+                      minLength={key === 'username' ? 3 : undefined}
+                      maxLength={max}
+                      pattern={
+                        key === 'username'
+                          ? '[A-Za-z0-9_]{3,40}'
+                          : key === 'phone'
+                            ? '\\+?[0-9 \\(\\)\\.\\-]{5,30}'
+                            : undefined
+                      }
+                      data-pattern-message={
+                        key === 'username'
+                          ? 'Имя пользователя: 3–40 символов (латиница, цифры и _)'
+                          : key === 'phone'
+                            ? 'Телефон: 5–30 символов (цифры, +, пробелы, скобки и дефис)'
+                            : undefined
+                      }
+                      data-length-message={
+                        key === 'username'
+                          ? 'Имя пользователя: 3–40 символов (латиница, цифры и _)'
+                          : undefined
+                      }
+                      required={['firstName', 'lastName', 'email', 'username'].includes(key)}
+                      value={draft[key]}
+                      aria-invalid={Boolean(issue)}
+                      aria-describedby={issue ? `admin-edit-${key}-error` : undefined}
+                      onChange={(event) => {
+                        setDraft({ ...draft, [key]: event.target.value });
+                        clearFieldIssue(key);
+                      }}
+                    />
+                    {issue && (
+                      <small className="field-error" id={`admin-edit-${key}-error`}>
+                        {t(issue.message)}
+                      </small>
+                    )}
+                  </div>
+                );
+              })}
               <div className="field">
                 <label htmlFor="admin-edit-gender">{t('Пол')}</label>
                 <select
                   id="admin-edit-gender"
+                  name="gender"
                   value={draft.gender}
-                  onChange={(event) => setDraft({ ...draft, gender: event.target.value })}
+                  aria-invalid={Boolean(fieldIssue('gender'))}
+                  onChange={(event) => {
+                    setDraft({ ...draft, gender: event.target.value });
+                    clearFieldIssue('gender');
+                  }}
                 >
                   <option value="">{t('Не указан')}</option>
                   <option value="Male">{t('Мужской')}</option>
                   <option value="Female">{t('Женский')}</option>
                   <option value="Other">{t('Другой')}</option>
                 </select>
+                {fieldIssue('gender') && (
+                  <small className="field-error">{t(fieldIssue('gender').message)}</small>
+                )}
               </div>
               <div className="field">
                 <label htmlFor="admin-edit-role">{t('Роль')}</label>
                 <select
                   id="admin-edit-role"
+                  name="role"
                   value={draft.role}
-                  onChange={(event) => setDraft({ ...draft, role: event.target.value })}
+                  aria-invalid={Boolean(fieldIssue('role'))}
+                  onChange={(event) => {
+                    setDraft({ ...draft, role: event.target.value });
+                    clearFieldIssue('role');
+                  }}
                 >
                   <option value="CLIENT">{t('Клиент')}</option>
                   <option value="ADMIN">{t('Администратор')}</option>
                 </select>
+                {fieldIssue('role') && (
+                  <small className="field-error">{t(fieldIssue('role').message)}</small>
+                )}
               </div>
-              <div className="field">
-                <label htmlFor="admin-edit-password">
-                  {creating ? t('Пароль') : t('Новый пароль (необязательно)')}
-                </label>
-                <input
-                  id="admin-edit-password"
-                  type="password"
-                  placeholder={
-                    creating ? t('От 12 до 128 символов') : t('Оставьте пустым, чтобы не менять')
-                  }
-                  autoComplete="new-password"
-                  required={creating}
-                  minLength={12}
-                  maxLength={128}
-                  value={draft[creating ? 'password' : 'newPassword']}
-                  onChange={(event) =>
-                    setDraft({
-                      ...draft,
-                      [creating ? 'password' : 'newPassword']: event.target.value,
-                    })
-                  }
-                />
-              </div>
+              {(() => {
+                const passwordKey = creating ? 'password' : 'newPassword';
+                const passwordIssue = fieldIssue(passwordKey);
+
+                return (
+                  <div className="field">
+                    <label htmlFor="admin-edit-password">
+                      {creating ? t('Пароль') : t('Новый пароль (необязательно)')}
+                    </label>
+                    <input
+                      id="admin-edit-password"
+                      name={passwordKey}
+                      type="password"
+                      placeholder={
+                        creating
+                          ? t('От 12 до 128 символов')
+                          : t('Оставьте пустым, чтобы не менять')
+                      }
+                      autoComplete="new-password"
+                      required={creating}
+                      minLength={12}
+                      maxLength={128}
+                      data-length-message="Пароль должен содержать от 12 до 128 символов"
+                      value={draft[passwordKey]}
+                      aria-invalid={Boolean(passwordIssue)}
+                      aria-describedby={passwordIssue ? 'admin-edit-password-error' : undefined}
+                      onChange={(event) => {
+                        setDraft({ ...draft, [passwordKey]: event.target.value });
+                        clearFieldIssue(passwordKey);
+                      }}
+                    />
+                    {passwordIssue && (
+                      <small className="field-error" id="admin-edit-password-error">
+                        {t(passwordIssue.message)}
+                      </small>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
             {!creating && (
               <p className="profile-help">

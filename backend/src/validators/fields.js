@@ -4,7 +4,14 @@ function invalid(issues, field, message) {
   return undefined;
 }
 
-export function text({ min = 1, max = 1000, trim = true, pattern } = {}) {
+export function text({
+  min = 1,
+  max = 1000,
+  trim = true,
+  pattern,
+  patternMessage,
+  lengthMessage,
+} = {}) {
   return (input, field, issues) => {
     if (typeof input !== 'string') {
       return invalid(issues, field, 'Ожидается строка');
@@ -13,11 +20,18 @@ export function text({ min = 1, max = 1000, trim = true, pattern } = {}) {
     const value = trim ? input.trim() : input;
 
     if (value.length < min || value.length > max) {
-      return invalid(issues, field, `Длина должна быть от ${min} до ${max}`);
+      return invalid(
+        issues,
+        field,
+        lengthMessage ??
+          (min === 1 && value.length === 0
+            ? 'Заполните это поле'
+            : `Длина должна быть от ${min} до ${max}`),
+      );
     }
 
     if (pattern && !new RegExp(pattern.source, pattern.flags.replace(/[gy]/g, '')).test(value)) {
-      return invalid(issues, field, 'Некорректный формат');
+      return invalid(issues, field, patternMessage ?? 'Некорректный формат');
     }
 
     return value;

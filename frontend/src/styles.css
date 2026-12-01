@@ -692,7 +692,12 @@ footer {
   color: var(--wf-text-secondary);
 }
 
+.field-error,
 .field .field-error {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 18px;
   color: var(--wf-status-danger);
 }
 

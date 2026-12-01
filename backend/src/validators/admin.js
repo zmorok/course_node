@@ -126,7 +126,7 @@ export const adminContextParams = object(
 );
 
 import { profileFields } from './profile.js';
-import { emailField, usernameField } from './auth.js';
+import { emailField, usernameField, passwordField } from './auth.js';
 
 const { currentPassword, ...editableProfile } = profileFields;
 
@@ -136,14 +136,14 @@ export const adminAccountCreate = object({
   username: usernameField(),
   firstName: text({ max: 100 }),
   lastName: text({ max: 100 }),
-  password: text({ min: 12, max: 128, trim: false }),
+  password: passwordField(),
   role: optional(oneOf(['CLIENT', 'ADMIN']), 'CLIENT'),
 });
 
 const parseAccountPatch = object({
   ...editableProfile,
   role: optional(oneOf(['CLIENT', 'ADMIN'])),
-  newPassword: optional(text({ min: 12, max: 128, trim: false })),
+  newPassword: optional(passwordField()),
 });
 
 export function adminAccountUpdate(input) {

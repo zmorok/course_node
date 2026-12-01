@@ -1431,4 +1431,13 @@ Object.assign(english, {
   'Аккаунт заблокирован навсегда': 'Account is permanently blocked',
   'Блокировка действует до {0}': 'Blocked until {0}',
   'Бюджет (BYN)': 'Budget (BYN)',
+  'Имя пользователя: 3–40 символов (латиница, цифры и _)':
+    'Username: 3–40 characters (Latin letters, digits, and _)',
+  'Телефон: 5–30 символов (цифры, +, пробелы, скобки и дефис)':
+    'Phone: 5–30 characters (digits, +, spaces, parentheses, and hyphen)',
+  'Пароль должен содержать от 12 до 128 символов': 'Password must be 12 to 128 characters long',
+  'Введите email': 'Enter your email',
+  'Значение не должно быть меньше {0}': 'Value must be at least {0}',
+  'Значение не должно быть больше {0}': 'Value must be at most {0}',
+  'Проверьте формат числа': 'Check the number format',
 });

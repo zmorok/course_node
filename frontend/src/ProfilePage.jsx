@@ -64,11 +64,23 @@ function ProfileIdentity({ profile, showHeadline = true, showLocation = true, ch
 }
 
 function Problems({ problem }) {
-  return problem ? (
+  if (!problem) {
+    return null;
+  }
+
+  const hasOnlyFieldIssues =
+    problem.details?.length > 0 &&
+    problem.details.every((item) => item.field?.startsWith('body.') && item.field !== 'body');
+
+  if (hasOnlyFieldIssues) {
+    return null;
+  }
+
+  return (
     <div className="form-error" role="alert">
       {t(problem.message)}
     </div>
-  ) : null;
+  );
 }
 
 function FieldProblem({ problem, name }) {
@@ -170,6 +182,15 @@ export function ProfilePage({ user, onUserChange }) {
   );
   const fieldHasProblem = (name) =>
     Boolean(profileError?.details?.some((item) => item.field === `body.${name}`));
+  const clearFieldProblem = (name) => {
+    if (!profileError?.details?.some((item) => item.field === `body.${name}`)) {
+      return;
+    }
+
+    const remaining = profileError.details.filter((item) => item.field !== `body.${name}`);
+
+    setProfileError(remaining.length > 0 ? { ...profileError, details: remaining } : null);
+  };
 
   async function commitProfile() {
     setConfirmProfile(false);
@@ -325,7 +346,25 @@ export function ProfilePage({ user, onUserChange }) {
                             autoComplete={complete}
                             required={['firstName', 'lastName', 'username', 'email'].includes(name)}
                             minLength={name === 'username' ? 3 : undefined}
-                            pattern={name === 'username' ? '[A-Za-z0-9_]{3,40}' : undefined}
+                            pattern={
+                              name === 'username'
+                                ? '[A-Za-z0-9_]{3,40}'
+                                : name === 'phone'
+                                  ? '\\+?[0-9 \\(\\)\\.\\-]{5,30}'
+                                  : undefined
+                            }
+                            data-pattern-message={
+                              name === 'username'
+                                ? 'Имя пользователя: 3–40 символов (латиница, цифры и _)'
+                                : name === 'phone'
+                                  ? 'Телефон: 5–30 символов (цифры, +, пробелы, скобки и дефис)'
+                                  : undefined
+                            }
+                            data-length-message={
+                              name === 'username'
+                                ? 'Имя пользователя: 3–40 символов (латиница, цифры и _)'
+                                : undefined
+                            }
                             value={draft[name]}
                             aria-invalid={fieldHasProblem(name)}
                             aria-describedby={
@@ -333,6 +372,7 @@ export function ProfilePage({ user, onUserChange }) {
                             }
                             onChange={(event) => {
                               setDraft((previous) => ({ ...previous, [name]: event.target.value }));
+                              clearFieldProblem(name);
                               setMessage('');
                             }}
                           />

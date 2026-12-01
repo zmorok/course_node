@@ -1,6 +1,6 @@
 import { object } from './object.js';
 import { optional, text, uuid, oneOf } from './fields.js';
-import { emailField, usernameField } from './auth.js';
+import { emailField, usernameField, passwordField } from './auth.js';
 import { ValidationError } from '../utils/app-error.js';
 
 function safeText(options, multiline = false) {
@@ -20,7 +20,7 @@ function safeText(options, multiline = false) {
   };
 }
 
-function nullableText(max, pattern) {
+function nullableText(max, pattern, patternMessage) {
   const parse = safeText({ min: 0, max });
 
   return (input, field, issues) => {
@@ -31,7 +31,7 @@ function nullableText(max, pattern) {
     const value = parse(input, field, issues);
 
     if (value && pattern && !pattern.test(value)) {
-      issues.push({ field, message: 'Некорректный формат' });
+      issues.push({ field, message: patternMessage ?? 'Некорректный формат' });
     }
 
     return value === '' ? null : value;
@@ -49,7 +49,13 @@ export const profileFields = {
   lastName: optional(safeText({ max: 100 })),
   headline: optional(safeText({ min: 0, max: 200 })),
   description: optional(safeText({ min: 0, max: 5000 }, true)),
-  phone: optional(nullableText(30, /^\+?[0-9 ().-]{5,30}$/)),
+  phone: optional(
+    nullableText(
+      30,
+      /^\+?[0-9 ().-]{5,30}$/,
+      'Телефон: 5–30 символов (цифры, +, пробелы, скобки и дефис)',
+    ),
+  ),
   city: optional(nullableText(100)),
   country: optional(nullableText(100)),
   email: optional(emailField()),
@@ -67,7 +73,7 @@ export function profilePatch(input) {
   }
 
   if (value.email && /[\u0000-\u001f\u007f]/.test(value.email)) {
-    throw new ValidationError([{ field: 'body.email', message: 'Некорректный email' }]);
+    throw new ValidationError([{ field: 'body.email', message: 'Введите корректный email' }]);
   }
 
   return value;
@@ -95,5 +101,5 @@ export const userSkillsInput = object({
 
 export const passwordChange = object({
   currentPassword: text({ min: 1, max: 128, trim: false }),
-  newPassword: text({ min: 12, max: 128, trim: false }),
+  newPassword: passwordField(),
 });
