@@ -758,6 +758,11 @@ footer {
   overflow-wrap: anywhere;
 }
 
+.form-error > :last-child,
+.form-notice > :last-child {
+  margin-bottom: 0;
+}
+
 .form-error ul {
   padding-left: 20px;
   margin: 8px 0 0;
@@ -992,6 +997,12 @@ footer {
   margin: 16px 0 0;
 }
 
+.profile-tags:empty,
+.attachment-list:empty,
+.portfolio-items:empty {
+  display: none;
+}
+
 .profile-tags span {
   padding: 4px 12px;
   background: var(--wf-surface-subtle);
@@ -1153,6 +1164,17 @@ footer {
   border-radius: 12px;
   margin: 24px 0;
   min-width: 0;
+}
+
+.portfolio-form > :last-child,
+.portfolio-form fieldset:last-child > :last-child,
+.order-work-form > :last-child,
+.order-work-form fieldset:last-child > :last-child,
+.proposal-confirm > :last-child,
+.proposal-confirm fieldset:last-child > :last-child,
+.proposal-agreement > :last-child,
+.project-edit-notice > :last-child {
+  margin-bottom: 0;
 }
 
 .portfolio-form .field,
@@ -1432,6 +1454,11 @@ summary {
   padding: 24px;
 }
 
+.portfolio-item-body > :last-child,
+.portfolio-item-body > :has(+ :empty:last-child) {
+  margin-bottom: 0;
+}
+
 .portfolio-links {
   display: grid;
   gap: 8px;
@@ -1451,6 +1478,12 @@ summary {
   border-top: 1px solid var(--wf-border-default);
 }
 
+.portfolio-actions .text-button {
+  min-height: 0;
+  padding: 6px 0;
+  margin: -6px 0;
+}
+
 .portfolio-empty {
   padding: 24px;
   margin: 16px 0 0;
@@ -1458,6 +1491,10 @@ summary {
   border-radius: 8px;
   color: var(--wf-text-secondary);
   font-size: 14px;
+}
+
+.portfolio-empty > :last-child {
+  margin-bottom: 0;
 }
 
 .projects-layout {
@@ -1773,6 +1810,12 @@ summary {
 .project-owner-actions {
   display: grid;
   gap: 12px;
+}
+
+.project-owner-actions > .text-button:last-child {
+  min-height: 0;
+  padding: 6px 0;
+  margin: -6px 0;
 }
 
 .project-confirm {
