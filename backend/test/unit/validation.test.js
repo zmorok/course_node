@@ -4,7 +4,7 @@ import { object } from '../../src/validators/object.js';
 import { text, integer, uuid, oneOf, optional } from '../../src/validators/fields.js';
 import { ValidationError } from '../../src/utils/app-error.js';
 
-test('schema returns only validated fields and explicitly coerces query integers', () => {
+test('схема возвращает только валидированные поля и явно преобразует целые числа в query', () => {
   const parse = object({
     title: text({ max: 20 }),
     page: optional(integer({ min: 1, max: 100, coerce: true }), 1),
@@ -17,7 +17,7 @@ test('schema returns only validated fields and explicitly coerces query integers
   assert.deepEqual(input, { title: '  Задача  ', page: '2' });
   assert.equal(parse({ title: 'Задача' }).page, 1);
 });
-test('validation collects issues, rejects unlisted fields and does not echo submitted values', () => {
+test('валидация собирает ошибки, отклоняет неизвестные поля и не возвращает переданные значения', () => {
   const parse = object({ title: text({ min: 3 }), count: integer({ min: 1 }) });
 
   assert.throws(
@@ -35,7 +35,7 @@ test('validation collects issues, rejects unlisted fields and does not echo subm
     },
   );
 });
-test('object validation rejects null arrays exotic objects and prototype keys', () => {
+test('валидация объекта отклоняет null, массивы, экзотические объекты и ключи прототипа', () => {
   const parse = object({ title: text() });
 
   for (const value of [
@@ -54,7 +54,7 @@ test('object validation rejects null arrays exotic objects and prototype keys', 
 
   assert.equal(parse(fromQuery).title, 'valid');
 });
-test('uuid, enum, integer and non-trimmed strings enforce their declared types', () => {
+test('валидаторы uuid, enum, целых чисел и необрезаемых строк строго проверяют объявленные типы', () => {
   const parse = object({
     id: uuid(),
     mode: oneOf(['customer', 'freelancer']),

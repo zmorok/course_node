@@ -67,7 +67,7 @@ async function setup(context, options) {
   };
 }
 
-test('both parties review completed and cancelled orders from either source with server-derived targets and public role ratings', async (context) => {
+test('обе стороны оставляют отзывы по завершенным и отмененным заказам с серверным получателем и пересчетом рейтингов по ролям', async (context) => {
   const app = await setup(context);
 
   for (const status of ['COMPLETED', 'CANCELLED']) {
@@ -101,7 +101,7 @@ test('both parties review completed and cancelled orders from either source with
   assert.equal(a.customerRating, '4.00');
   assert.equal(a.customerReviewCount, 4);
 });
-test('active orders guests strangers admins blocked sessions and forged self-targets cannot create reviews', async (context) => {
+test('активные заказы, гости, посторонние, админы, заблокированные сессии и подмена получателя не могут создать отзыв', async (context) => {
   const app = await setup(context);
   const order = await app.order(app.a, app.b);
   const other = await app.register();
@@ -158,7 +158,7 @@ test('active orders guests strangers admins blocked sessions and forged self-tar
   );
   assert.equal((await app.review(app.a, order)).response.status, 201);
 });
-test('concurrent same-author creation has one winner while reciprocal reviews retain separate identities', async (context) => {
+test('конкурентное создание отзыва одним автором имеет одного победителя, а встречные отзывы независимы', async (context) => {
   const app = await setup(context);
   const order = await app.terminal();
 
@@ -187,7 +187,7 @@ test('concurrent same-author creation has one winner while reciprocal reviews re
     '2',
   );
 });
-test('only the author edits hides and restores the same record; hidden duplicates remain forbidden and ratings recalculate', async (context) => {
+test('только автор редактирует, скрывает и восстанавливает отзыв; скрытый дубль запрещен, рейтинги пересчитываются', async (context) => {
   const app = await setup(context);
   const order = await app.terminal();
   const created = await app.review(app.a, order);
@@ -242,7 +242,7 @@ test('only the author edits hides and restores the same record; hidden duplicate
     '1',
   );
 });
-test('received and written modes use the same client participation and public averages match database-backed freelancer search', async (context) => {
+test('режимы полученных и оставленных отзывов используют участие клиента, а средний рейтинг совпадает с поиском исполнителей', async (context) => {
   const app = await setup(context);
   const c = await app.register();
   const one = await app.terminal();
@@ -284,7 +284,7 @@ test('received and written modes use the same client participation and public av
     0,
   );
 });
-test('public reviews disclose no agreement details or hidden rows and use stable bounded pagination', async (context) => {
+test('публичные отзывы не раскрывают детали соглашения и скрытые записи и используют стабильную пагинацию', async (context) => {
   const app = await setup(context);
   const orders = [];
 
@@ -339,7 +339,7 @@ test('public reviews disclose no agreement details or hidden rows and use stable
   assert.equal((await app.api(null, '/me/reviews')).response.status, 401);
   assert.equal((await app.api(null, `/users/${randomUUID()}/reviews`)).response.status, 404);
 });
-test('public review visibility follows the recipient profile while historic author blocking does not erase already published feedback', async (context) => {
+test('видимость отзывов следует за профилем получателя, а последующая блокировка автора не стирает опубликованные отзывы', async (context) => {
   const app = await setup(context);
   const order = await app.terminal();
 
@@ -363,7 +363,7 @@ test('public review visibility follows the recipient profile while historic auth
   assert.equal((await app.api(null, `/users/${app.b.id}/reviews`)).response.status, 404);
   assert.equal((await app.api(app.b, '/me/reviews')).response.status, 403);
 });
-test('new assignment never redirects an old review target or changes the old agreement context', async (context) => {
+test('новое назначение по проекту не меняет адресата и контекст старых отзывов', async (context) => {
   const app = await setup(context);
   const order = await app.terminal();
   const c = await app.register();
@@ -383,7 +383,7 @@ test('new assignment never redirects an old review target or changes the old agr
   assert.equal((await app.api(c, `/orders/${order.id}/reviews`)).response.status, 404);
   assert.equal((await app.review(app.a, next)).response.status, 409);
 });
-test('review audit failure rolls back creation editing hiding and restoration without changing public ratings', async (context) => {
+test('сбой аудита отзыва откатывает создание, правку, скрытие и восстановление без изменения публичного рейтинга', async (context) => {
   let failure = 'REVIEW_CREATED';
   const app = await setup(context, { failReviewAudit: (action) => action === failure });
   const order = await app.terminal();
@@ -409,7 +409,7 @@ test('review audit failure rolls back creation editing hiding and restoration wi
   assert.equal((await app.api(app.a, `/reviews/${id}/restore`, 'POST', {})).response.status, 500);
   assert.equal((await app.api(null, `/users/${app.b.id}/reviews`)).body.total, 0);
 });
-test('review creation rechecks role inside the transaction after waiting for a participant lock', async (context) => {
+test('создание отзыва перепроверяет роль внутри транзакции после ожидания лока участника', async (context) => {
   const app = await setup(context);
   const order = await app.terminal();
   const client = await pool.connect();

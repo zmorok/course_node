@@ -7,7 +7,7 @@ import { createAccessTokens, newRefreshToken, hashRefreshToken } from '../../src
 import { registerInput } from '../../src/validators/auth.js';
 import { ValidationError } from '../../src/utils/app-error.js';
 
-test('Argon2id uses independent salts and preserves password whitespace', async () => {
+test('Argon2id использует независимую соль и сохраняет пробелы в пароле', async () => {
   const password = '  strong password  ';
   const [first, second] = await Promise.all([hashPassword(password), hashPassword(password)]);
 
@@ -26,7 +26,7 @@ test('Argon2id uses independent salts and preserves password whitespace', async 
   assert.equal(await verifyPassword(first, password.trim()), false);
   assert(!first.includes(password));
 });
-test('JWT verification rejects expired tampered wrong-audience and wrong-algorithm tokens', async () => {
+test('проверка JWT отклоняет просроченные, подделанные токены и токены с неверным audience или алгоритмом', async () => {
   const secret = randomBytes(32).toString('hex');
   const tokens = createAccessTokens({ secret, accessTtlSeconds: 900 });
   const userId = randomUUID();
@@ -51,14 +51,14 @@ test('JWT verification rejects expired tampered wrong-audience and wrong-algorit
   await assert.rejects(tokens.verify(await custom('HS256', 'other-app', '15m')));
   await assert.rejects(tokens.verify(await custom('HS384', 'workify-web', '15m')));
 });
-test('refresh tokens have 256 bits of randomness and are stored as SHA-256 digests', () => {
+test('refresh-токены содержат 256 бит энтропии и хранятся в виде SHA-256 хеша', () => {
   const token = newRefreshToken();
 
   assert.match(token, /^[A-Za-z0-9_-]{43}$/);
   assert.notEqual(token, newRefreshToken());
   assert.match(hashRefreshToken(token), /^[a-f0-9]{64}$/);
 });
-test('registration accepts only public account fields and enforces the password policy', () => {
+test('регистрация принимает только публичные поля аккаунта и проверяет политику паролей', () => {
   const input = {
     email: 'user@example.invalid',
     username: 'test_user',

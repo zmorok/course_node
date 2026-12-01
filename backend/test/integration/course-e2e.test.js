@@ -19,7 +19,7 @@ const status = (response, expected) => {
   return response.body;
 };
 
-test('course E2E: register publish propose accept submit revise resubmit complete reciprocal reviews complaint admin warning and recipient read', async (context) => {
+test('сквозной сценарий: регистрация, публикация, отклик, заказ, сдача, доработка, приемка, отзывы, жалоба, предупреждение и уведомление', async (context) => {
   const app = await marketplace(context, pool, config);
   const a = await app.register();
   const b = await app.register();
@@ -137,7 +137,7 @@ test('course E2E: register publish propose accept submit revise resubmit complet
   assert.equal(versions.items[1].status, 'REVISION_REQUESTED');
   assert.equal(status(await app.api(a, `/orders/${order.id}/reviews`), 200).items.length, 2);
 });
-test('course E2E: invitation cancellation reopens the project and a replacement order preserves the original agreement and access', async (context) => {
+test('сквозной сценарий: отмена заказа по приглашению переоткрывает проект, а новый заказ сохраняет исходное соглашение и доступ', async (context) => {
   const app = await marketplace(context, pool, config);
   const a = await app.register();
   const b = await app.register();

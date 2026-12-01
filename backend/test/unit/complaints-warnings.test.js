@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { complaintInput, complaintQuery } from '../../src/validators/complaints.js';
 import { warningInput, warningQuery } from '../../src/validators/warnings.js';
 
-test('complaints require bounded facts and distinct evidence without client-controlled target identity status or decisions', () => {
+test('жалобы требуют ограниченные по длине факты и уникальные доказательства без клиентской подмены адресата и статуса', () => {
   assert.deepEqual(
     { ...complaintInput({ reason: ' Сроки ', description: ' Факты ' }) },
     { reason: 'Сроки', description: 'Факты', fileIds: [] },
@@ -29,7 +29,7 @@ test('complaints require bounded facts and distinct evidence without client-cont
     assert.throws(() => complaintInput({ reason: 'x', description: 'x', ...patch }));
   }
 });
-test('private complaint and warning queries reject received complaints and ownership overrides with bounded pagination', () => {
+test('запросы жалоб и предупреждений отклоняют чужие жалобы и подмену владельца с ограниченной пагинацией', () => {
   assert.equal(complaintQuery({ mode: 'freelancer', status: 'NEW', page: '2' }).page, 2);
   for (const query of [
     { direction: 'received' },
@@ -51,7 +51,7 @@ test('private complaint and warning queries reject received complaints and owner
     assert.throws(() => warningQuery(query));
   }
 });
-test('standalone warnings accept only a message and an optional timezone-aware expiry', () => {
+test('отдельные предупреждения принимают только текст и необязательный срок действия с часовым поясом', () => {
   assert.equal(warningInput({ message: ' x ' }).message, 'x');
   assert.equal(warningInput({ message: 'x' }).expiresAt, null);
   for (const patch of [

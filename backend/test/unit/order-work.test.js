@@ -13,7 +13,7 @@ import {
   workQuery,
 } from '../../src/validators/order-work.js';
 
-test('submission requires a bounded comment and actual safe result links or distinct files, never forged state or ownership', () => {
+test('сдача результата требует ограниченный комментарий и безопасные ссылки или уникальные файлы без подмены статуса и владельца', () => {
   const id = randomUUID();
 
   assert.deepEqual(
@@ -39,7 +39,7 @@ test('submission requires a bounded comment and actual safe result links or dist
     assert.throws(() => submissionCreate(input));
   }
 });
-test('review validates explicit comments and cannot rewrite result contents or reviewer identity', () => {
+test('проверка результата валидирует комментарий и не может переписать содержимое версии или проверяющего', () => {
   assert.deepEqual({ ...submissionAccept() }, { comment: null });
   assert.deepEqual(
     { ...submissionRevision({ comment: ' Исправить фильтр ' }) },
@@ -56,7 +56,7 @@ test('review validates explicit comments and cannot rewrite result contents or r
   }
   assert.throws(() => submissionAccept({ comment: 'x', version: 2 }));
 });
-test('deadline commands keep timezone, normalize ISO and require reasons for request and rejection', () => {
+test('команды срока сохраняют часовой пояс, нормализуют ISO и требуют причины для запроса и отклонения', () => {
   assert.equal(
     deadlineCreate({ proposedDeadlineAt: '2027-01-01T12:00:00+03:00', reason: ' Изменился объём ' })
       .proposedDeadlineAt,
@@ -75,7 +75,7 @@ test('deadline commands keep timezone, normalize ISO and require reasons for req
   assert.throws(() => deadlineReject({}));
   assert.throws(() => deadlineApprove({ decidedBy: randomUUID() }));
 });
-test('private work histories have bounded pagination and decisions require both UUIDs', () => {
+test('приватные истории работы используют ограниченную пагинацию, а решения требуют оба UUID', () => {
   assert.deepEqual({ ...workQuery({}) }, { page: 1, pageSize: 12 });
   assert.equal(workQuery({ page: '2', pageSize: '1' }).page, 2);
   for (const input of [

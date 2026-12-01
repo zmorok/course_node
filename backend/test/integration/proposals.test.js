@@ -199,7 +199,7 @@ async function count(table, projectId) {
   );
 }
 
-test('creating a proposal requires an active CLIENT, foreign OPEN project and validated terms; it creates no order', async (context) => {
+test('создание отклика требует активного CLIENT, чужой OPEN-проект и валидные условия; заказ при этом не создается', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const author = await app.register();
@@ -248,7 +248,7 @@ test('creating a proposal requires an active CLIENT, foreign OPEN project and va
     '1',
   );
 });
-test('concurrent duplicate proposals have one winner; only the author withdraws and can submit again', async (context) => {
+test('конкурентные дубликаты откликов имеют одного победителя; только автор может отозвать отклик и подать его снова', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const author = await app.register();
@@ -272,7 +272,7 @@ test('concurrent duplicate proposals have one winner; only the author withdraws 
   assert.equal(await count('proposals', project.id), 2);
   assert.equal(await count('orders', project.id), 0);
 });
-test('lists and individual proposals are private to parties; owner rejection preserves terms and history', async (context) => {
+test('списки и карточки откликов приватны для сторон; отклонение заказчиком сохраняет условия и историю', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const author = await app.register();
@@ -312,7 +312,7 @@ test('lists and individual proposals are private to parties; owner rejection pre
     assert(!JSON.stringify(dto).includes(`"${key}"`));
   }
 });
-test('acceptance atomically snapshots the order and files, closes all competing sources and persists event, audit and notifications', async (context) => {
+test('принятие отклика атомарно фиксирует заказ и файлы, закрывает конкурирующие источники и сохраняет событие, аудит и уведомления', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const author = await app.register();
@@ -406,7 +406,7 @@ test('acceptance atomically snapshots the order and files, closes all competing 
     assert.equal((await app.api(actor, `/files/${project.fileId}`)).response.status, 404);
   }
 });
-test('concurrent acceptance of the same or different sources creates exactly one order and one creation event', async (context) => {
+test('конкурентное принятие одного или разных источников создает ровно один заказ и одно событие создания', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const a = await app.register();
@@ -446,7 +446,7 @@ test('concurrent acceptance of the same or different sources creates exactly one
     assert.equal(await count('notifications', project.id), before);
   }
 });
-test('an event failure rolls back source, order, project, closed alternatives, audit and notifications', async (context) => {
+test('сбой записи события откатывает источник, заказ, проект, закрытые альтернативы, аудит и уведомления', async (context) => {
   let failing = true;
   const app = await setup(context, { failEvent: () => failing });
   const owner = await app.register();
@@ -486,7 +486,7 @@ test('an event failure rolls back source, order, project, closed alternatives, a
   failing = false;
   assert.equal((await app.act(owner, first, 'accept')).response.status, 200);
 });
-test('expired terms are rejected and committed before the error, repeated calls have no duplicate effects and a new proposal is possible', async (context) => {
+test('истекшие условия фиксируются до ошибки, повторные вызовы не дублируют эффекты и допускают новый отклик', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const author = await app.register();
@@ -522,7 +522,7 @@ test('expired terms are rejected and committed before the error, repeated calls 
   assert.equal(await count('notifications', project.id), notifications);
   assert.equal((await app.proposal(author, project)).status, 'PENDING');
 });
-test('new and existing sessions respect role/block changes; unavailable counterpart errors never identify the actor as blocked', async (context) => {
+test('новые и текущие сессии учитывают смену роли и блокировку, не раскрывая блокировку контрагента в ошибке', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const author = await app.register();
@@ -550,7 +550,7 @@ test('new and existing sessions respect role/block changes; unavailable counterp
   );
   assert.equal((await app.api(author, '/me/proposals')).response.status, 403);
 });
-test('acceptance racing with project editing or cancellation has one coherent outcome and no partial assignment', async (context) => {
+test('гонка принятия отклика с редактированием или отменой проекта дает один согласованный результат без частичного назначения', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const author = await app.register();
@@ -582,7 +582,7 @@ test('acceptance racing with project editing or cancellation has one coherent ou
     }
   }
 });
-test('withdrawal racing acceptance cannot leave an accepted withdrawn source or a second order', async (context) => {
+test('гонка отзыва и принятия отклика не оставляет противоречивый статус и не создает второй заказ', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const author = await app.register();
@@ -601,7 +601,7 @@ test('withdrawal racing acceptance cannot leave an accepted withdrawn source or 
   assert(['ACCEPTED', 'WITHDRAWN'].includes(current.status));
   assert.equal(await count('orders', project.id), current.status === 'ACCEPTED' ? 1 : 0);
 });
-test('accepted agreement and file snapshot remain available to parties after a later project edit without exposing them to others', async (context) => {
+test('принятое соглашение и снимок файлов остаются доступны сторонам после правки проекта без раскрытия посторонним', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const author = await app.register();

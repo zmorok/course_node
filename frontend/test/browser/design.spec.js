@@ -391,7 +391,9 @@ async function noOverflow(page) {
 }
 
 for (const width of [1440, 768, 390, 320]) {
-  test(`Workify client screens fit ${width}px in RU/light and EN/dark`, async ({ page }) => {
+  test(`клиентские экраны Workify помещаются в ${width}px в RU/светлой и EN/темной темах`, async ({
+    page,
+  }) => {
     test.setTimeout(120000);
     await page.setViewportSize({ width, height: 960 });
 
@@ -452,7 +454,9 @@ for (const width of [1440, 768, 390, 320]) {
     expect(app.errors).toEqual([]);
     expect(app.unknown).toEqual([]);
   });
-  test(`Workify admin screens fit ${width}px in both themes`, async ({ page }) => {
+  test(`административные экраны Workify помещаются в ${width}px в обеих темах`, async ({
+    page,
+  }) => {
     test.setTimeout(90000);
     await page.setViewportSize({ width, height: 960 });
 
@@ -498,7 +502,7 @@ for (const width of [1440, 768, 390, 320]) {
   });
 }
 
-test('mobile navigation closes on route change and Escape; filters keep values across theme changes', async ({
+test('мобильное меню закрывается при смене маршрута и по Escape; фильтры сохраняют значения при смене темы', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -521,7 +525,7 @@ test('mobile navigation closes on route change and Escape; filters keep values a
   await expect(page.locator('#filter-minBudget')).toHaveValue('500');
   await noOverflow(page);
 });
-test('order actions follow participation permissions and submit real form values', async ({
+test('действия по заказу соответствуют правам участника и отправляют реальные значения форм', async ({
   page,
 }) => {
   const app = await fixture(page);
@@ -541,7 +545,7 @@ test('order actions follow participation permissions and submit real form values
   expect(app.errors).toEqual([]);
   expect(app.unknown).toEqual([]);
 });
-test('customer does not receive freelancer-only actions', async ({ page }) => {
+test('заказчик не видит действия, доступные только исполнителю', async ({ page }) => {
   await fixture(page, { mode: 'customer' });
   await page.goto('/orders/order-a');
   await expect(page.locator('.order-lead')).toBeVisible();
@@ -550,7 +554,7 @@ test('customer does not receive freelancer-only actions', async ({ page }) => {
     page.getByRole('button', { name: 'Предложить новый срок', exact: true }),
   ).toHaveCount(0);
 });
-test('portfolio uses uploaded image attachments and leaves PDF-only work without an invented cover', async ({
+test('портфолио использует загруженные изображения и не придумывает обложку для PDF-работы', async ({
   page,
 }) => {
   await fixture(page);
@@ -562,13 +566,15 @@ test('portfolio uses uploaded image attachments and leaves PDF-only work without
   );
   await expect(page.locator('.portfolio-item').nth(1).locator('.portfolio-cover')).toHaveCount(0);
 });
-test('role navigation and direct access preserve administrator boundaries', async ({ page }) => {
+test('навигация по ролям и прямой переход сохраняют границы доступа администратора', async ({
+  page,
+}) => {
   await fixture(page);
   await page.goto('/admin/users');
   await expect(page.getByRole('heading', { name: 'Доступ только администратору' })).toBeVisible();
   await expect(page.locator('.workspace-sidebar a[href="/admin/users"]')).toHaveCount(0);
 });
-test('guest signs in from a project and returns to that project', async ({ page }) => {
+test('гость входит со страницы проекта и возвращается обратно на этот проект', async ({ page }) => {
   await fixture(page, { authenticated: false });
   await page.goto('/projects/project-a');
   await page.getByRole('link', { name: 'Войти или зарегистрироваться ↗', exact: true }).click();
@@ -578,7 +584,7 @@ test('guest signs in from a project and returns to that project', async ({ page 
   await expect(page).toHaveURL(/\/projects\/project-a$/);
   await expect(page.getByRole('heading', { name: project.title, exact: true })).toBeVisible();
 });
-test('sign-in ignores external return destinations', async ({ page }) => {
+test('вход игнорирует внешние адреса возврата', async ({ page }) => {
   await fixture(page, { authenticated: false });
   await page.goto('/?returnTo=%2F%2Fexample.invalid');
   await page.getByLabel('Email', { exact: true }).fill('anna@example.invalid');
@@ -587,9 +593,7 @@ test('sign-in ignores external return destinations', async ({ page }) => {
   await expect(page.locator('.account-card')).toBeVisible();
   expect(new URL(page.url()).hostname).toBe('127.0.0.1');
 });
-test('registration retains filled fields at 320px through language and theme changes', async ({
-  page,
-}) => {
+test('регистрация сохраняет заполненные поля на 320px при смене языка и темы', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
 
   const app = await fixture(page, { authenticated: false });
@@ -605,7 +609,7 @@ test('registration retains filled fields at 320px through language and theme cha
   await expect(page.getByLabel('First name', { exact: true })).toHaveValue('Анна');
   expect(app.errors).toEqual([]);
 });
-test('invitation disclosure keeps the profile compact and opens the existing form on mobile', async ({
+test('раскрытие приглашения сохраняет компактность профиля и открывает форму на мобильном', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 844 });
@@ -618,7 +622,7 @@ test('invitation disclosure keeps the profile compact and opens the existing for
   await page.getByRole('button', { name: 'Закрыть', exact: true }).click();
   await expect(page.locator('.proposal-form')).toHaveCount(0);
 });
-test('mobile order follows the agreed block order and focuses the requested form', async ({
+test('мобильный заказ соблюдает порядок блоков и переводит фокус на запрошенную форму', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -655,7 +659,7 @@ test('mobile order follows the agreed block order and focuses the requested form
     fullPage: false,
   });
 });
-test('customer accepts a submitted version through the existing confirmation', async ({ page }) => {
+test('заказчик принимает сданную версию через подтверждение', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
 
   const app = await fixture(page, { mode: 'customer', orderStatus: 'SUBMITTED' });
@@ -676,7 +680,9 @@ test('customer accepts a submitted version through the existing confirmation', a
   expect(app.errors).toEqual([]);
   expect(app.unknown).toEqual([]);
 });
-test('administrator detail and sanction forms fit 320px in both themes', async ({ page }) => {
+test('формы карточки и санкций администратора помещаются в 320px в обеих темах', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 320, height: 844 });
 
   const app = await fixture(page, { role: 'ADMIN' });
@@ -701,9 +707,7 @@ test('administrator detail and sanction forms fit 320px in both themes', async (
   expect(app.errors).toEqual([]);
   expect(app.unknown).toEqual([]);
 });
-test('account screen keeps its workspace layout, refresh and sign-out behavior', async ({
-  page,
-}) => {
+test('экран аккаунта сохраняет разметку кабинета, обновление и выход', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
 
   const app = await fixture(page);

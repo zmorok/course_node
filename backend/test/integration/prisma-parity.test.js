@@ -46,7 +46,7 @@ async function user(database, marker, username, id = randomUUID()) {
   return id;
 }
 
-test('Prisma freelancer pagination matches SQL tie-breaking for equal names and absent ratings', async () => {
+test('пагинация исполнителей в Prisma совпадает с SQL при одинаковых именах и отсутствии рейтинга', async () => {
   await isolated(async (database) => {
     const marker = randomUUID();
     const ids = [randomUUID(), randomUUID()].sort();
@@ -83,7 +83,7 @@ test('Prisma freelancer pagination matches SQL tie-breaking for equal names and 
   });
 });
 
-test('Prisma project search and budget pagination match SQL across title boundaries and NULL budgets', async () => {
+test('поиск проектов и пагинация по бюджету в Prisma совпадают с SQL на границах названий и при пустом бюджете', async () => {
   await isolated(async (database) => {
     const marker = randomUUID();
     const owner = await user(database, marker, `p_${marker.replaceAll('-', '')}`);
@@ -122,7 +122,7 @@ test('Prisma project search and budget pagination match SQL across title boundar
   });
 });
 
-test('Prisma audit search matches SQL literal substring search for percent and underscore', async () => {
+test('поиск по аудиту в Prisma совпадает с буквальным поиском подстроки в SQL для символов процента и подчеркивания', async () => {
   await isolated(async (database) => {
     const marker = randomUUID();
     const actorId = await user(database, marker, `a_${marker.replaceAll('-', '')}`);

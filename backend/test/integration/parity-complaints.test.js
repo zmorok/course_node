@@ -19,7 +19,7 @@ const expect = (r, status) => {
   return r.body;
 };
 
-test('only the author can edit or remove a NEW complaint and admin claim freezes it', async (context) => {
+test('только автор может изменить или удалить новую жалобу, а взятие администратором в работу замораживает ее', async (context) => {
   const app = await marketplace(context, pool, config);
   const a = await app.register();
   const b = await app.register();

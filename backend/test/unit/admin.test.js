@@ -9,7 +9,7 @@ import {
   adminBlock,
 } from '../../src/validators/admin.js';
 
-test('admin lists whitelist searches states assignment date ranges UUIDs and bounded pagination', () => {
+test('списки админки валидируют поиск, статусы, назначение, диапазоны дат, UUID и ограниченную пагинацию', () => {
   assert.equal(adminUserQuery({ search: '  %_  ', page: '2' }).search, '%_');
   assert.equal(adminComplaintQuery({ assignment: 'mine' }).assignment, 'mine');
   assert.equal(adminComplaintQuery({}).sort, 'oldest');
@@ -32,7 +32,7 @@ test('admin lists whitelist searches states assignment date ranges UUIDs and bou
     assert.throws(() => adminComplaintQuery(value));
   }
 });
-test('moderation requires explicit reasons and distinct typed actions and cannot set arbitrary complaint state or admin identity', () => {
+test('модерация требует явные причины и типизированные действия без произвольной установки статуса жалобы и админа', () => {
   const action = { targetId: randomUUID(), type: 'WARNING', reason: 'x' };
 
   assert.equal(adminResolve({ resolutionNote: 'x', actions: [action] }).actions[0].expiresAt, null);
@@ -47,7 +47,7 @@ test('moderation requires explicit reasons and distinct typed actions and cannot
   }
   assert.throws(() => adminReject({ resolutionNote: 'x', actions: [action] }));
 });
-test('user administration accepts only moderation commands without account privilege or profile mass assignment', () => {
+test('администрирование пользователей принимает только команды модерации без массового присвоения прав и профиля', () => {
   assert.equal(adminBlock({ type: 'PERMANENT_BLOCK', reason: ' x ' }).reason, 'x');
   for (const key of ['role', 'status', 'blockedBy', 'password', 'email']) {
     assert.throws(() => adminBlock({ type: 'PERMANENT_BLOCK', reason: 'x', [key]: 'x' }));

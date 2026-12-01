@@ -20,7 +20,7 @@ const expect = (r, status) => {
   return r.body;
 };
 
-test('admin creates edits resets credentials assigns roles and deletes accounts while preserving history', async (context) => {
+test('администратор создает, редактирует, сбрасывает пароли, меняет роли и удаляет аккаунты с сохранением истории', async (context) => {
   const app = await marketplace(context, pool, config);
   const admin = await app.register();
   const client = await app.register();
@@ -85,7 +85,7 @@ test('admin creates edits resets credentials assigns roles and deletes accounts 
     200,
   );
 });
-test('the last active administrator cannot be demoted or deleted', async () => {
+test('последнего активного администратора нельзя понизить в роли или удалить', async () => {
   const { createAdminAccountsService } =
     await import('../../src/services/admin-accounts.service.js');
   const actor = { id: 'last-admin', role: 'ADMIN', status: 'ACTIVE' };

@@ -22,7 +22,7 @@ const row = (patch) => ({
   ...patch,
 });
 
-test('order queries whitelist modes scopes statuses bounded pagination and UUIDs without ownership overrides', () => {
+test('запросы заказов валидируют режимы, разделы, статусы, пагинацию и UUID без подмены владельца', () => {
   assert.equal(orderQuery({}).mode, 'customer');
   assert.equal(
     orderQuery({ mode: 'freelancer', scope: 'history', status: 'CANCELLED', page: '2' }).page,
@@ -45,7 +45,7 @@ test('order queries whitelist modes scopes statuses bounded pagination and UUIDs
   assert.equal(orderParams({ orderId: customer.id }).orderId, customer.id);
   assert.throws(() => orderDetailQuery({ mode: 'customer' }));
 });
-test('server matrix derives the actual participant for every status and never changes system roles', () => {
+test('серверная матрица прав вычисляет участника для каждого статуса и не меняет системные роли', () => {
   for (const status of [
     'IN_PROGRESS',
     'SUBMITTED',
@@ -78,7 +78,7 @@ test('server matrix derives the actual participant for every status and never ch
     assert.equal(f.cancel, c.cancel);
   }
 });
-test('submission review targets the last pending version and deadline decisions require current pending terms', () => {
+test('проверка результата относится к последней ожидающей версии, а решение по сроку требует актуального запроса', () => {
   assert.equal(orderPermissions(customer, row({ status: 'SUBMITTED' })).acceptSubmission, false);
   assert.equal(
     orderPermissions(
@@ -114,7 +114,7 @@ test('submission review targets the last pending version and deadline decisions 
     orderPermissions(freelancer, row({ is_overdue: false })),
   );
 });
-test('nonparticipants admins inactive accounts and missing orders have no domain rights', () => {
+test('посторонние, администраторы, неактивные аккаунты и отсутствующие заказы не имеют доменных прав', () => {
   for (const actor of [
     null,
     { id: randomUUID(), role: 'CLIENT', status: 'ACTIVE' },
@@ -133,7 +133,7 @@ test('nonparticipants admins inactive accounts and missing orders have no domain
     true,
   );
 });
-test('action guard enforces identity and rejects unknown actions and terminal writes', () => {
+test('проверка действий контролирует участника и отклоняет неизвестные команды и запись в завершенные заказы', () => {
   assert.equal(requireOrderAction(customer, row(), 'read').read, true);
   assert.throws(
     () => requireOrderAction({ id: randomUUID(), role: 'CLIENT', status: 'ACTIVE' }, row(), 'read'),

@@ -99,7 +99,7 @@ async function setup(context) {
   };
 }
 
-test('skill catalog is public but own profile and mutations require authentication', async (context) => {
+test('справочник навыков публичен, а свой профиль и его изменения требуют аутентификации', async (context) => {
   const app = await setup(context);
   const result = await app.request('/api/skills');
 
@@ -114,7 +114,7 @@ test('skill catalog is public but own profile and mutations require authenticati
     assert.equal(result.response.status, 401);
   }
 });
-test('profile reads and partial updates persist normalized parameterized text without resetting other fields', async (context) => {
+test('чтение и частичное обновление профиля сохраняют нормализованный текст без сброса остальных полей', async (context) => {
   const app = await setup(context);
   const account = await app.register();
   const before = (await app.get(account.token)).body.profile;
@@ -146,7 +146,7 @@ test('profile reads and partial updates persist normalized parameterized text wi
   assert.equal(profile.username, before.username);
   assert(!JSON.stringify(profile).includes('password_hash'));
 });
-test('optional fields can be cleared; invalid profile commands leave saved data intact', async (context) => {
+test('необязательные поля можно очистить; некорректные команды не портят сохраненные данные', async (context) => {
   const app = await setup(context);
   const account = await app.register();
 
@@ -178,7 +178,7 @@ test('optional fields can be cleared; invalid profile commands leave saved data 
   assert.equal(invalid.response.status, 422);
   assert.equal((await app.get(account.token)).body.profile.firstName, account.input.firstName);
 });
-test('ownership privilege status rating and password fields cannot be mass assigned', async (context) => {
+test('поля владения, роли, статуса, рейтинга и пароля защищены от массового присвоения', async (context) => {
   const app = await setup(context);
   const account = await app.register();
   const other = await app.register();
@@ -213,7 +213,7 @@ test('ownership privilege status rating and password fields cannot be mass assig
     403,
   );
 });
-test('username and email uniqueness are case insensitive and conflicts roll back the whole profile edit', async (context) => {
+test('уникальность логина и email проверяется без учета регистра, а конфликт откатывает все обновление профиля', async (context) => {
   const app = await setup(context);
   const account = await app.register();
   const other = await app.register();
@@ -239,7 +239,7 @@ test('username and email uniqueness are case insensitive and conflicts roll back
   assert.equal(profile.email, account.input.email);
   assert.equal(profile.username, account.input.username);
 });
-test('changing email requires the current password and updates login and current-user data', async (context) => {
+test('смена email требует текущий пароль и обновляет данные входа и текущего пользователя', async (context) => {
   const app = await setup(context);
   const account = await app.register();
   const email = `${randomUUID()}@example.invalid`;
@@ -287,7 +287,7 @@ test('changing email requires the current password and updates login and current
     assert.equal(login.response.status, status);
   }
 });
-test('skills replace the whole saved set, persist on subsequent reads and support clearing', async (context) => {
+test('обновление навыков полностью заменяет набор, сохраняется при чтении и поддерживает очистку', async (context) => {
   const app = await setup(context);
   const account = await app.register();
   const catalog = (await app.request('/api/skills')).body.skills;
@@ -303,7 +303,7 @@ test('skills replace the whole saved set, persist on subsequent reads and suppor
   assert.equal((await app.skills(account.token, [])).body.profile.skills.length, 0);
   assert.deepEqual((await app.get(account.token)).body.profile.skills, []);
 });
-test('unknown duplicate malformed and oversized skill sets leave prior choices intact', async (context) => {
+test('неизвестные, дублирующиеся, некорректные и чрезмерные наборы навыков не меняют прежний выбор', async (context) => {
   const app = await setup(context);
   const account = await app.register();
   const id = (await app.request('/api/skills')).body.skills[0].id;
@@ -322,7 +322,7 @@ test('unknown duplicate malformed and oversized skill sets leave prior choices i
     );
   }
 });
-test('concurrent skill replacements serialize and independent partial edits are preserved', async (context) => {
+test('конкурентное обновление навыков сериализуется, а независимые частичные правки сохраняются', async (context) => {
   const app = await setup(context);
   const account = await app.register();
   const catalog = (await app.request('/api/skills')).body.skills;
@@ -349,7 +349,7 @@ test('concurrent skill replacements serialize and independent partial edits are 
   assert.equal(profile.firstName, 'Новое имя');
   assert.equal(profile.city, 'Брест');
 });
-test('public profile includes skills and ratings but excludes contacts credentials and internal fields', async (context) => {
+test('публичный профиль содержит навыки и рейтинги, но скрывает контакты, пароли и внутренние поля', async (context) => {
   const app = await setup(context);
   const account = await app.register();
 
@@ -386,7 +386,7 @@ test('public profile includes skills and ratings but excludes contacts credentia
   assert.equal((await app.request(`/api/users/${randomUUID()}`)).response.status, 404);
   assert.equal((await app.request('/api/users/not-a-uuid')).response.status, 422);
 });
-test('ADMIN can edit own personal data but has no freelancer skills or public client profile', async (context) => {
+test('ADMIN может редактировать свои личные данные, но не имеет навыков исполнителя и публичного профиля клиента', async (context) => {
   const app = await setup(context);
   const account = await app.register();
 
@@ -398,7 +398,7 @@ test('ADMIN can edit own personal data but has no freelancer skills or public cl
   assert.equal((await app.skills(account.token, [])).response.status, 403);
   assert.equal((await app.request(`/api/users/${account.id}`)).response.status, 404);
 });
-test('blocking and logout prevent profile mutations; expired temporary blocks become publicly visible', async (context) => {
+test('блокировка и выход запрещают правку профиля; после истечения временной блокировки профиль снова публичен', async (context) => {
   const app = await setup(context);
   const account = await app.register();
 
@@ -427,7 +427,7 @@ test('blocking and logout prevent profile mutations; expired temporary blocks be
   assert.equal((await app.patch(account.token, { firstName: 'Changed' })).response.status, 401);
 });
 
-test('Prisma rolls back account, profile, skills and audit together when an operation fails', async (context) => {
+test('Prisma откатывает аккаунт, профиль, навыки и аудит целиком при сбое операции', async (context) => {
   const app = await setup(context);
   const account = await app.register();
   const before = (await app.get(account.token)).body.profile;
@@ -458,7 +458,7 @@ test('Prisma rolls back account, profile, skills and audit together when an oper
   assert.equal(audit.rowCount, 0);
 });
 
-test('Prisma preserves PostgreSQL check errors and rolls back earlier account changes', async (context) => {
+test('Prisma сохраняет ошибки ограничений PostgreSQL и откатывает предыдущие изменения аккаунта', async (context) => {
   const app = await setup(context);
   const account = await app.register();
   const before = (await app.get(account.token)).body.profile;
@@ -477,7 +477,7 @@ test('Prisma preserves PostgreSQL check errors and rolls back earlier account ch
   assert.deepEqual((await app.get(account.token)).body.profile, before);
 });
 
-test('disconnecting Prisma keeps the shared PostgreSQL pool and other clients usable', async () => {
+test('отключение Prisma оставляет общий пул PostgreSQL и другие клиенты работоспособными', async () => {
   const other = createPrismaClient(pool);
 
   try {

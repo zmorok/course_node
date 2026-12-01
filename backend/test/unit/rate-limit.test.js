@@ -4,7 +4,7 @@ import { Router } from 'express';
 import { startApp } from '../helpers/http.js';
 import { createRateLimit } from '../../src/utils/rate-limit.js';
 
-test('rate limits reject excess requests with the API error format and modern retry headers', async (context) => {
+test('ограничение частоты отклоняет лишние запросы в формате API с заголовками повторной попытки', async (context) => {
   const router = Router();
   let calls = 0;
 
@@ -33,7 +33,7 @@ test('rate limits reject excess requests with the API error format and modern re
   assert(retryAfter > 60 && retryAfter <= 120);
 });
 
-test('separately created rate limiters keep independent counters for the same client', async (context) => {
+test('раздельно созданные лимитеры ведут независимые счетчики для одного клиента', async (context) => {
   const router = Router();
   const respond = (_request, response) => response.status(204).end();
 

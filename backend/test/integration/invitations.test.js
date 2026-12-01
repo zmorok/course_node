@@ -23,7 +23,7 @@ async function orderCount(project) {
   );
 }
 
-test('directory searches public active clients by name and username with literal text, skills and stable pagination, without private data', async (context) => {
+test('каталог ищет активных клиентов по имени и логину с буквальным текстом, навыками и стабильной пагинацией без приватных данных', async (context) => {
   const app = await setup(context);
   const key = randomUUID().slice(0, 8);
   const a = await app.register({ firstName: key, lastName: 'Альфа' });
@@ -90,7 +90,7 @@ test('directory searches public active clients by name and username with literal
     assert.equal((await app.api(null, `/freelancers?${query}`)).response.status, 422);
   }
 });
-test('directory filters and sorts actual freelancer ratings; unrated clients do not satisfy a minimum', async (context) => {
+test('каталог фильтрует и сортирует по фактическому рейтингу исполнителя; клиенты без рейтинга не проходят минимум', async (context) => {
   const app = await setup(context);
   const key = randomUUID().slice(0, 8);
   const owner = await app.register();
@@ -132,7 +132,7 @@ test('directory filters and sorts actual freelancer ratings; unrated clients do 
     b.id,
   );
 });
-test('invitation creation enforces ownership CLIENT role active recipient OPEN project terms and no forged fields', async (context) => {
+test('создание приглашения проверяет владение, роль CLIENT, активность получателя, статус OPEN и запрещает подмену полей', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const author = await app.register();
@@ -180,7 +180,7 @@ test('invitation creation enforces ownership CLIENT role active recipient OPEN p
     '1',
   );
 });
-test('project picker returns only own available OPEN projects; concurrent duplicate invitations have one winner', async (context) => {
+test('выбор проекта возвращает только свои доступные OPEN-проекты; конкурентные дубликаты приглашений имеют одного победителя', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const author = await app.register();
@@ -212,7 +212,7 @@ test('project picker returns only own available OPEN projects; concurrent duplic
   assert.equal((await app.act(author, source, 'decline')).response.status, 200);
   assert.equal((await app.api(owner, path)).body.projects.length, 1);
 });
-test('private incoming sent project lists and decisions enforce recipient and preserve decline history', async (context) => {
+test('списки входящих, отправленных и проектных приглашений приватны, проверяют получателя и сохраняют историю отказов', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const author = await app.register();
@@ -252,7 +252,7 @@ test('private incoming sent project lists and decisions enforce recipient and pr
     assert(!JSON.stringify(dto).includes(`"${key}"`));
   }
 });
-test('invitation acceptance uses the same agreement and files as proposals and closes incompatible sources', async (context) => {
+test('принятие приглашения фиксирует соглашение и файлы аналогично отклику и закрывает конкурирующие источники', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const author = await app.register();
@@ -324,7 +324,7 @@ test('invitation acceptance uses the same agreement and files as proposals and c
   assert.equal((await app.invite(owner, project, other)).response.status, 409);
   assert.deepEqual((await app.api(owner, `/freelancers/${other.id}/projects`)).body.projects, []);
 });
-test('concurrent invitation acceptance and mixed proposal acceptance create exactly one order and event without repeat effects', async (context) => {
+test('конкурентное принятие приглашений и откликов создает ровно один заказ и событие без повторных эффектов', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const a = await app.register();
@@ -377,7 +377,7 @@ test('concurrent invitation acceptance and mixed proposal acceptance create exac
     );
   }
 });
-test('late event failure rolls back invitation project order file snapshot alternatives audit and notifications', async (context) => {
+test('поздний сбой записи события откатывает приглашение, проект, заказ, файлы, альтернативы, аудит и уведомления', async (context) => {
   let failing = true;
   const app = await setup(context, { failEvent: () => failing });
   const owner = await app.register();
@@ -417,7 +417,7 @@ test('late event failure rolls back invitation project order file snapshot alter
   failing = false;
   assert.equal((await app.act(a, first, 'accept')).response.status, 200);
 });
-test('both response expiry and offered-deadline expiry persist before errors and allow fresh invitations without duplicate effects', async (context) => {
+test('истечение срока ответа и предложенного дедлайна фиксируется до ошибки и допускает новое приглашение без дублей', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const author = await app.register();
@@ -465,7 +465,7 @@ test('both response expiry and offered-deadline expiry persist before errors and
     assert.equal((await app.invite(owner, project, author)).response.status, 201);
   }
 });
-test('current role and blocking protect both parties while counterpart errors preserve recipient identity', async (context) => {
+test('текущая роль и блокировка защищают обе стороны, не раскрывая причину недоступности контрагента', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const author = await app.register();
@@ -490,7 +490,7 @@ test('current role and blocking protect both parties while counterpart errors pr
   await pool.query("UPDATE workify.users SET role='ADMIN' WHERE id=$1", [author.id]);
   assert.equal((await app.api(author, '/me/invitations')).response.status, 403);
 });
-test('acceptance racing project changes cancellation or decline has one coherent result', async (context) => {
+test('гонка принятия приглашения с изменением, отменой проекта или отказом дает один согласованный исход', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const author = await app.register();
@@ -515,7 +515,7 @@ test('acceptance racing project changes cancellation or decline has one coherent
     assert.equal(await orderCount(project), current.status === 'ACCEPTED' ? 1 : 0);
   }
 });
-test('null price is preserved and agreed invitation files survive a later project change for both parties', async (context) => {
+test('пустая цена сохраняется, а согласованные файлы приглашения остаются доступны обеим сторонам после изменения проекта', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const author = await app.register();

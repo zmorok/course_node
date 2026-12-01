@@ -141,7 +141,7 @@ const item = (fileIds = []) => ({
   fileIds,
 });
 
-test('portfolio persists and publicly exposes experience and skills of the individual work', async (context) => {
+test('портфолио сохраняет и публично отображает опыт и навыки отдельной работы', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
 
@@ -171,7 +171,7 @@ test('portfolio persists and publicly exposes experience and skills of the indiv
   assert.equal(updated.body.item.experience, '');
   assert.deepEqual(updated.body.item.skills, []);
 });
-test('file upload persists only metadata with SHA-256; unlinked download is owner-only', async (context) => {
+test('загрузка файла сохраняет метаданные с SHA-256; скачивание непривязанного файла доступно только владельцу', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const other = await app.register();
@@ -214,7 +214,7 @@ test('file upload persists only metadata with SHA-256; unlinked download is owne
   );
   assert.deepEqual(await readdir(app.directory), []);
 });
-test('unsupported, disguised, oversized, empty, multipart fields and traversal uploads leave no data', async (context) => {
+test('неподдерживаемые, замаскированные, пустые, превышающие лимит и path-traversal загрузки не оставляют данных', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
 
@@ -251,7 +251,7 @@ test('unsupported, disguised, oversized, empty, multipart fields and traversal u
   assert.deepEqual((await app.request('/api/files', options(owner.token))).body.files, []);
   assert.deepEqual(await readdir(app.directory), []);
 });
-test('portfolio CRUD publishes attached files and deletes detached objects without changing other users', async (context) => {
+test('CRUD портфолио публикует прикрепленные файлы и удаляет отвязанные объекты без влияния на других пользователей', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const other = await app.register();
@@ -318,7 +318,7 @@ test('portfolio CRUD publishes attached files and deletes detached objects witho
   assert.equal((await app.request(`/api/users/${owner.id}/portfolio`)).body.items.length, 0);
   assert.deepEqual(await readdir(app.directory), []);
 });
-test('foreign, missing, reused files and unsafe links cannot be attached or publish a partial item', async (context) => {
+test('чужие, отсутствующие, занятые файлы и небезопасные ссылки нельзя прикрепить или сохранить частично', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const other = await app.register();
@@ -353,7 +353,7 @@ test('foreign, missing, reused files and unsafe links cannot be attached or publ
     409,
   );
 });
-test('avatar replacement enforces image ownership, publishes only the current image and cleans old bytes', async (context) => {
+test('замена аватара проверяет владение изображением, публикует только текущий файл и удаляет старый', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const other = await app.register();
@@ -398,7 +398,7 @@ test('avatar replacement enforces image ownership, publishes only the current im
   );
   assert.equal((await app.request(`/api/files/${second.id}`)).response.status, 404);
 });
-test('concurrent attachment claims serialize; blocked and ADMIN profiles hide portfolio and media', async (context) => {
+test('конкурентная привязка вложений сериализуется; заблокированные профили и профили ADMIN скрывают портфолио и медиа', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const file = (await app.upload(owner.token)).body.file;

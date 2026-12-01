@@ -8,7 +8,7 @@ import { createLocalStorage } from '../../src/storage/local-storage.js';
 import { createFileService } from '../../src/services/file.service.js';
 import { portfolioInput } from '../../src/validators/portfolio.js';
 
-test('file inspection recognizes legacy GIF and BMP formats by their actual signatures', async () => {
+test('проверка файлов распознает форматы GIF и BMP по их фактическим сигнатурам', async () => {
   const gif = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
   const bmp = Buffer.alloc(58);
 
@@ -64,7 +64,7 @@ test('file inspection recognizes legacy GIF and BMP formats by their actual sign
   assert.equal(reencoded.mimeType, 'image/jpeg');
   assert.equal(reencoded.extension, '.jpg');
 });
-test('file inspection rejects MIME spoofing, executable names, traversal, empty and oversized files', async () => {
+test('проверка файлов отклоняет подмену MIME, исполняемые имена, path-traversal, пустые и слишком большие файлы', async () => {
   for (const input of [
     { originalname: 'x.png', mimetype: 'image/png', buffer: Buffer.from('<html>fake</html>') },
     { originalname: '../x.txt', mimetype: 'text/plain', buffer: Buffer.from('text') },
@@ -86,7 +86,7 @@ test('file inspection rejects MIME spoofing, executable names, traversal, empty 
   assert.equal(result.mimeType, 'text/plain');
   assert.match(result.sha256, /^[a-f0-9]{64}$/);
 });
-test('local storage refuses path escape and symlinks, never overwrites and removes idempotently', async (context) => {
+test('локальное хранилище запрещает выход за пределы каталога и симлинки, не перезаписывает файлы и удаляет идемпотентно', async (context) => {
   const root = await mkdtemp(join(tmpdir(), 'workify-storage-'));
 
   context.after(() => rm(root, { recursive: true, force: true }));
@@ -104,7 +104,7 @@ test('local storage refuses path escape and symlinks, never overwrites and remov
   await storage.remove('file.txt');
   await storage.remove('file.txt');
 });
-test('failed metadata transaction removes the already saved object', async () => {
+test('сбой транзакции метаданных удаляет уже сохраненный физический файл', async () => {
   const actor = { id: 'actor', role: 'CLIENT' };
   const removed = [];
 
@@ -134,7 +134,7 @@ test('failed metadata transaction removes the already saved object', async () =>
   assert.equal(removed.length, 1);
   assert.match(removed[0], /^[a-f0-9-]{36}\.txt$/);
 });
-test('failed physical deletion keeps its durable tombstone and retries without exposing details', async () => {
+test('сбой физического удаления сохраняет маркер удаления и повторяет попытку без раскрытия деталей', async () => {
   let fail = true;
   let finished = 0;
   const logs = [];
@@ -162,7 +162,7 @@ test('failed physical deletion keeps its durable tombstone and retries without e
   await service.drainDeletes();
   assert.equal(finished, 1);
 });
-test('portfolio validates safe links, content limits, distinct attachments and whitelist fields', () => {
+test('портфолио валидирует безопасные ссылки, лимиты текста, уникальные вложения и белый список полей', () => {
   const valid = {
     title: ' Работа ',
     description: 'Описание\nпроекта',

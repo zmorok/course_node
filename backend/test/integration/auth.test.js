@@ -88,7 +88,7 @@ async function setup(context) {
   return { ...app, register };
 }
 
-test('registration persists Argon2id, CLIENT, profile and a hashed refresh credential atomically', async (context) => {
+test('регистрация атомарно сохраняет Argon2id, роль CLIENT, профиль и хеш refresh-токена', async (context) => {
   const app = await setup(context);
   const account = await app.register();
 
@@ -119,7 +119,7 @@ test('registration persists Argon2id, CLIENT, profile and a hashed refresh crede
     account.body.user.id,
   );
 });
-test('duplicate email/username are case insensitive and invalid registration does not escalate roles', async (context) => {
+test('дубликаты email и username проверяются без учета регистра; роль не повышается', async (context) => {
   const app = await setup(context);
   const account = await app.register();
 
@@ -150,7 +150,7 @@ test('duplicate email/username are case insensitive and invalid registration doe
     1,
   );
 });
-test('login verifies the untrimmed password, accepts email case and hides unknown-email differences', async (context) => {
+test('вход проверяет пароль без обрезки, регистр email и скрывает несуществующий email', async (context) => {
   const app = await setup(context);
   const account = await app.register();
 
@@ -175,7 +175,7 @@ test('login verifies the untrimmed password, accepts email case and hides unknow
   assert.equal(login.response.status, 200);
   assert.equal(login.body.user.id, account.body.user.id);
 });
-test('anonymous and forged tokens have no access; role changes are effective for an already issued JWT', async (context) => {
+test('гостевые и поддельные токены отклоняются; смена роли действует на выданный JWT', async (context) => {
   const app = await setup(context);
   const account = await app.register();
 
@@ -198,7 +198,7 @@ test('anonymous and forged tokens have no access; role changes are effective for
     403,
   );
 });
-test('refresh rotates cookies and replay revokes the whole session including old and new access JWTs', async (context) => {
+test('refresh обновляет cookie, а повторное предъявление отзывает всю сессию и JWT', async (context) => {
   const app = await setup(context);
   const account = await app.register();
   const refreshed = await app.request('/api/auth/refresh', withCookie(account.cookie));
@@ -221,7 +221,7 @@ test('refresh rotates cookies and replay revokes the whole session including old
     assert.equal((await app.request('/api/auth/me', bearer(token))).response.status, 401);
   }
 });
-test('concurrent refresh with the same token has one winner and commits replay revocation', async (context) => {
+test('параллельный refresh одного токена пропускает один запрос и отзывает сессию', async (context) => {
   const app = await setup(context);
   const account = await app.register();
 
@@ -239,7 +239,7 @@ test('concurrent refresh with the same token has one winner and commits replay r
     401,
   );
 });
-test('logout is idempotent, clears the cookie and immediately invalidates this session only', async (context) => {
+test('выход идемпотентен, очищает cookie и завершает только текущую сессию', async (context) => {
   const app = await setup(context);
   const account = await app.register();
 
@@ -263,7 +263,7 @@ test('logout is idempotent, clears the cookie and immediately invalidates this s
   );
   assert.equal((await app.request('/api/auth/logout', post())).response.status, 204);
 });
-test('blocking stops existing access, login and refresh; logout remains available', async (context) => {
+test('блокировка прекращает доступ, вход и refresh, оставляя доступным выход', async (context) => {
   const app = await setup(context);
   const account = await app.register();
 
@@ -294,7 +294,7 @@ test('blocking stops existing access, login and refresh; logout remains availabl
     204,
   );
 });
-test('an expired temporary block no longer prevents ordinary access', async (context) => {
+test('истекшая временная блокировка не ограничивает обычный доступ пользователя', async (context) => {
   const app = await setup(context);
   const account = await app.register();
 
@@ -308,7 +308,7 @@ test('an expired temporary block no longer prevents ordinary access', async (con
   assert.equal(me.response.status, 200);
   assert.equal(me.body.user.status, 'ACTIVE');
 });
-test('session expiration is enforced even while its access JWT is valid', async (context) => {
+test('истечение сессии действует даже при валидном access JWT', async (context) => {
   const app = await setup(context);
   const account = await app.register();
 
@@ -322,7 +322,7 @@ test('session expiration is enforced even while its access JWT is valid', async 
     401,
   );
 });
-test('cookie mutations require the client header, reject cross-site requests and rate-limit credentials', async (context) => {
+test('операции с cookie требуют X-Workify-Client, блокируют cross-site и лимитируются', async (context) => {
   const app = await setup(context);
 
   assert.equal((await app.request('/api/auth/logout', { method: 'POST' })).response.status, 403);

@@ -102,7 +102,7 @@ const events = async (order) =>
     )
   ).rows;
 
-test('both assignment sources support immutable versions, revisions and atomic acceptance with private files and no payment', async (context) => {
+test('оба источника заказа поддерживают версии, доработку, приемку и приватные файлы', async (context) => {
   const app = await setup(context);
 
   for (const type of ['proposal', 'invitation']) {
@@ -157,7 +157,7 @@ test('both assignment sources support immutable versions, revisions and atomic a
     assert.equal((await app.api(app.customer, '/me/orders?scope=history')).response.status, 200);
   }
 });
-test('work commands and histories require fresh CLIENT membership and never accept forged status identity version or deadline', async (context) => {
+test('команды и история требуют роль CLIENT и отклоняют подмену статуса, версии и срока', async (context) => {
   const app = await setup(context);
   const order = await app.order();
   const other = await app.register();
@@ -208,7 +208,7 @@ test('work commands and histories require fresh CLIENT membership and never acce
   assert.equal((await app.api(other, `/files/${order.files[0].id}`)).response.status, 404);
   assert.equal((await app.get(order.id)).status, 'SUBMITTED');
 });
-test('submission files reject foreign used and deleted uploads without partial versions; all prior files remain private', async (context) => {
+test('сдача отклоняет чужие, занятые и удаленные файлы без создания частичных версий', async (context) => {
   const app = await setup(context);
   const order = await app.order();
   const foreign = await app.upload(app.customer);
@@ -237,7 +237,7 @@ test('submission files reject foreign used and deleted uploads without partial v
   );
   assert.equal((await history(app, order, 'submissions')).total, 1);
 });
-test('deadline approval can shorten the future deadline while preserving the initial date and recording decisions events audit and notifications', async (context) => {
+test('согласование срока обновляет дедлайн с сохранением исходной даты, аудита и событий', async (context) => {
   const app = await setup(context);
   const order = await app.order();
   const date = future(10);
@@ -287,7 +287,7 @@ test('deadline approval can shorten the future deadline while preserving the ini
     '1',
   );
 });
-test('deadline rejection requires a reason, leaves the date unchanged and permits a later independent request', async (context) => {
+test('отклонение переноса срока требует причину, сохраняет дату и допускает новый запрос', async (context) => {
   const app = await setup(context);
   const order = await app.order();
   const request = await app.request(order);
@@ -316,7 +316,7 @@ test('deadline rejection requires a reason, leaves the date unchanged and permit
     assert.equal((await history(app, separate, 'deadline-requests')).total, 0);
   }
 });
-test('submission closes pending deadlines atomically and review/resubmission create independent version and request histories', async (context) => {
+test('сдача версии закрывает запрос срока и формирует независимую историю версий и сроков', async (context) => {
   const app = await setup(context);
   const order = await app.order();
   const request = await app.request(order);
@@ -342,7 +342,7 @@ test('submission closes pending deadlines atomically and review/resubmission cre
     (await history(app, order, 'deadline-requests')).items.every((row) => row.status === 'EXPIRED'),
   );
 });
-test('expired and mismatched pending dates are read without mutations and are closed once before a decision or replacement', async (context) => {
+test('истекшие запросы срока читаются без мутаций и закрываются однократно', async (context) => {
   const app = await setup(context);
   const order = await app.order();
   const request = await app.request(order);
@@ -384,7 +384,7 @@ test('expired and mismatched pending dates are read without mutations and are cl
     'DEADLINE_CHANGED',
   );
 });
-test('concurrent submissions requests and reviews serialize to one effect with monotonic versions and coherent completion', async (context) => {
+test('конкурентные сдачи, запросы и проверки сериализуются с монотонной нумерацией версий', async (context) => {
   const app = await setup(context);
   const order = await app.order();
   let responses = await Promise.all([app.request(order), app.request(order)]);
@@ -416,7 +416,7 @@ test('concurrent submissions requests and reviews serialize to one effect with m
     (await history(app, order, 'submissions')).total,
   );
 });
-test('submission racing deadline approval produces a valid agreed date or a single expired request, never a late change', async (context) => {
+test('гонка сдачи и одобрения срока дает валидную дату либо закрытый запрос без искажений', async (context) => {
   const app = await setup(context);
   const order = await app.order();
   const date = future(40);
@@ -443,7 +443,7 @@ test('submission racing deadline approval produces a valid agreed date or a sing
     1,
   );
 });
-test('event failures roll back version files pending closure deadline decisions and order/project completion together', async (context) => {
+test('сбой записи событий откатывает версию, файлы, срок и завершение заказа целиком', async (context) => {
   let failure = 'SUBMISSION_CREATED';
   const app = await setup(context, { failWorkEvent: (type) => type === failure });
   const order = await app.order();
@@ -479,7 +479,7 @@ test('event failures roll back version files pending closure deadline decisions 
   failure = null;
   assert.equal((await app.accept(order, submitted.body.submissionId)).response.status, 200);
 });
-test('histories are privately paginated, immutable and overdue never disables valid work', async (context) => {
+test('история заказа приватна и постранична; просрочка не блокирует выполнение работы', async (context) => {
   const app = await setup(context);
   const order = await app.order();
 
@@ -524,7 +524,7 @@ test('histories are privately paginated, immutable and overdue never disables va
   assert.equal((await app.accept(order, second.body.submissionId)).response.status, 200);
   assert.equal((await app.get(order.id)).isOverdue, false);
 });
-test('a role or block change committed while a command waits for user locks is rechecked inside the transaction', async (context) => {
+test('смена роли или блокировка во время ожидания блокировки перепроверяется в транзакции', async (context) => {
   const app = await setup(context);
   const order = await app.order();
   const client = await pool.connect();

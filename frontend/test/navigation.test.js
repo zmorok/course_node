@@ -45,7 +45,7 @@ function browser(context, initial = '/') {
   return target;
 }
 
-test('section, query and detail transitions preserve history and notify subscribers without a document load', (context) => {
+test('переходы между разделами, параметрами и карточками сохраняют историю и уведомляют подписчиков без перезагрузки страницы', (context) => {
   const target = browser(context);
   const locations = [];
   const unsubscribe = subscribeLocation(() => locations.push(getLocation().href));
@@ -68,7 +68,7 @@ test('section, query and detail transitions preserve history and notify subscrib
   navigate('/freelancers');
   assert.equal(locations.length, 4);
 });
-test('replace updates the current entry and repeated current links do not add history entries', (context) => {
+test('replace обновляет текущую запись, а повторный переход по текущей ссылке не добавляет запись в историю', (context) => {
   const target = browser(context, '/projects');
 
   navigate('/projects/a');
@@ -79,7 +79,7 @@ test('replace updates the current entry and repeated current links do not add hi
   target.history.forward();
   assert.equal(getLocation().pathname, '/projects/b');
 });
-test('only ordinary clicks on application links use client navigation', (context) => {
+test('только обычные клики по ссылкам приложения используют клиентскую навигацию', (context) => {
   browser(context);
 
   const click = { button: 0, defaultPrevented: false };
@@ -101,7 +101,7 @@ test('only ordinary clicks on application links use client navigation', (context
     assert(!shouldNavigate(click, { href: '/projects', ...props }));
   }
 });
-test('file downloads, external links and anchors retain browser behavior', (context) => {
+test('скачивание файлов, внешние ссылки и якоря сохраняют стандартное поведение браузера', (context) => {
   browser(context);
 
   for (const href of [

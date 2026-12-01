@@ -167,7 +167,7 @@ async function setup(context) {
   };
 }
 
-test('projects require CLIENT ownership and drafts never disclose private data to another user', async (context) => {
+test('проекты требуют владения ролью CLIENT, а черновики не раскрывают приватные данные другим пользователям', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const other = await app.register();
@@ -215,7 +215,7 @@ test('projects require CLIENT ownership and drafts never disclose private data t
     assert(!JSON.stringify(own).includes(`"${key}"`));
   }
 });
-test('publication validates required fields and a future desired deadline; OPEN is public and owned flags come from the server', async (context) => {
+test('публикация проверяет обязательные поля и будущий срок; OPEN публичен, а флаги владения вычисляет сервер', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const other = await app.register();
@@ -273,7 +273,7 @@ test('publication validates required fields and a future desired deadline; OPEN 
     422,
   );
 });
-test('partial edits preserve omitted fields and reject unknown catalog references atomically; only drafts can be physically deleted', async (context) => {
+test('частичное редактирование сохраняет непереданные поля и атомарно отклоняет неизвестные справочники; удаляются только черновики', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const file = await app.upload(owner);
@@ -318,7 +318,7 @@ test('partial edits preserve omitted fields and reject unknown catalog reference
   assert.equal((await app.api(owner.token, `/files/${file.id}`)).response.status, 404);
   assert.deepEqual(await readdir(app.directory), []);
 });
-test('catalog search, category, skill, budget, stable sort and pagination are applied by PostgreSQL', async (context) => {
+test('поиск по каталогу, категории, навыки, бюджет, стабильная сортировка и пагинация выполняются в PostgreSQL', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const tag = randomUUID();
@@ -382,7 +382,7 @@ test('catalog search, category, skill, budget, stable sort and pagination are ap
     1,
   );
 });
-test('editing OPEN terms closes pending sources only on real changes; final cancellation preserves history and closes new pending sources', async (context) => {
+test('правка условий OPEN закрывает ожидающие источники только при реальных изменениях; отмена сохраняет историю и закрывает источники', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const other = await app.register();
@@ -457,7 +457,7 @@ test('editing OPEN terms closes pending sources only on real changes; final canc
   );
   assert.equal((await app.api(null, `/projects/${project.id}`)).response.status, 404);
 });
-test('COMPLETED and IN_PROGRESS projects cannot be edited, republished or offered as new work', async (context) => {
+test('проекты в статусах COMPLETED и IN_PROGRESS нельзя редактировать, перепубликовать или предлагать снова', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
 
@@ -492,7 +492,7 @@ test('COMPLETED and IN_PROGRESS projects cannot be edited, republished or offere
     assert.equal((await app.api(null, `/projects/${project.id}`)).response.status, 404);
   }
 });
-test('project attachments stay private in drafts, become public in OPEN, reject foreign files and clean up detached objects', async (context) => {
+test('вложения проекта приватны в черновике, публичны в OPEN, отклоняют чужие файлы и удаляют отвязанные объекты', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const other = await app.register();
@@ -538,7 +538,7 @@ test('project attachments stay private in drafts, become public in OPEN, reject 
   assert.equal((await app.api(null, `/files/${privateFile.id}`)).response.status, 404);
   assert.equal((await app.api(owner.token, `/files/${privateFile.id}`)).response.status, 200);
 });
-test('concurrent edits preserve independent fields, double publish has one winner and role/block changes immediately remove access', async (context) => {
+test('конкурентные правки сохраняют независимые поля, двойная публикация имеет одного победителя, смена роли и блокировка сразу снимают доступ', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
   const project = await app.create(owner);

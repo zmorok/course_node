@@ -28,7 +28,7 @@ after(async () => {
     await pool.end();
   }
 });
-test('repository connects to real PostgreSQL 17 through the configured pool', async () => {
+test('репозиторий подключается к PostgreSQL 17 через настроенный пул соединений', async () => {
   assert.equal(await createHealthRepository(prisma).ping(), true);
 
   const result = await pool.query(
@@ -37,7 +37,7 @@ test('repository connects to real PostgreSQL 17 through the configured pool', as
 
   assert.equal(result.rows[0].major, 17);
 });
-test('transaction uses one session, commits parameterized data and does not execute submitted SQL text', async () => {
+test('транзакция использует одно соединение, фиксирует параметризованные данные и не выполняет переданный SQL-текст', async () => {
   const id = randomUUID();
 
   ownedIds.push(id);
@@ -62,7 +62,7 @@ test('transaction uses one session, commits parameterized data and does not exec
 
   assert.equal(result.rows[0].name, hostileText);
 });
-test('an operation failure rolls back its inserts on real PostgreSQL', async () => {
+test('сбой операции откатывает выполненные вставки в PostgreSQL', async () => {
   const id = randomUUID();
 
   ownedIds.push(id);
@@ -85,7 +85,7 @@ test('an operation failure rolls back its inserts on real PostgreSQL', async () 
     0,
   );
 });
-test('a SQL constraint violation is rolled back and the pooled connection remains usable', async () => {
+test('нарушение SQL-ограничения откатывается, а соединение из пула остается работоспособным', async () => {
   await assert.rejects(
     withTransaction(pool, (client) =>
       client.query('INSERT INTO workify.categories (slug, name) VALUES ($1, $2)', [

@@ -75,7 +75,7 @@ async function state(order, status) {
   }
 }
 
-test('orders require a current CLIENT session and private membership, including role block and logout changes', async (context) => {
+test('заказы требуют активную сессию CLIENT и участие в заказе с учетом смены роли, блокировки и выхода', async (context) => {
   const app = await setup(context);
   const a = await app.register();
   const b = await app.register();
@@ -112,7 +112,7 @@ test('orders require a current CLIENT session and private membership, including 
   );
   assert.equal((await app.api(b, `/orders/${order.id}`)).response.status, 401);
 });
-test('the same CLIENT sees separate customer and freelancer modes with active and history statuses from both source types', async (context) => {
+test('один CLIENT видит раздельные режимы заказчика и исполнителя с активными и завершенными заказами из обоих источников', async (context) => {
   const app = await setup(context);
   const a = await app.register();
   const b = await app.register();
@@ -161,7 +161,7 @@ test('the same CLIENT sees separate customer and freelancer modes with active an
   assert.equal(submitted.items[0].status, 'SUBMITTED');
   assert.equal(submitted.items[0].source.type, 'invitation');
 });
-test('server pagination keeps total outside the last page and uses stable creation and terminal-time ordering', async (context) => {
+test('серверная пагинация сохраняет total за пределами последней страницы и стабильно сортирует по дате создания и завершения', async (context) => {
   const app = await setup(context);
   const a = await app.register();
   const b = await app.register();
@@ -223,7 +223,7 @@ test('server pagination keeps total outside the last page and uses stable creati
     assert.equal((await app.api(a, `/me/orders?${query}`)).response.status, 422);
   }
 });
-test('details expose immutable agreement and participant-only files from proposal and invitation, never current private project terms or contacts', async (context) => {
+test('детали заказа показывают неизменное соглашение и приватные файлы без текущих условий проекта и контактов', async (context) => {
   const app = await setup(context);
   const a = await app.register();
   const b = await app.register();
@@ -278,7 +278,7 @@ test('details expose immutable agreement and participant-only files from proposa
     }
   }
 });
-test('detail permissions use the latest submission and current pending deadline from one database snapshot', async (context) => {
+test('права действий в деталях заказа вычисляются по последней версии и текущему запросу срока из одного снимка БД', async (context) => {
   const app = await setup(context);
   const a = await app.register();
   const b = await app.register();
@@ -338,7 +338,7 @@ test('detail permissions use the latest submission and current pending deadline 
   assert.equal((await get(b)).permissions.submit, false);
   assert.equal((await get(a)).permissions.approveDeadline, false);
 });
-test('overdue is computed on the server for active orders only and reads never transition state or create events', async (context) => {
+test('просрочка вычисляется на сервере только для активных заказов; чтение не меняет статус и не создает событий', async (context) => {
   const app = await setup(context);
   const a = await app.register();
   const b = await app.register();
@@ -385,7 +385,7 @@ test('overdue is computed on the server for active orders only and reads never t
     );
   }
 });
-test('order routes cannot create delete or arbitrarily update status parties price source or deadline', async (context) => {
+test('маршруты заказов запрещают создание, удаление и произвольное изменение статуса, сторон, цены, источника и срока', async (context) => {
   const app = await setup(context);
   const a = await app.register();
   const b = await app.register();
@@ -421,7 +421,7 @@ test('order routes cannot create delete or arbitrarily update status parties pri
   }
   assert.equal((await app.api(null, '/missing')).response.status, 404);
 });
-test('history keeps an old cancelled order while a new accepted source assigns the same project to a different freelancer', async (context) => {
+test('история сохраняет старый отмененный заказ при назначении нового исполнителя на тот же проект', async (context) => {
   const app = await setup(context);
   const a = await app.register();
   const b = await app.register();

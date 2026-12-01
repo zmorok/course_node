@@ -8,7 +8,7 @@ import {
   ownReviewQuery,
 } from '../../src/validators/reviews.js';
 
-test('reviews require integer 1-5 ratings and bounded nonempty text without forged target author order state or media', () => {
+test('отзывы требуют целую оценку 1–5 и непустой ограниченный текст без подмены адресата, автора, заказа и медиа', () => {
   assert.deepEqual(
     { ...reviewInput({ rating: 4, text: ' Хорошая работа ' }) },
     { rating: 4, text: 'Хорошая работа', fileIds: [] },
@@ -30,7 +30,7 @@ test('reviews require integer 1-5 ratings and bounded nonempty text without forg
     assert.throws(() => reviewInput(body));
   }
 });
-test('review lists validate actual mode and direction with bounded pagination and reject identity overrides', () => {
+test('списки отзывов валидируют режим, направление и пагинацию и отклоняют подмену идентификатора', () => {
   assert.equal(publicReviewQuery({}).mode, 'freelancer');
   assert.equal(ownReviewQuery({}).direction, 'received');
   assert.equal(ownReviewQuery({ mode: 'freelancer', direction: 'written', page: '2' }).page, 2);
@@ -47,7 +47,7 @@ test('review lists validate actual mode and direction with bounded pagination an
   }
   assert.throws(() => publicReviewQuery({ direction: 'written' }));
 });
-test('review commands use a validated UUID and no caller-controlled relationship fields', () => {
+test('команды отзывов используют валидированный UUID без клиентской подмены связей', () => {
   const id = randomUUID();
 
   assert.equal(reviewParams({ reviewId: id }).reviewId, id);

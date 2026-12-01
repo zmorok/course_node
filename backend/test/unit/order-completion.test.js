@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { orderCancel } from '../../src/validators/order-work.js';
 
-test('order cancellation requires a bounded reason and rejects forged state parties and timestamps', () => {
+test('отмена заказа требует ограниченную причину и отклоняет подмену статуса, сторон и дат', () => {
   assert.equal(orderCancel({ reason: ' Новые приоритеты ' }).reason, 'Новые приоритеты');
   for (const value of [
     {},

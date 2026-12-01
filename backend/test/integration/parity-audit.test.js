@@ -19,7 +19,7 @@ const expect = (r, status) => {
   return r.body;
 };
 
-test('audit JSON export and WPF import preserve immutable native events deduplicate and strip credentials', async (context) => {
+test('экспорт аудита в JSON и импорт из WPF сохраняют неизменные события, дедуплицируют и очищают учетные данные', async (context) => {
   const app = await marketplace(context, pool, config);
   const admin = await app.register();
   const client = await app.register();

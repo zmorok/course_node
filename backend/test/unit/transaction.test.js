@@ -33,7 +33,7 @@ function fakePool({ failAt, failure = new Error('database failure') } = {}) {
   };
 }
 
-test('transaction returns the operation result and releases the same client once', async () => {
+test('транзакция возвращает результат операции и освобождает соединение ровно один раз', async () => {
   const fixture = fakePool();
 
   const result = await withTransaction(fixture.pool, async (client) => {
@@ -47,7 +47,7 @@ test('transaction returns the operation result and releases the same client once
   assert.deepEqual(fixture.calls, ['BEGIN', 'WRITE', 'COMMIT']);
   assert.deepEqual(fixture.releases, [undefined]);
 });
-test('operation and commit errors roll back before releasing the client', async () => {
+test('ошибки операции и commit выполняют откат до освобождения соединения', async () => {
   for (const phase of ['operation', 'COMMIT']) {
     const fixture = fakePool({ failAt: phase });
     const failure = fixture.failure;
@@ -67,7 +67,7 @@ test('operation and commit errors roll back before releasing the client', async 
     assert.deepEqual(fixture.releases, [undefined]);
   }
 });
-test('failed BEGIN and failed rollback discard unusable clients without hiding the original error', async () => {
+test('сбой BEGIN или rollback отбрасывает неисправное соединение, не скрывая исходную ошибку', async () => {
   const begin = fakePool({ failAt: 'BEGIN' });
 
   await assert.rejects(
@@ -88,7 +88,7 @@ test('failed BEGIN and failed rollback discard unusable clients without hiding t
   );
   assert.deepEqual(rollback.releases, [rollback.failure]);
 });
-test('failed connect never enters an operation or releases a nonexistent client', async () => {
+test('сбой подключения не запускает операцию и не освобождает несуществующее соединение', async () => {
   const failure = new Error('connect failed');
 
   await assert.rejects(

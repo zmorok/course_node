@@ -33,7 +33,7 @@ async function setup(context, options) {
   };
 }
 
-test('either participant cancels each active status for both sources, preserves history and reopens the project', async (context) => {
+test('любой участник может отменить активный заказ из любого источника с сохранением истории и переоткрытием проекта', async (context) => {
   const app = await setup(context);
 
   for (const state of ['IN_PROGRESS', 'SUBMITTED', 'REVISION_REQUESTED']) {
@@ -129,7 +129,7 @@ test('either participant cancels each active status for both sources, preserves 
     }
   }
 });
-test('cancellation rechecks current CLIENT membership, rejects invalid commands and permits action by the unblocked party', async (context) => {
+test('отмена перепроверяет участие CLIENT, отклоняет неверные команды и позволяет действие незаблокированной стороне', async (context) => {
   const app = await setup(context);
   const order = await app.order(app.customer, app.freelancer);
   const other = await app.register();
@@ -149,7 +149,7 @@ test('cancellation rechecks current CLIENT membership, rejects invalid commands 
   assert.equal((await app.get(order)).status, 'IN_PROGRESS');
   assert.equal((await app.cancel(order)).response.status, 200);
 });
-test('acceptance racing cancellation and two cancellations have one coherent terminal outcome and one terminal event', async (context) => {
+test('гонка приемки с отменой и двойная отмена дают один согласованный итог и одно завершающее событие', async (context) => {
   const app = await setup(context);
 
   for (let i = 0; i < 3; i++) {
@@ -191,7 +191,7 @@ test('acceptance racing cancellation and two cancellations have one coherent ter
 
   assert.deepEqual(outcomes.map((row) => row.response.status).sort(), [200, 409]);
 });
-test('a reopened project receives a new order without exposing old private results or rewriting the agreement', async (context) => {
+test('переоткрытый проект получает новый заказ без раскрытия старых результатов и без перезаписи прежнего соглашения', async (context) => {
   const app = await setup(context);
   const other = await app.register();
   const order = await app.order(app.customer, app.freelancer);
@@ -257,7 +257,7 @@ test('a reopened project receives a new order without exposing old private resul
     '1',
   );
 });
-test('late cancellation event failure rolls back reopened project version pending closure audit and notifications', async (context) => {
+test('поздний сбой события отмены откатывает переоткрытие проекта, закрытие версий, аудит и уведомления', async (context) => {
   let fail = false;
   const app = await setup(context, { failWorkEvent: (type) => fail && type === 'ORDER_CANCELLED' });
 
@@ -310,7 +310,7 @@ test('late cancellation event failure rolls back reopened project version pendin
     assert.equal((await app.cancel(order)).response.status, 200);
   }
 });
-test('event history is private, immutable, paginated and complete for versions deadlines and terminal decisions', async (context) => {
+test('история событий приватна, неизменна, постранична и полно отражает версии, сроки и итоговые решения', async (context) => {
   const app = await setup(context);
   const order = await app.order(app.customer, app.freelancer);
   const other = await app.register();

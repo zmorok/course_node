@@ -58,7 +58,7 @@ async function setup(context, options) {
   };
 }
 
-test('admin user search filters stable pagination and details exclude credentials while role changes use an explicit command', async (context) => {
+test('поиск и фильтрация пользователей скрывают пароли; смена роли – отдельной командой', async (context) => {
   const app = await setup(context);
   const prefix = `m${randomUUID().slice(0, 8)}`;
   const first = await app.register({ username: `${prefix}_1` });
@@ -102,7 +102,7 @@ test('admin user search filters stable pagination and details exclude credential
     200,
   );
 });
-test('every admin route rejects guests clients and blocked or demoted administrators without exposing private context', async (context) => {
+test('маршруты администратора отклоняют гостей, клиентов, заблокированных и снятых админов', async (context) => {
   const app = await setup(context);
   const { complaint } = await app.terminal();
 
@@ -128,7 +128,7 @@ test('every admin route rejects guests clients and blocked or demoted administra
   );
   assert.equal((await app.api(app.admin, '/admin/complaints')).response.status, 403);
 });
-test('admin complaint context preserves both order sources snapshots submissions deadlines events reviews and private evidence without granting arbitrary file access', async (context) => {
+test('контекст жалобы сохраняет заказ, версии, отзывы и доказательства без лишнего доступа', async (context) => {
   const app = await setup(context);
 
   for (const type of ['proposal', 'invitation']) {
@@ -175,7 +175,7 @@ test('admin complaint context preserves both order sources snapshots submissions
 
   assert.equal((await app.api(app.admin, `/files/${free.id}`)).response.status, 404);
 });
-test('admin reads private evidence and old result context after replacement assignment while demotion removes that file access immediately', async (context) => {
+test('доступ к доказательствам сохраняется после перезаказа и снимается при понижении роли', async (context) => {
   const app = await setup(context);
   const order = await app.order(app.a, app.b);
 
@@ -256,7 +256,7 @@ test('admin reads private evidence and old result context after replacement assi
   await pool.query("UPDATE workify.users SET role='CLIENT' WHERE id=$1", [app.admin.id]);
   assert.equal((await app.api(app.admin, `/files/${proof.id}`)).response.status, 404);
 });
-test('claim has one concurrent winner and only that admin can reject with rationale and no sanctions', async (context) => {
+test('конкурентное взятие жалобы в работу имеет одного победителя; отказ требует причину', async (context) => {
   const app = await setup(context);
   const other = await app.register();
 
@@ -316,7 +316,7 @@ test('claim has one concurrent winner and only that admin can reject with ration
     '0',
   );
 });
-test('resolution atomically sanctions both sides with linked warning temporary block session revocation and reporter result', async (context) => {
+test('решение по жалобе атомарно выдает предупреждение, блокировку и отзывает сессии', async (context) => {
   const app = await setup(context);
   const { order, complaint } = await app.terminal();
   const path = `/admin/complaints/${complaint.id}`;
@@ -381,7 +381,7 @@ test('resolution atomically sanctions both sides with linked warning temporary b
     'CANCELLED',
   );
 });
-test('moderation rejects third parties invalid expiry permanent expiry and forged decisions without partial sanctions', async (context) => {
+test('модерация отклоняет посторонних, неверные сроки и поддельные решения без санкций', async (context) => {
   const app = await setup(context);
   const third = await app.register();
   const { complaint } = await app.terminal();
@@ -419,7 +419,7 @@ test('moderation rejects third parties invalid expiry permanent expiry and forge
   );
   assert.equal((await app.api(app.admin, path)).body.complaint.status, 'IN_REVIEW');
 });
-test('standalone blocks retain the strictest limit and unblock preserves immutable history without reviving older prohibitions', async (context) => {
+test('блокировка сохраняет более строгий лимит; разблокировка не восстанавливает старые', async (context) => {
   const app = await setup(context);
   const path = `/admin/users/${app.b.id}`;
 
@@ -470,7 +470,7 @@ test('standalone blocks retain the strictest limit and unblock preserves immutab
     '1',
   );
 });
-test('late moderation audit failure rolls back both sanctions complaint sessions and notifications', async (context) => {
+test('сбой записи аудита при модерации откатывает санкции, жалобу, сессии и уведомления', async (context) => {
   let fail = false;
   const app = await setup(context, {
     failAdminAudit: (action) => fail && action === 'COMPLAINT_RESOLVED',
@@ -511,7 +511,7 @@ test('late moderation audit failure rolls back both sanctions complaint sessions
     '0',
   );
 });
-test('admin mutations recheck role under the user lock before claiming a complaint', async (context) => {
+test('админ-команды перепроверяют роль под блокировкой пользователя до взятия жалобы', async (context) => {
   const app = await setup(context);
   const { complaint } = await app.terminal();
   const client = await pool.connect();

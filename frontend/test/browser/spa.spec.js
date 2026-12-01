@@ -142,7 +142,7 @@ async function workspace(page, { authenticated = false } = {}) {
 }
 
 for (const path of ['/missing-page', '/admin/missing-page']) {
-  test(`unknown route ${path} shows a translated missing page and returns to the catalog`, async ({
+  test(`неизвестный маршрут ${path} показывает переведенную страницу 404 и возвращает в каталог`, async ({
     page,
   }) => {
     const app = await workspace(page, { authenticated: true });
@@ -161,7 +161,7 @@ for (const path of ['/missing-page', '/admin/missing-page']) {
   });
 }
 
-test('catalog, filters, pagination and browser history keep the same document', async ({
+test('каталог, фильтры, пагинация и история браузера работают без перезагрузки документа', async ({
   page,
 }) => {
   const app = await workspace(page);
@@ -196,7 +196,7 @@ test('catalog, filters, pagination and browser history keep the same document', 
   expect(app.refreshes).toHaveLength(refreshCount);
   expect(app.errors).toEqual([]);
 });
-test('switching order modes and sections preserves the authenticated workspace', async ({
+test('переключение режимов и разделов заказов сохраняет авторизованный кабинет', async ({
   page,
 }) => {
   const app = await workspace(page, { authenticated: true });
@@ -224,9 +224,7 @@ test('switching order modes and sections preserves the authenticated workspace',
   expect(app.refreshes).toHaveLength(refreshCount);
   expect(app.errors).toEqual([]);
 });
-test('different detail IDs and direct deep links open the corresponding project', async ({
-  page,
-}) => {
+test('разные ID карточек и прямые ссылки открывают соответствующий проект', async ({ page }) => {
   const app = await workspace(page);
 
   await page.goto('/projects');
@@ -241,7 +239,7 @@ test('different detail IDs and direct deep links open the corresponding project'
   expect(app.documents).toHaveLength(2);
   expect(app.errors).toEqual([]);
 });
-test('language and theme switches preserve registration fields and translate field labels', async ({
+test('смена языка и темы сохраняет поля регистрации и переводит подписи полей', async ({
   page,
 }) => {
   const app = await workspace(page);
@@ -270,7 +268,7 @@ test('language and theme switches preserve registration fields and translate fie
   expect(requests).toEqual([]);
   expect(app.errors).toEqual([]);
 });
-test('saving and deleting a project change the route without loading a document', async ({
+test('сохранение и удаление проекта меняют маршрут без перезагрузки документа', async ({
   page,
 }) => {
   const app = await workspace(page, { authenticated: true });
@@ -292,7 +290,7 @@ test('saving and deleting a project change the route without loading a document'
   expect(app.documents).toHaveLength(1);
   expect(app.errors).toEqual([]);
 });
-test('password changes end the session and show the login notice without loading a document', async ({
+test('смена пароля завершает сессию и показывает уведомление на входе без перезагрузки документа', async ({
   page,
 }) => {
   const app = await workspace(page, { authenticated: true });
@@ -311,7 +309,7 @@ test('password changes end the session and show the login notice without loading
   expect(app.documents).toHaveLength(1);
   expect(app.errors).toEqual([]);
 });
-test('language switches preserve filters and update status dictionaries on the same page', async ({
+test('смена языка сохраняет фильтры и обновляет словари статусов на той же странице', async ({
   page,
 }) => {
   const app = await workspace(page);
@@ -330,7 +328,7 @@ test('language switches preserve filters and update status dictionaries on the s
   expect(app.documents).toHaveLength(1);
   expect(app.errors).toEqual([]);
 });
-test('existing form validation messages translate without losing the input', async ({ page }) => {
+test('существующие сообщения валидации форм переводятся без потери ввода', async ({ page }) => {
   const app = await workspace(page, { authenticated: true });
 
   await page.goto('/me/profile');
@@ -348,7 +346,9 @@ test('existing form validation messages translate without losing the input', asy
   expect(app.documents).toHaveLength(1);
   expect(app.errors).toEqual([]);
 });
-test('complaint edits and deletions refresh the list in the same document', async ({ page }) => {
+test('редактирование и удаление жалобы обновляют список без перезагрузки документа', async ({
+  page,
+}) => {
   const app = await workspace(page, { authenticated: true });
 
   await page.goto('/me/complaints');

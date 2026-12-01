@@ -21,7 +21,7 @@ function assertProblem(result, status, code) {
   assert.equal(result.body.requestId, result.response.headers.get('x-request-id'));
 }
 
-test('404 is JSON and the server generates its own request ID', async (context) => {
+test('ответ 404 возвращается в JSON, а сервер генерирует собственный request ID', async (context) => {
   const app = await startApp(context, Router());
   const first = await app.request('/api/missing', {
     headers: { 'X-Request-Id': 'untrusted-client-id' },
@@ -35,7 +35,7 @@ test('404 is JSON and the server generates its own request ID', async (context) 
   assert.notEqual(first.body.requestId, second.body.requestId);
   assert.equal(first.response.headers.get('x-powered-by'), null);
 });
-test('forwarded client and HTTPS metadata require an explicit single proxy hop', async (context) => {
+test('заголовки пересланного клиента и HTTPS требуют явного единственного прокси-перехода', async (context) => {
   const router = Router();
 
   router.get('/network', (request, response) =>
@@ -62,7 +62,7 @@ test('forwarded client and HTTPS metadata require an explicit single proxy hop',
     hostname: 'workify.test',
   });
 });
-test('async handler catches synchronous asynchronous and non-Error failures safely', async (context) => {
+test('async-обработчик безопасно перехватывает синхронные, асинхронные и не-Error исключения', async (context) => {
   const router = Router();
 
   router.get(
@@ -104,7 +104,7 @@ test('async handler catches synchronous asynchronous and non-Error failures safe
   assert.equal(app.logs.length, 4);
   assert(!app.logs.join('').includes('secret'));
 });
-test('parser failures and body size limits use the common envelope', async (context) => {
+test('ошибки парсера и превышение размера тела используют общий формат ответа', async (context) => {
   const router = Router();
 
   router.post('/echo', (request, response) => response.json(request.body));
@@ -127,7 +127,7 @@ test('parser failures and body size limits use the common envelope', async (cont
     true,
   );
 });
-test('validation middleware validates body and read-only Express query separately', async (context) => {
+test('middleware валидации отдельно проверяет body и доступный только для чтения query Express', async (context) => {
   const router = Router();
   let handled = 0;
 
@@ -168,7 +168,7 @@ test('validation middleware validates body and read-only Express query separatel
   assertProblem(await app.request('/api/query?page=2&page=3'), 422, 'VALIDATION_ERROR');
   assertProblem(await app.request('/api/items/%E0%A4%A'), 400, 'INVALID_REQUEST');
 });
-test('database errors map to safe API errors without SQL or constraint details', async (context) => {
+test('ошибки базы данных преобразуются в безопасные ошибки API без деталей SQL и ограничений', async (context) => {
   const router = Router();
 
   router.get(
@@ -202,7 +202,7 @@ test('database errors map to safe API errors without SQL or constraint details',
     assert(!JSON.stringify(result.body).includes('private'));
   }
 });
-test('existing readiness contract reports independent database and uploads checks', async (context) => {
+test('контракт readiness раздельно сообщает состояние базы данных и каталога загрузок', async (context) => {
   let connected = true;
   let storageAvailable = true;
 
@@ -230,7 +230,7 @@ test('existing readiness contract reports independent database and uploads check
     checks: { database: 'down', uploads: 'down' },
   });
 });
-test('error middleware delegates an error after response headers have been sent', () => {
+test('middleware ошибок делегирует ошибку, если заголовки ответа уже отправлены', () => {
   const error = new Error('failure after streaming started');
   let forwarded;
 

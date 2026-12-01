@@ -25,7 +25,7 @@ async function setup(context, options) {
 
 const list = (app, actor, query = '') => app.api(actor, `/me/notifications${query}`);
 
-test('deadline notification API distinguishes approval rejection and automatic closure without exposing metadata', async (context) => {
+test('API уведомлений о сроке различает одобрение, отклонение и автозакрытие без раскрытия метаданных', async (context) => {
   const app = await setup(context);
   const order = await app.order(app.a, app.b);
 
@@ -76,7 +76,7 @@ test('deadline notification API distinguishes approval rejection and automatic c
     ),
   );
 });
-test('notifications are private stable paged lists with unread counters and idempotent own read commands', async (context) => {
+test('уведомления приватны, стабильно постраничны, содержат счетчик непрочитанных и идемпотентные команды прочтения', async (context) => {
   const app = await setup(context);
 
   for (let i = 0; i < 3; i++) {
@@ -129,7 +129,7 @@ test('notifications are private stable paged lists with unread counters and idem
   await app.proposal(app.b, await app.project(app.a));
   assert.equal((await app.api(app.a, '/me/notifications/unread')).body.unreadCount, 1);
 });
-test('notifications reject guests blocked sessions ownership injection invalid filters and cross-site writes', async (context) => {
+test('уведомления отклоняют гостей, заблокированные сессии, подмену владельца, неверные фильтры и cross-site запросы', async (context) => {
   const app = await setup(context);
   const project = await app.project(app.a);
 
@@ -178,7 +178,7 @@ test('notifications reject guests blocked sessions ownership injection invalid f
     403,
   );
 });
-test('business lifecycle delivers every required notification with private valid destinations and separate warning history', async (context) => {
+test('бизнес-цикл доставляет все обязательные уведомления с валидными ссылками и отдельной историей предупреждений', async (context) => {
   const app = await setup(context);
   const admin = await app.register();
 
@@ -274,7 +274,7 @@ test('business lifecycle delivers every required notification with private valid
   assert(!events.some((row) => JSON.stringify(row).includes('Соблюдать условия')));
   assert.equal((await list(app, app.other)).body.total, 0);
 });
-test('project changes close pending sources and notify their recipients once while failed mutations deliver nothing', async (context) => {
+test('изменение проекта закрывает ожидающие источники и уведомляет получателей однократно; сбой ничего не доставляет', async (context) => {
   const app = await setup(context);
   const project = await app.project(app.a);
 

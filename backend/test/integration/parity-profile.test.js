@@ -19,7 +19,7 @@ const expect = (value, status) => {
   return value.body;
 };
 
-test('profile parity persists middle name gender and presence without exposing contacts', async (context) => {
+test('профиль сохраняет отчество, пол и статус присутствия без раскрытия контактов', async (context) => {
   const app = await marketplace(context, pool, config);
   const actor = await app.register();
 
@@ -48,7 +48,7 @@ test('profile parity persists middle name gender and presence without exposing c
   assert.equal(cleared.middleName, null);
   assert.equal(cleared.gender, null);
 });
-test('password change verifies current password revokes every session and never audits secrets', async (context) => {
+test('смена пароля проверяет текущий пароль, отзывает все сессии и не записывает секреты в аудит', async (context) => {
   const app = await marketplace(context, pool, config);
   const actor = await app.register();
   const current = 'invitation test password';

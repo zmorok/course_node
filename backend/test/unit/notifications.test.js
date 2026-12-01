@@ -7,7 +7,7 @@ import {
 } from '../../src/validators/notifications.js';
 import { createNotificationService } from '../../src/services/notification.service.js';
 
-test('notification input rejects recipient injection invalid states unbounded pages arrays and forged read fields', () => {
+test('валидация уведомлений отклоняет подмену получателя, неверные статусы, неограниченные страницы и лишние поля', () => {
   assert.equal(notificationQuery({}).read, 'all');
   assert.equal(notificationQuery({ page: '2', pageSize: '24', read: 'unread' }).page, 2);
   for (const input of [
@@ -23,7 +23,7 @@ test('notification input rejects recipient injection invalid states unbounded pa
   assert.throws(() => notificationParams({ notificationId: 'not-a-uuid' }));
   assert.throws(() => notificationEmpty({ readAt: '2026-01-01' }));
 });
-test('notification projection excludes internal metadata and only uses the authenticated recipient for reads and updates', async () => {
+test('проекция уведомлений скрывает внутренние метаданные и использует только текущего получателя при чтении и обновлении', async () => {
   const recipient = 'authenticated';
   const id = 'notice';
   const calls = [];
@@ -68,7 +68,7 @@ test('notification projection excludes internal metadata and only uses the authe
   assert.deepEqual(calls[1], [recipient, id]);
   await assert.rejects(service.list(null, {}), (error) => error.statusCode === 401);
 });
-test('deadline decisions expose only a whitelisted outcome for translation', async () => {
+test('решения по сроку отдают для перевода только значения из белого списка', async () => {
   const statuses = [
     'DEADLINE_APPROVED',
     'DEADLINE_REJECTED',

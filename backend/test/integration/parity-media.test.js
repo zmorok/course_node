@@ -24,7 +24,7 @@ const png = Buffer.from(
   'base64',
 );
 
-test('review images publish only with a visible review and cannot attach another user file', async (context) => {
+test('изображения отзыва публикуются только вместе с видимым отзывом и не допускают прикрепление чужих файлов', async (context) => {
   const app = await marketplace(context, pool, config);
   const a = await app.register();
   const b = await app.register();

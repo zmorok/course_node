@@ -5,7 +5,7 @@ import { auditData } from '../../src/utils/audit-data.js';
 import { auditQuery } from '../../src/validators/audit.js';
 import { createAuditRepository } from '../../src/repositories/audit.repository.js';
 
-test('audit serialization removes credentials recursively without retaining mutable caller objects', () => {
+test('сериализация аудита рекурсивно удаляет учетные данные и не сохраняет ссылки на изменяемые объекты вызывающего кода', () => {
   const input = {
     password: 'secret-1',
     nested: {
@@ -26,7 +26,7 @@ test('audit serialization removes credentials recursively without retaining muta
   assert.equal(input.password, 'secret-1');
   assert.equal(Object.getPrototypeOf(output), null);
 });
-test('audit serialization bounds nested arrays text and cycles and formats dates safely', () => {
+test('сериализация аудита ограничивает вложенные массивы, текст и циклы и безопасно форматирует даты', () => {
   const cycle = {};
 
   cycle.self = cycle;
@@ -44,7 +44,7 @@ test('audit serialization bounds nested arrays text and cycles and formats dates
   assert(auditData('x'.repeat(4999) + '😀').isWellFormed());
   assert(JSON.stringify(result).includes('Ограничена вложенность'));
 });
-test('audit filters reject invalid identities sort page dates and command fields while retaining literal search', () => {
+test('фильтры аудита отклоняют неверные идентификаторы, сортировку, даты и лишние поля, сохраняя буквальный поиск', () => {
   assert.equal(auditQuery({ search: ' %_ ', sort: 'oldest' }).search, '%_');
   for (const query of [
     { actorId: 'x' },
@@ -60,7 +60,7 @@ test('audit filters reject invalid identities sort page dates and command fields
   }
   assert.equal(auditQuery({ actorId: randomUUID(), page: '2' }).page, 2);
 });
-test('central writer passes structured data to Prisma and excludes secret snapshots', async () => {
+test('центральная запись аудита передает структурированные данные в Prisma и исключает секретные снимки', async () => {
   let written;
 
   const repo = createAuditRepository({

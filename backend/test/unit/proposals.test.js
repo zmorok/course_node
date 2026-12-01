@@ -8,7 +8,7 @@ import {
   projectProposalQuery,
 } from '../../src/validators/proposals.js';
 
-test('proposal input normalizes money and time while rejecting forged source/owner/status fields', () => {
+test('ввод отклика нормализует сумму и дату и отклоняет подмену источника, владельца и статуса', () => {
   const input = proposalCreate({
     message: ' Готов выполнить\nзадачу ',
     offeredPrice: '123.4',
@@ -34,7 +34,7 @@ test('proposal input normalizes money and time while rejecting forged source/own
     assert.throws(() => proposalCreate({ ...input, ...patch }));
   }
 });
-test('proposal decisions accept an optional bounded reason without mass assignment', () => {
+test('решения по отклику принимают необязательную ограниченную причину без массового присвоения', () => {
   assert.equal(proposalReject({}).reason, 'CUSTOMER_REJECTED');
   assert.equal(proposalReject(undefined).reason, 'CUSTOMER_REJECTED');
   assert.equal(proposalReject({ reason: ' Другой стек ' }).reason, 'Другой стек');
@@ -47,7 +47,7 @@ test('proposal decisions accept an optional bounded reason without mass assignme
     assert.throws(() => proposalReject(input));
   }
 });
-test('private proposal lists validate scope and bounded pagination', () => {
+test('приватные списки откликов валидируют раздел и ограниченную пагинацию', () => {
   const id = randomUUID();
 
   assert.equal(

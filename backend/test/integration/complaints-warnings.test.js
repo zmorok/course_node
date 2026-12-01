@@ -109,7 +109,7 @@ async function setup(context, options) {
   };
 }
 
-test('both sides submit one complaint per completed or cancelled order from either source with server-derived targets and no review prerequisite', async (context) => {
+test('обе стороны подают по одной жалобе на завершенный или отмененный заказ с серверной проверкой адресата без обязательного отзыва', async (context) => {
   const app = await setup(context);
 
   for (const status of ['COMPLETED', 'CANCELLED']) {
@@ -133,7 +133,7 @@ test('both sides submit one complaint per completed or cancelled order from eith
     }
   }
 });
-test('complaints reject active orders guests strangers admins forged identities and current blocks while expired temporary blocks allow participation', async (context) => {
+test('жалобы отклоняют активные заказы, гостей, посторонних, админов, подмену и активные блокировки; истекшая временная блокировка допускает подачу', async (context) => {
   const app = await setup(context);
   const order = await app.order(app.a, app.b);
   const other = await app.register();
@@ -180,7 +180,7 @@ test('complaints reject active orders guests strangers admins forged identities 
   );
   assert.equal((await app.complain(app.a, order)).response.status, 201);
 });
-test('concurrent duplicate complaints have one winner and malformed commands cannot change submitted text or evidence', async (context) => {
+test('конкурентные дубликаты жалоб имеют одного победителя; некорректные команды не меняют поданный текст и доказательства', async (context) => {
   const app = await setup(context);
   const order = await app.terminal();
 
@@ -225,7 +225,7 @@ test('concurrent duplicate complaints have one winner and malformed commands can
     '2',
   );
 });
-test('evidence stays private immutable and retained after reassignment; foreign used deleted and unknown attachments cannot be bound and audit failure rolls everything back', async (context) => {
+test('доказательства приватны, неизменны и сохраняются после перезаказа; чужие и удаленные файлы отклоняются, сбой аудита откатывает операцию', async (context) => {
   let fail = true;
   const app = await setup(context, { failComplaintAudit: () => fail });
   const order = await app.terminal();
@@ -276,7 +276,7 @@ test('evidence stays private immutable and retained after reassignment; foreign 
     'Приватное доказательство',
   );
 });
-test('only submitted complaints are visible with mode status stable pagination totals and final rationale without exposing an opposing complaint', async (context) => {
+test('видны только поданные жалобы с фильтрами, стабильной пагинацией и итоговым решением без раскрытия встречной жалобы', async (context) => {
   const app = await setup(context);
   const admin = await app.admin();
   const first = await app.terminal();
@@ -328,7 +328,7 @@ test('only submitted complaints are visible with mode status stable pagination t
   }
   assert.notEqual(a1.id, a2.id);
 });
-test('only a current admin issues standalone warnings with an action audit and notification; client warning history is private and read-only', async (context) => {
+test('только действующий админ выдает предупреждения с аудитом и уведомлением; история предупреждений клиента приватна и доступна только для чтения', async (context) => {
   const app = await setup(context);
   const admin = await app.admin();
   const path = `/admin/users/${app.a.id}/warnings`;
@@ -388,7 +388,7 @@ test('only a current admin issues standalone warnings with an action audit and n
     '1',
   );
 });
-test('warning history preserves complaint linkage expiry and separate sanctions without leaking reporter text; failed issuance leaves no partial records', async (context) => {
+test('история предупреждений сохраняет связь с жалобой, срок и отдельные санкции без раскрытия текста заявителя; сбой не оставляет частичных записей', async (context) => {
   let fail = true;
   const app = await setup(context, { failWarningAudit: () => fail });
   const admin = await app.admin();
@@ -488,7 +488,7 @@ async function changeRoleWhileWaiting(id, command) {
   }
 }
 
-test('complaint creation rechecks the actor after waiting for a lock', async (context) => {
+test('создание жалобы перепроверяет участника после ожидания блокировки', async (context) => {
   const app = await setup(context);
   const order = await app.terminal();
 
@@ -499,7 +499,7 @@ test('complaint creation rechecks the actor after waiting for a lock', async (co
     '0',
   );
 });
-test('warning issuance rechecks the administrator after waiting for a lock', async (context) => {
+test('выдача предупреждения перепроверяет администратора после ожидания блокировки', async (context) => {
   const app = await setup(context);
   const admin = await app.admin();
 

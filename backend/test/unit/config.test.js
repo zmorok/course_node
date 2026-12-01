@@ -12,7 +12,7 @@ const valid = {
   AUTH_JWT_SECRET: '1234567890abcdef'.repeat(4),
 };
 
-test('configuration preserves Docker defaults, secret whitespace and immutable options', () => {
+test('конфигурация сохраняет Docker-значения по умолчанию, пробелы в секретах и неизменность настроек', () => {
   const config = loadConfig({ ...valid, PGPASSWORD: '  significant spaces  ' });
 
   assert.equal(config.port, 3000);
@@ -26,7 +26,7 @@ test('configuration preserves Docker defaults, secret whitespace and immutable o
   assert(Object.isFrozen(config));
   assert(Object.isFrozen(config.database));
 });
-test('invalid settings fail with field names and no configuration values', async (context) => {
+test('некорректные настройки завершаются с именами полей без вывода значений конфигурации', async (context) => {
   const cases = [
     ['PORT', '0'],
     ['PORT', '3000junk'],
@@ -67,7 +67,7 @@ test('invalid settings fail with field names and no configuration values', async
     });
   }
 });
-test('pg pool is lazy, uses bounded timeouts and hides idle-connection error details', async () => {
+test('пул pg инициализируется лениво, использует таймауты и скрывает детали ошибок простаивающих соединений', async () => {
   const logs = [];
   const config = loadConfig(valid);
   const pool = createDatabasePool(config.database, { error: (message) => logs.push(message) });
@@ -81,7 +81,7 @@ test('pg pool is lazy, uses bounded timeouts and hides idle-connection error det
   assert(!logs[0].includes('credentials'));
   await pool.end();
 });
-test('invalid startup exits before listening and does not print credentials', async () => {
+test('некорректный запуск завершается до прослушивания порта и не печатает учетные данные', async () => {
   const execute = promisify(execFile);
   const secret = 'startup-secret-must-not-appear';
 

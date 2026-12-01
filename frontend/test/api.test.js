@@ -61,7 +61,7 @@ const refresh = {
   body: { user: { id: 'user-id' }, accessToken: 'fresh-access-token' },
 };
 
-test('an existing API error uses the current language without repeating the request', async (context) => {
+test('существующая ошибка API переводится на текущий язык без повторного запроса', async (context) => {
   const original = globalThis.localStorage;
   let language = 'ru';
 
@@ -98,7 +98,7 @@ test('an existing API error uses the current language without repeating the requ
   assert.equal(error.message, 'Пароли не совпадают');
   assert.equal(app.calls.length, 1);
 });
-test('a business 403 after successful refresh preserves the current session', async (context) => {
+test('бизнес-ошибка 403 после успешного refresh сохраняет текущую сессию', async (context) => {
   const app = await client(context, [
     problem(401, 'UNAUTHENTICATED'),
     refresh,
@@ -114,7 +114,7 @@ test('a business 403 after successful refresh preserves the current session', as
   assert.equal(app.calls[1].url, '/api/auth/refresh');
   assert.equal(app.calls[2].options.headers.Authorization, 'Bearer fresh-access-token');
 });
-test('a blocked refresh ends the local session without retrying a profile mutation', async (context) => {
+test('отклоненный refresh завершает локальную сессию без повтора изменения профиля', async (context) => {
   const app = await client(context, [
     problem(401, 'UNAUTHENTICATED'),
     problem(403, 'ACCOUNT_BLOCKED'),
@@ -126,7 +126,7 @@ test('a blocked refresh ends the local session without retrying a profile mutati
   assert.equal(app.calls.length, 2);
   assert.deepEqual(app.events, ['ACCOUNT_BLOCKED']);
 });
-test('an expired request retries once and returns the successful result', async (context) => {
+test('запрос с истекшим токеном повторяется один раз и возвращает успешный результат', async (context) => {
   const app = await client(context, [
     problem(401, 'UNAUTHENTICATED'),
     refresh,
@@ -137,7 +137,7 @@ test('an expired request retries once and returns the successful result', async 
   assert.equal(app.calls.length, 3);
   assert.equal(app.events.length, 0);
 });
-test('a repeated 401 after refresh ends the local session without a retry loop', async (context) => {
+test('повторный 401 после refresh завершает локальную сессию без цикла повторов', async (context) => {
   const app = await client(context, [
     problem(401, 'UNAUTHENTICATED'),
     refresh,
@@ -148,7 +148,7 @@ test('a repeated 401 after refresh ends the local session without a retry loop',
   assert.equal(app.calls.length, 3);
   assert.deepEqual(app.events, ['UNAUTHENTICATED']);
 });
-test('multipart uploads retain FormData and let the browser create the boundary, including a token refresh retry', async (context) => {
+test('multipart-загрузка сохраняет FormData и boundary браузера, включая повтор после refresh токена', async (context) => {
   const app = await client(context, [
     problem(401, 'UNAUTHENTICATED'),
     refresh,
@@ -167,7 +167,7 @@ test('multipart uploads retain FormData and let the browser create the boundary,
 
   assert.equal(app.events.length, 0);
 });
-test('binary downloads retain authorization and JSON errors still use the safe envelope', async (context) => {
+test('бинарное скачивание сохраняет авторизацию, а JSON-ошибки используют безопасный формат', async (context) => {
   const app = await client(context, [
     refresh,
     { status: 200, body: 'binary-content' },
@@ -184,7 +184,7 @@ test('binary downloads retain authorization and JSON errors still use the safe e
     code: 'FILE_NOT_FOUND',
   });
 });
-test('non-JSON 413 responses and oversized file uploads show the file size limit message', async (context) => {
+test('не-JSON ответ 413 и загрузка слишком большого файла показывают сообщение о лимите размера', async (context) => {
   const app = await client(context, [
     { status: 413, rawBody: '<html>413 Request Entity Too Large</html>' },
   ]);

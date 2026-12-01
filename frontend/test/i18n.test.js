@@ -12,7 +12,7 @@ import {
   getPreferencesSnapshot,
 } from '../src/preferences.js';
 
-test('every English catalog entry is translated and preserves interpolation placeholders', () => {
+test('каждая запись английского словаря переведена и сохраняет плейсхолдеры подстановки', () => {
   assert(Object.keys(english).length >= 950);
 
   for (const [key, value] of Object.entries(english)) {
@@ -37,14 +37,14 @@ test('every English catalog entry is translated and preserves interpolation plac
   assert.equal(t(' Страница ', [], 'en'), ' Page ');
   assert.equal(t('Описание клиента', [], 'en'), 'Описание клиента');
 });
-test('stored interface messages translate in both directions after a language change', () => {
+test('сохраненные сообщения интерфейса переводятся в обе стороны при смене языка', () => {
   const message = uiMessage('Импортировано: {0}. Повторных записей: {1}.', [3, 2]);
 
   assert.equal(t(message, [], 'ru'), 'Импортировано: 3. Повторных записей: 2.');
   assert.equal(t(message, [], 'en'), 'Imported: 3. Duplicate records: 2.');
   assert.equal(t(message, [], 'ru'), 'Импортировано: 3. Повторных записей: 2.');
 });
-test('deadline notifications translate the actual decision and preserve Russian messages', () => {
+test('уведомления о сроке переводят фактическое решение и сохраняют русские сообщения', () => {
   const savedStorage = globalThis.localStorage;
   let language = 'en';
 
@@ -70,7 +70,7 @@ test('deadline notifications translate the actual decision and preserve Russian 
     globalThis.localStorage = savedStorage;
   }
 });
-test('preferences notify subscribers and work when browser storage rejects writes', () => {
+test('настройки уведомляют подписчиков и работают при отказе записи в хранилище браузера', () => {
   const savedStorage = globalThis.localStorage;
   const savedWindow = globalThis.window;
   const savedDocument = globalThis.document;
@@ -126,7 +126,7 @@ test('preferences notify subscribers and work when browser storage rejects write
     globalThis.document = savedDocument;
   }
 });
-test('language and theme persist independently and apply document attributes', () => {
+test('язык и тема сохраняются независимо и применяют атрибуты документа', () => {
   const savedStorage = globalThis.localStorage;
   const savedDocument = globalThis.document;
   const values = new Map();

@@ -8,7 +8,7 @@ import {
   ownProjectQuery,
 } from '../../src/validators/projects.js';
 
-test('project commands keep decimal precision, normalize dates and support incomplete drafts', () => {
+test('команды проекта сохраняют точность сумм, нормализуют даты и поддерживают неполные черновики', () => {
   const draft = projectCreate({ title: ' Черновик ' });
 
   assert.equal(draft.title, 'Черновик');
@@ -27,7 +27,7 @@ test('project commands keep decimal precision, normalize dates and support incom
   assert.equal(projectPatch({ budget: '1.2' }).budget, '1.20');
   assert.equal(projectPatch({ budget: null }).budget, null);
 });
-test('project writes reject identity, status, timestamps, unsafe text and invalid references', () => {
+test('запись проекта отклоняет подмену идентификатора, статуса, дат, небезопасный текст и неверные ссылки', () => {
   const id = randomUUID();
 
   for (const input of [
@@ -53,7 +53,7 @@ test('project writes reject identity, status, timestamps, unsafe text and invali
     assert.throws(() => projectPatch(input), JSON.stringify(input));
   }
 });
-test('catalog query validates bounded pagination, sort/filter whitelist and budget ranges', () => {
+test('запрос каталога валидирует пагинацию, белый список сортировок и фильтров и диапазоны бюджета', () => {
   const query = projectQuery({
     search: '  API%_ ',
     category: 'backend',

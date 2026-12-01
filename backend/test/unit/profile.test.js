@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { profilePatch, profileParams, userSkillsInput } from '../../src/validators/profile.js';
 import { ValidationError } from '../../src/utils/app-error.js';
 
-test('profile patch normalizes only submitted fields and keeps password whitespace', () => {
+test('частичное обновление профиля нормализует только переданные поля и сохраняет пробелы в пароле', () => {
   const input = {
     firstName: '  Анна  ',
     city: ' ',
@@ -26,7 +26,7 @@ test('profile patch normalizes only submitted fields and keeps password whitespa
   assert.equal(input.firstName, '  Анна  ');
   assert(!Object.hasOwn(profilePatch({ headline: '' }), 'lastName'));
 });
-test('profile rejects identity ownership privilege block password-hash and rating fields', () => {
+test('профиль отклоняет поля идентификатора, владения, роли, блокировки, хеша пароля и рейтинга', () => {
   for (const key of [
     'id',
     'userId',
@@ -47,7 +47,7 @@ test('profile rejects identity ownership privilege block password-hash and ratin
     );
   }
 });
-test('profile rejects empty commands invalid data limits and control characters', () => {
+test('профиль отклоняет пустые команды, неверные данные, превышение лимитов и управляющие символы', () => {
   for (const value of [
     {},
     { currentPassword: 'password-only' },
@@ -68,20 +68,20 @@ test('profile rejects empty commands invalid data limits and control characters'
     assert.throws(() => profilePatch(value), ValidationError);
   }
 });
-test('public profile route validates a UUID independently from request body', () => {
+test('маршрут публичного профиля валидирует UUID независимо от тела запроса', () => {
   const id = randomUUID();
 
   assert.equal(profileParams({ userId: id.toUpperCase() }).userId, id);
   assert.throws(() => profileParams({ userId: 'not-a-uuid' }), ValidationError);
 });
-test('skills replacement accepts an empty selection and normalizes a unique list', () => {
+test('замена навыков принимает пустой выбор и нормализует уникальный список', () => {
   assert.deepEqual(userSkillsInput({ skillIds: [] }).skillIds, []);
 
   const ids = [randomUUID(), randomUUID()];
 
   assert.deepEqual(userSkillsInput({ skillIds: ids.map((id) => id.toUpperCase()) }).skillIds, ids);
 });
-test('skills reject duplicates invalid identifiers excessive counts and extra fields', () => {
+test('навыки отклоняют дубликаты, неверные идентификаторы, превышение количества и лишние поля', () => {
   const id = randomUUID();
 
   for (const input of [

@@ -8,7 +8,7 @@ import {
   ownInvitationQuery,
 } from '../../src/validators/invitations.js';
 
-test('directory validates literal search, skills, fractional rating and bounded stable sorting', () => {
+test('каталог валидирует буквальный поиск, навыки, дробный рейтинг и стабильную сортировку', () => {
   assert.equal(
     freelancerQuery({ search: ' Анна ', minRating: '4.25', skill: 'react', page: '2' }).minRating,
     4.25,
@@ -27,7 +27,7 @@ test('directory validates literal search, skills, fractional rating and bounded 
     assert.throws(() => freelancerQuery(input));
   }
 });
-test('invitations normalize terms and reject forged identity, state and order fields', () => {
+test('приглашения нормализуют условия и отклоняют подмену идентификаторов, статуса и полей заказа', () => {
   const body = {
     freelancerId: randomUUID(),
     message: ' Приглашаю\nв проект ',
@@ -54,7 +54,7 @@ test('invitations normalize terms and reject forged identity, state and order fi
     assert.throws(() => invitationCreate({ ...body, ...extra }));
   }
 });
-test('invitation decisions allow only a bounded optional decline reason', () => {
+test('решения по приглашению допускают только ограниченную по длине необязательную причину отказа', () => {
   assert.equal(invitationDecline().reason, 'RECIPIENT_DECLINED');
   assert.equal(invitationDecline({ reason: ' Нет времени ' }).reason, 'Нет времени');
   for (const body of [
@@ -66,7 +66,7 @@ test('invitation decisions allow only a bounded optional decline reason', () => 
     assert.throws(() => invitationDecline(body));
   }
 });
-test('invitation lists cannot spoof the sender or recipient', () => {
+test('списки приглашений не допускают подмену отправителя или получателя', () => {
   assert.equal(ownInvitationQuery({ box: 'sent', status: 'EXPIRED', page: '2' }).page, 2);
   for (const query of [
     { customerId: randomUUID() },

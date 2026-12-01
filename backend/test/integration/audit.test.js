@@ -37,7 +37,7 @@ const login = (app, actor) =>
     password: 'invitation test password',
   });
 
-test('central audit covers successful authentication profile and the project-to-moderation lifecycle without mixing order events', async (context) => {
+test('центральный аудит покрывает вход, профиль и жизненный цикл от проекта до модерации без смешения с событиями заказа', async (context) => {
   const app = await setup(context);
 
   assert.equal((await login(app, app.a)).response.status, 200);
@@ -142,7 +142,7 @@ test('central audit covers successful authentication profile and the project-to-
   assert(!JSON.stringify(rows).includes('invitation test password'));
   assert(!JSON.stringify(rows).includes(app.a.token));
 });
-test('admin audit filters search stable sorting pagination snapshots and server request context work without logging read operations', async (context) => {
+test('фильтры, поиск, стабильная сортировка, пагинация, снимки и контекст запроса в аудите работают без логирования чтений', async (context) => {
   const app = await setup(context);
 
   for (let i = 0; i < 3; i++) {
@@ -214,7 +214,7 @@ test('admin audit filters search stable sorting pagination snapshots and server 
   );
   assert.match(list.response.headers.get('cache-control'), /no-store/);
 });
-test('only current active admins read audit and no application or SQL command mutates its history', async (context) => {
+test('только действующие администраторы читают аудит; ни приложение, ни SQL-команды не изменяют его историю', async (context) => {
   const app = await setup(context);
 
   assert.equal((await app.api(null, '/admin/audit')).response.status, 401);
@@ -245,7 +245,7 @@ test('only current active admins read audit and no application or SQL command mu
     code: '23514',
   });
 });
-test('writer and reader remove nested credentials including legacy audit snapshots', async (context) => {
+test('запись и чтение аудита удаляют вложенные учетные данные, включая старые снимки', async (context) => {
   const app = await setup(context);
   const repo = createAuditRepository(prisma);
   const id = randomUUID();
@@ -286,7 +286,7 @@ test('writer and reader remove nested credentials including legacy audit snapsho
     1,
   );
 });
-test('failed audit atomically rolls back registration login profile and project writes', async (context) => {
+test('сбой записи аудита атомарно откатывает регистрацию, вход, изменения профиля и проектов', async (context) => {
   let action = null;
 
   const app = await setup(context, {
@@ -344,7 +344,7 @@ test('failed audit atomically rolls back registration login profile and project 
     '0',
   );
 });
-test('project term changes log both closed agreement sources and exact old-new values only once', async (context) => {
+test('изменение условий проекта логирует закрытые источники соглашений и точные старые и новые значения однократно', async (context) => {
   const app = await setup(context);
   const third = await app.register();
   const project = await app.project(app.a);
@@ -381,7 +381,7 @@ test('project term changes log both closed agreement sources and exact old-new v
     1,
   );
 });
-test('login rechecks blocking after waiting for its user lock and creates neither a session nor a successful login audit', async (context) => {
+test('вход перепроверяет блокировку после ожидания лока пользователя и не создает ни сессию, ни запись аудита', async (context) => {
   const app = await setup(context);
   const client = await pool.connect();
   const before = (
@@ -436,7 +436,7 @@ test('login rechecks blocking after waiting for its user lock and creates neithe
     client.release();
   }
 });
-test('refresh racing a moderation block uses compatible user-session lock ordering and cannot leave a usable session', async (context) => {
+test('гонка refresh и блокировки модерации соблюдает порядок локов и не оставляет активную сессию', async (context) => {
   const app = await setup(context);
   const logged = await login(app, app.a);
   const cookie = logged.response.headers.get('set-cookie').split(';')[0];
