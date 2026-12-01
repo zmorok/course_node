@@ -1445,4 +1445,8 @@ Object.assign(english, {
   Метаданные: 'Metadata',
   'От кого:': 'From:',
   'Кому:': 'To:',
+  'Дата отправки:': 'Sent at:',
+  'Предложенная цена:': 'Offered price:',
+  'Срок работы:': 'Work deadline:',
+  'Срок ответа:': 'Response deadline:',
 });

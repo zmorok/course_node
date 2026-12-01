@@ -339,38 +339,64 @@ function InvitationCard({ invitation, onChange, compact = false, titleMode = 'pr
     ? t('Срок истёк')
     : getInvitationStatusLabels()[invitation.status];
 
+  const onProjectPage = titleMode === 'freelancer';
   const details = (
     <>
-      {compact && invitation.project.status === 'OPEN' && (
-        <p className="proposal-item-link">
-          <Link className="text-link" href={`/projects/${invitation.project.id}`}>
-            {invitation.project.title} ↗
-          </Link>
-        </p>
-      )}
-      <p className="proposal-parties">
-        <Link href={`/users/${invitation.customer.id}`}>
-          {invitation.customer.firstName} {invitation.customer.lastName}
-        </Link>
-        <span> → </span>
-        <Link href={`/users/${invitation.freelancer.id}`}>
-          {invitation.freelancer.firstName} {invitation.freelancer.lastName}
-        </Link>
-      </p>
-      <p className="public-description">{invitation.message}</p>
-      <dl className="proposal-terms">
+      <dl className="admin-user-meta complaint-item-meta">
+        {!onProjectPage && (
+          <div>
+            <dt>{t('Проект:')}</dt>
+            <dd>
+              {invitation.project.status === 'OPEN' ? (
+                <Link className="text-link" href={`/projects/${invitation.project.id}`}>
+                  &quot;{invitation.project.title}&quot; ↗
+                </Link>
+              ) : (
+                <>&quot;{invitation.project.title}&quot;</>
+              )}
+            </dd>
+          </div>
+        )}
         <div>
-          <dt>{t('Предложенная цена')}</dt>
+          <dt>{t('Исполнитель:')}</dt>
+          <dd>
+            <Link className="text-link" href={`/users/${invitation.freelancer.id}`}>
+              {invitation.freelancer.firstName} {invitation.freelancer.lastName}
+            </Link>
+          </dd>
+        </div>
+        {!onProjectPage && (
+          <div>
+            <dt>{t('Заказчик:')}</dt>
+            <dd>
+              <Link className="text-link" href={`/users/${invitation.customer.id}`}>
+                {invitation.customer.firstName} {invitation.customer.lastName}
+              </Link>
+            </dd>
+          </div>
+        )}
+        <div>
+          <dt>{t('Дата отправки:')}</dt>
+          <dd>{formatDate(invitation.createdAt)}</dd>
+        </div>
+        <div>
+          <dt>{t('Предложенная цена:')}</dt>
           <dd>{formatPrice(invitation.offeredPrice)}</dd>
         </div>
         <div>
-          <dt>{t('Срок работы')}</dt>
+          <dt>{t('Срок работы:')}</dt>
           <dd>{formatDate(invitation.offeredDeadlineAt)}</dd>
         </div>
         <div>
-          <dt>{t('Срок ответа')}</dt>
+          <dt>{t('Срок ответа:')}</dt>
           <dd>{formatDate(invitation.expiresAt)}</dd>
         </div>
+        {invitation.message && (
+          <div className="admin-user-meta-block">
+            <dt>{t('Сообщение:')}</dt>
+            <dd className="public-description">{invitation.message}</dd>
+          </div>
+        )}
       </dl>
       {invitation.closureReason && (
         <p className="proposal-reason">
@@ -463,7 +489,7 @@ function InvitationCard({ invitation, onChange, compact = false, titleMode = 'pr
         : invitation.project.title;
 
     return (
-      <details className="audit-item compact-entry-item">
+      <details className="audit-item compact-entry-item offer-item">
         <summary className="audit-item-summary">
           <span className="audit-item-main">
             <span className="audit-item-title">{title}</span>

@@ -526,15 +526,12 @@ export function ProjectDetailsPage({ projectId, user }) {
           />
           {project.isOwn && user?.role === 'CLIENT' && (
             <section className="profile-card">
-              <h2>{t('Приглашения на проект')}</h2>
-              <p className="profile-help">
-                {project.status === 'OPEN'
-                  ? t('Откройте профиль исполнителя в каталоге, чтобы предложить ему этот проект.')
-                  : t('История приглашений и решений по этому проекту.')}
-              </p>
-              <Link className="text-link" href="/freelancers">
-                {t('Найти исполнителя ↗')}
-              </Link>
+              <div className="portfolio-heading">
+                <h2>{t('Приглашения на проект')}</h2>
+                <Link className="text-link" href="/freelancers">
+                  {t('Найти исполнителя ↗')}
+                </Link>
+              </div>
               <InvitationList
                 key={`${project.id}-${user.id}`}
                 path={`/projects/${project.id}/invitations`}

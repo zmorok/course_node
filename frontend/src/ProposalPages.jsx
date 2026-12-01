@@ -118,34 +118,60 @@ function ProposalCard({ proposal, onChange, compact = false, titleMode = 'projec
     ? t('Срок истёк')
     : getProposalStatusLabels()[proposal.status];
 
+  const onProjectPage = titleMode === 'freelancer';
   const details = (
     <>
-      {compact && proposal.project.status === 'OPEN' && (
-        <p className="proposal-item-link">
-          <Link className="text-link" href={`/projects/${proposal.project.id}`}>
-            {proposal.project.title} ↗
-          </Link>
-        </p>
-      )}
-      <p className="proposal-parties">
-        <Link href={`/users/${proposal.freelancer.id}`}>
-          {proposal.freelancer.firstName} {proposal.freelancer.lastName}
-        </Link>
-        <span> → </span>
-        <Link href={`/users/${proposal.customer.id}`}>
-          {proposal.customer.firstName} {proposal.customer.lastName}
-        </Link>
-      </p>
-      <p className="public-description">{proposal.message}</p>
-      <dl className="proposal-terms">
+      <dl className="admin-user-meta complaint-item-meta">
+        {!onProjectPage && (
+          <div>
+            <dt>{t('Проект:')}</dt>
+            <dd>
+              {proposal.project.status === 'OPEN' ? (
+                <Link className="text-link" href={`/projects/${proposal.project.id}`}>
+                  &quot;{proposal.project.title}&quot; ↗
+                </Link>
+              ) : (
+                <>&quot;{proposal.project.title}&quot;</>
+              )}
+            </dd>
+          </div>
+        )}
         <div>
-          <dt>{t('Предложенная цена')}</dt>
+          <dt>{t('Исполнитель:')}</dt>
+          <dd>
+            <Link className="text-link" href={`/users/${proposal.freelancer.id}`}>
+              {proposal.freelancer.firstName} {proposal.freelancer.lastName}
+            </Link>
+          </dd>
+        </div>
+        {!onProjectPage && (
+          <div>
+            <dt>{t('Заказчик:')}</dt>
+            <dd>
+              <Link className="text-link" href={`/users/${proposal.customer.id}`}>
+                {proposal.customer.firstName} {proposal.customer.lastName}
+              </Link>
+            </dd>
+          </div>
+        )}
+        <div>
+          <dt>{t('Дата отправки:')}</dt>
+          <dd>{formatDate(proposal.createdAt)}</dd>
+        </div>
+        <div>
+          <dt>{t('Предложенная цена:')}</dt>
           <dd>{formatPrice(proposal.offeredPrice)}</dd>
         </div>
         <div>
-          <dt>{t('Предложенный срок')}</dt>
+          <dt>{t('Предложенный срок:')}</dt>
           <dd>{formatDate(proposal.offeredDeadlineAt)}</dd>
         </div>
+        {proposal.message && (
+          <div className="admin-user-meta-block">
+            <dt>{t('Сообщение:')}</dt>
+            <dd className="public-description">{proposal.message}</dd>
+          </div>
+        )}
       </dl>
       {proposal.closureReason && (
         <p className="proposal-reason">
@@ -248,7 +274,7 @@ function ProposalCard({ proposal, onChange, compact = false, titleMode = 'projec
         : proposal.project.title;
 
     return (
-      <details className="audit-item compact-entry-item">
+      <details className="audit-item compact-entry-item offer-item">
         <summary className="audit-item-summary">
           <span className="audit-item-main">
             <span className="audit-item-title">{title}</span>
@@ -502,15 +528,7 @@ export function ProjectProposals({ project, user, onProjectChange }) {
   if (project.isOwn && user?.role === 'CLIENT') {
     return (
       <section className="profile-card">
-        <p className="eyebrow">
-          {project.status === 'OPEN' ? t('Выберите исполнителя') : t('История предложений')}
-        </p>
         <h2>{t('Отклики на проект')}</h2>
-        <p className="profile-help">
-          {project.status === 'OPEN'
-            ? t('Примите подходящее предложение, чтобы зафиксировать условия и начать работу.')
-            : t('Предложения, принятые решения и зафиксированные условия заказа.')}
-        </p>
         <ProposalList
           path={`/projects/${project.id}/proposals`}
           revision={project.status}
