@@ -128,7 +128,7 @@ function AuditList() {
                 </p>
                 <div className="audit-list">
                   {remote.data.items.map((item) => (
-                    <details className="audit-item" key={item.id}>
+                    <details className="audit-item audit-log-item" key={item.id}>
                       <summary className="audit-item-summary">
                         <span className="audit-item-main">
                           <span className="audit-item-title">
@@ -151,30 +151,46 @@ function AuditList() {
                         </span>
                       </summary>
                       <div className="audit-item-body">
-                        <p className="profile-help">
-                          {new Date(item.createdAt).toLocaleString(locale())} ·{' '}
-                          {item.actor ? (
-                            <Link className="text-link" href={`/admin/users/${item.actor.id}`}>
-                              {item.actor.firstName} {item.actor.lastName} · @{item.actor.username}
-                            </Link>
-                          ) : (
-                            t('Система')
+                        <dl className="admin-user-meta complaint-item-meta">
+                          <div>
+                            <dt>{t('Дата:')}</dt>
+                            <dd>{new Date(item.createdAt).toLocaleString(locale())}</dd>
+                          </div>
+                          <div>
+                            <dt>{t('Кем выполнено:')}</dt>
+                            <dd>
+                              {item.actor ? (
+                                <>
+                                  <Link
+                                    className="text-link"
+                                    href={`/admin/users/${item.actor.id}`}
+                                  >
+                                    {item.actor.firstName} {item.actor.lastName}
+                                  </Link>{' '}
+                                  <span className="admin-role-tag">(@{item.actor.username})</span>
+                                </>
+                              ) : (
+                                t('Система')
+                              )}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>{t('Код события:')}</dt>
+                            <dd>{item.action}</dd>
+                          </div>
+                          <div>
+                            <dt>{t('Объект:')}</dt>
+                            <dd>{item.entityId ?? '–'}</dd>
+                          </div>
+                          {item.ip && (
+                            <div>
+                              <dt>{t('Адрес соединения:')}</dt>
+                              <dd>{item.ip}</dd>
+                            </div>
                           )}
-                        </p>
-                        <p className="profile-help">
-                          {t('Код: ')}
-                          {item.action}
-                          {t(' · Объект: ')}
-                          {item.entityId ?? '–'}
-                        </p>
-                        {item.ip && (
-                          <p className="profile-help">
-                            {t('Адрес соединения: ')}
-                            {item.ip}
-                          </p>
-                        )}
+                        </dl>
                         <details className="audit-details">
-                          <summary>{t('Данные события')}</summary>
+                          <summary>{t('Дополнительные данные')}</summary>
                           {item.oldData && (
                             <>
                               <h3>{t('До изменения')}</h3>
@@ -187,7 +203,7 @@ function AuditList() {
                               <pre>{JSON.stringify(item.newData, null, 2)}</pre>
                             </>
                           )}
-                          <h3>{t('Дополнительные данные')}</h3>
+                          {(item.oldData || item.newData) && <h3>{t('Метаданные')}</h3>}
                           <pre>{JSON.stringify(item.metadata, null, 2)}</pre>
                         </details>
                       </div>

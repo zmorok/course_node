@@ -1440,4 +1440,7 @@ Object.assign(english, {
   'Значение не должно быть меньше {0}': 'Value must be at least {0}',
   'Значение не должно быть больше {0}': 'Value must be at most {0}',
   'Проверьте формат числа': 'Check the number format',
+  'Код события:': 'Event code:',
+  'Объект:': 'Entity:',
+  Метаданные: 'Metadata',
 });
