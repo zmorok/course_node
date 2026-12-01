@@ -716,11 +716,6 @@ export function PortfolioPanel({ userId, editable = false }) {
                     </button>
                   </div>
                 )}
-                <p className="profile-help">
-                  {t(
-                    'Убранные вложения удалятся при сохранении. После отмены новые загрузки останутся в свободных файлах.',
-                  )}
-                </p>
               </fieldset>
             </form>
           )}
