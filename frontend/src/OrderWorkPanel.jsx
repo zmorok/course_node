@@ -37,6 +37,9 @@ const getDeadlineClosureReasons = () => ({
   DEADLINE_CHANGED: t('Исходный срок изменился'),
 });
 const createEmptySubmission = () => ({ comment: '', links: '', files: [] });
+const hasSubmissionContent = (value) =>
+  Boolean(value && (value.comment.trim() || value.links.trim() || value.files.length > 0));
+const hasDeadlineContent = (value) => Boolean(value && (value.date.trim() || value.reason.trim()));
 
 function Pages({ data, page, setPage, label, disabled }) {
   return data ? (
@@ -103,6 +106,13 @@ export function OrderWorkPanel({
       mounted = false;
     };
   }, [path, order.updatedAt, submissionPage, deadlinePage, attempt, refreshRevision]);
+  const submissionVisible = Boolean(
+    draft && order.permissions.submit && (!activeTab || activeTab === 'results'),
+  );
+  const deadlineVisible = Boolean(
+    deadlineDraft && order.permissions.requestDeadline && (!activeTab || activeTab === 'deadlines'),
+  );
+
   useEffect(() => {
     setReview(null);
   }, [order.lastSubmission?.id, order.status]);
@@ -110,8 +120,18 @@ export function OrderWorkPanel({
     setDeadlineDecision(null);
   }, [order.pendingDeadlineRequest?.id, order.status]);
   useEffect(() => {
-    if (activeTab && activeTab !== 'results') {
+    if (!order.permissions.submit) {
       setDraft(null);
+    }
+  }, [order.permissions.submit]);
+  useEffect(() => {
+    if (!order.permissions.requestDeadline) {
+      setDeadlineDraft(null);
+    }
+  }, [order.permissions.requestDeadline]);
+  useEffect(() => {
+    if (activeTab && activeTab !== 'results') {
+      setDraft((previous) => (hasSubmissionContent(previous) ? previous : null));
       setReview(null);
       setLibraryError(null);
 
@@ -122,7 +142,7 @@ export function OrderWorkPanel({
     }
 
     if (activeTab && activeTab !== 'deadlines') {
-      setDeadlineDraft(null);
+      setDeadlineDraft((previous) => (hasDeadlineContent(previous) ? previous : null));
       setDeadlineDecision(null);
 
       if (errorArea === 'deadline') {
@@ -132,15 +152,15 @@ export function OrderWorkPanel({
     }
   }, [activeTab]);
   useEffect(() => {
-    if (draft) {
+    if (submissionVisible) {
       document.getElementById('submission-comment')?.focus();
     }
-  }, [draft !== null]);
+  }, [submissionVisible]);
   useEffect(() => {
-    if (deadlineDraft) {
+    if (deadlineVisible) {
       document.getElementById('order-new-deadline')?.focus();
     }
-  }, [deadlineDraft !== null]);
+  }, [deadlineVisible]);
 
   const locked = busy || uploading || needsRefresh;
 
@@ -197,7 +217,7 @@ export function OrderWorkPanel({
   }
 
   async function openSubmission() {
-    setDraft(createEmptySubmission());
+    setDraft((previous) => previous ?? createEmptySubmission());
     setError(null);
     setLibraryError(null);
     setAvailable([]);
@@ -287,12 +307,12 @@ export function OrderWorkPanel({
     </div>
   );
   const hasActions =
-    (order.permissions.submit && !draft) ||
+    (order.permissions.submit && !submissionVisible) ||
     order.permissions.acceptSubmission ||
-    (order.permissions.requestDeadline && !deadlineDraft);
+    (order.permissions.requestDeadline && !deadlineVisible);
   const actions = hasActions && (
     <div className="order-primary-actions">
-      {order.permissions.submit && !draft && (
+      {order.permissions.submit && !submissionVisible && (
         <button
           disabled={locked}
           onClick={() => {
@@ -314,13 +334,13 @@ export function OrderWorkPanel({
           {t('Проверить результат')}
         </button>
       )}
-      {order.permissions.requestDeadline && !deadlineDraft && (
+      {order.permissions.requestDeadline && !deadlineVisible && (
         <button
           className="secondary"
           disabled={locked}
           onClick={() => {
             onOpenTab?.('deadlines');
-            setDeadlineDraft({ date: '', reason: '' });
+            setDeadlineDraft((previous) => previous ?? { date: '', reason: '' });
             setError(null);
           }}
         >
