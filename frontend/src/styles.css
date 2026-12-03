@@ -2185,7 +2185,32 @@ summary {
 }
 
 .notification-item.notification-unread {
-  padding-left: 8px;
+  position: relative;
+  border-left: 0;
+  padding-left: 0;
+}
+
+.notification-item.notification-unread::before {
+  content: '';
+  position: absolute;
+  left: -16px;
+  top: 4px;
+  bottom: 4px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--wf-brand-default);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.notification-item.notification-unread:not([open]):has(> .audit-item-summary:hover)::before {
+  top: 0;
+  bottom: 0;
+  border-radius: 2px 0 0 2px;
+}
+
+.notification-item.notification-unread[open]::before {
+  border-radius: 2px 0 0 2px;
 }
 
 .order-toolbar form,
@@ -2804,10 +2829,16 @@ summary {
   border-radius: 0 0 8px 8px;
 }
 
-.notification-item.notification-unread > .audit-item-summary,
-.notification-item.notification-unread[open] > .audit-item-summary,
+.notification-item.notification-unread > .audit-item-summary:hover {
+  border-radius: 0 8px 8px 0;
+}
+
+.notification-item.notification-unread[open] > .audit-item-summary {
+  border-radius: 0 8px 0 0;
+}
+
 .notification-item.notification-unread[open] > .audit-item-body {
-  margin-left: 0;
+  border-radius: 0 0 8px 0;
 }
 
 .audit-item-body .audit-details pre,
