@@ -451,6 +451,7 @@ export function OrderDetailsPage({ orderId, user }) {
       <OrderWorkPanel
         key={order.id}
         order={order}
+        activeTab={tab}
         onChange={refreshWork}
         onOpenTab={selectTab}
         refreshRevision={tabRevision}

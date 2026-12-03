@@ -44,7 +44,14 @@ function Pages({ data, page, setPage, label, disabled }) {
   ) : null;
 }
 
-export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab, refreshRevision = 0 }) {
+export function OrderWorkPanel({
+  order,
+  activeTab,
+  onChange,
+  renderLayout,
+  onOpenTab,
+  refreshRevision = 0,
+}) {
   const path = `/orders/${order.id}`;
   const [submissions, setSubmissions] = useState(null);
   const [deadlines, setDeadlines] = useState(null);
@@ -102,6 +109,28 @@ export function OrderWorkPanel({ order, onChange, renderLayout, onOpenTab, refre
   useEffect(() => {
     setDeadlineDecision(null);
   }, [order.pendingDeadlineRequest?.id, order.status]);
+  useEffect(() => {
+    if (activeTab && activeTab !== 'results') {
+      setDraft(null);
+      setReview(null);
+      setLibraryError(null);
+
+      if (errorArea === 'submission') {
+        setError(null);
+        setErrorArea(null);
+      }
+    }
+
+    if (activeTab && activeTab !== 'deadlines') {
+      setDeadlineDraft(null);
+      setDeadlineDecision(null);
+
+      if (errorArea === 'deadline') {
+        setError(null);
+        setErrorArea(null);
+      }
+    }
+  }, [activeTab]);
   useEffect(() => {
     if (draft) {
       document.getElementById('submission-comment')?.focus();
