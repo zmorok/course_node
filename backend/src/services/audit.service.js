@@ -3,7 +3,7 @@ import { AppError } from '../utils/app-error.js';
 import { requireAdmin } from './admin-policy.js';
 import { auditData } from '../utils/audit-data.js';
 
-export function createAuditService({ repository, transaction }) {
+export function createAuditService({ repository, transaction, realtime = null }) {
   return {
     // метод выгрузки событий аудита в архив с ограничением количества и размера
     async export(actor, query) {
@@ -43,7 +43,7 @@ export function createAuditService({ repository, transaction }) {
 
       const entries = parseAuditArchive(buffer);
 
-      return transaction(async (transactionRepository) => {
+      const result = await transaction(async (transactionRepository) => {
         requireAdmin(await transactionRepository.lockAdmin(actor.id));
 
         const count = await transactionRepository.importEntries(actor.id, entries);
@@ -55,6 +55,10 @@ export function createAuditService({ repository, transaction }) {
 
         return { received: entries.length, imported: count, duplicates: entries.length - count };
       });
+
+      realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'] });
+
+      return result;
     },
 
     // метод получения списка импортированных событий аудита

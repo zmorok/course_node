@@ -1,7 +1,8 @@
 import { Link } from './Navigation.jsx';
 import { uiMessage, t, locale } from './i18n.js';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
+import { useRealtimeRefresh } from './realtime.js';
 import { InvitationComposer } from './InvitationPages.jsx';
 import { AvatarEditor, PortfolioPanel } from './PortfolioPanel.jsx';
 import { PasswordChange } from './PasswordChange.jsx';
@@ -114,6 +115,9 @@ export function ProfilePage({ user, onUserChange }) {
   const [confirmSkills, setConfirmSkills] = useState(false);
   const [search, setSearch] = useState('');
   const isClient = user.role === 'CLIENT';
+  const stateRef = useRef({});
+
+  stateRef.current = { profile, draft, selected, savedIds, user };
 
   useEffect(() => {
     let active = true;
@@ -150,6 +154,49 @@ export function ProfilePage({ user, onUserChange }) {
       active = false;
     };
   }, [user.id, isClient, attempt]);
+
+  useRealtimeRefresh(['profile'], () => {
+    api('/me/profile')
+      .then((data) => {
+        const nextProfile = data.profile;
+        const nextIds = nextProfile.skills.map((skill) => skill.id);
+        const current = stateRef.current;
+
+        setProfile(nextProfile);
+        setSavedIds(nextIds);
+
+        if (!current.profile) {
+          setDraft(asForm(nextProfile, isClient));
+          setSelected(nextIds);
+        } else {
+          const prevForm = asForm(current.profile, isClient);
+          const formDirty = fieldDefinitions(isClient).some(
+            ([name]) => current.draft[name] !== prevForm[name],
+          );
+
+          if (!formDirty) {
+            setDraft(asForm(nextProfile, isClient));
+          }
+
+          if (sameIds(current.selected, current.savedIds)) {
+            setSelected(nextIds);
+          }
+        }
+
+        if (current.user) {
+          onUserChange({
+            ...current.user,
+            email: nextProfile.email,
+            username: nextProfile.username,
+            firstName: nextProfile.firstName,
+            lastName: nextProfile.lastName,
+            middleName: nextProfile.middleName,
+            avatarFileId: nextProfile.avatarFileId,
+          });
+        }
+      })
+      .catch(() => {});
+  });
 
   if (loading) {
     return (
@@ -630,6 +677,19 @@ export function PublicProfilePage({ userId, user }) {
       active = false;
     };
   }, [userId, attempt]);
+
+  useRealtimeRefresh(
+    ['public-profile', 'profile'],
+    () => {
+      api(`/users/${encodeURIComponent(userId)}`)
+        .then((data) => {
+          setProfile(data.profile);
+          setError(null);
+        })
+        .catch((problem) => setError(problem));
+    },
+    { match: (detail) => !detail.userId || detail.userId === userId },
+  );
 
   if (error) {
     return (

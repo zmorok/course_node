@@ -32,7 +32,13 @@ export function requireFileActor(actor) {
   }
 }
 
-export function createFileService({ repository, transaction, storage, logger = console }) {
+export function createFileService({
+  repository,
+  transaction,
+  storage,
+  logger = console,
+  realtime = null,
+}) {
   let cleanup;
 
   const service = {
@@ -75,6 +81,8 @@ export function createFileService({ repository, transaction, storage, logger = c
 
           return row;
         });
+
+        realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'], userId: actor.id });
 
         return fileDto(row);
       } catch (error) {
@@ -139,6 +147,7 @@ export function createFileService({ repository, transaction, storage, logger = c
         await transactionRepository.audit(actor.id, 'FILE_REMOVED', 'file', id);
       });
       await service.drainDeletes();
+      realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'], userId: actor.id });
     },
 
     // метод проверки принадлежности файлов и возможности прикрепить их к данным
@@ -169,6 +178,8 @@ export function createFileService({ repository, transaction, storage, logger = c
 
     // метод установки или удаления аватара с очисткой прежнего неиспользуемого файла
     async setAvatar(actor, id) {
+      let changed = false;
+
       await transaction(async (transactionRepository) => {
         requireFileActor(await transactionRepository.lockActor(actor.id));
 
@@ -207,6 +218,7 @@ export function createFileService({ repository, transaction, storage, logger = c
         }
 
         if (previous !== id) {
+          changed = true;
           await transactionRepository.audit(
             actor.id,
             'AVATAR_CHANGED',
@@ -218,6 +230,18 @@ export function createFileService({ repository, transaction, storage, logger = c
         }
       });
       await service.drainDeletes();
+
+      if (changed) {
+        realtime?.emitToUser(actor.id, 'data.changed', { scopes: ['profile'], userId: actor.id });
+        realtime?.emitToAll('data.changed', {
+          scopes: ['public-profile', 'freelancers'],
+          userId: actor.id,
+        });
+        realtime?.emitToAdmins('data.changed', {
+          scopes: ['admin-users', 'admin-audit'],
+          userId: actor.id,
+        });
+      }
 
       return id;
     },

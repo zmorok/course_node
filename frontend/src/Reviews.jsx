@@ -507,6 +507,16 @@ export function PublicReviews({ userId }) {
     };
   }, [userId, mode, page, attempt]);
 
+  useRealtimeRefresh(
+    ['public-reviews', 'reviews'],
+    () => {
+      api(`/users/${encodeURIComponent(userId)}/reviews?mode=${mode}&page=${page}`)
+        .then((value) => setData(value))
+        .catch(() => {});
+    },
+    { match: (detail) => !detail.userId || detail.userId === userId },
+  );
+
   return (
     <section className="profile-card" aria-labelledby="public-reviews-heading">
       <div className="portfolio-heading">

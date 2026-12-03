@@ -272,6 +272,10 @@ export function createAdminService({ repository, transaction, realtime = null })
         scopes: ['admin-users', 'admin-audit'],
         userId: id,
       });
+      realtime?.emitToAll('data.changed', {
+        scopes: ['freelancers', 'public-profile'],
+        userId: id,
+      });
 
       return result;
     },
@@ -329,6 +333,10 @@ export function createAdminService({ repository, transaction, realtime = null })
 
       realtime?.emitToAdmins('data.changed', {
         scopes: ['admin-users', 'admin-audit'],
+        userId: id,
+      });
+      realtime?.emitToAll('data.changed', {
+        scopes: ['freelancers', 'public-profile'],
         userId: id,
       });
 

@@ -52,9 +52,34 @@ function requireFutureDeadline(value) {
   }
 }
 
-export function createProjectService({ repository, transaction, fileService }) {
+export function createProjectService({ repository, transaction, fileService, realtime = null }) {
+  // отправка отложенных уведомлений об изменении статуса откликов и приглашений
+  function emitClosedNotifications(closed) {
+    for (const item of closed) {
+      const type =
+        item.kind === 'proposal' ? 'PROPOSAL_STATUS_CHANGED' : 'INVITATION_STATUS_CHANGED';
+      const href = item.kind === 'proposal' ? '/me/proposals' : '/me/invitations';
+      const message =
+        item.kind === 'proposal'
+          ? 'Статус вашего отклика изменен'
+          : 'Приглашение больше не актуально';
+
+      realtime?.emitToUser(item.freelancerId, 'notification.created', { type, message, href });
+      realtime?.emitToUser(item.freelancerId, 'data.changed', {
+        scopes: ['notifications', 'proposals', 'invitations'],
+        projectId: item.projectId,
+      });
+    }
+  }
+
   // закрытие ожидающих откликов и приглашений с аудитом и уведомлениями
-  async function closePendingProposalsAndInvitations(transactionRepository, id, reason, actorId) {
+  async function closePendingProposalsAndInvitations(
+    transactionRepository,
+    id,
+    reason,
+    actorId,
+    closedList = [],
+  ) {
     const closed = await transactionRepository.closePending(id, reason);
 
     for (const [kind, rows, status] of [
@@ -77,6 +102,7 @@ export function createProjectService({ repository, transaction, fileService }) {
           status,
           reason,
         );
+        closedList.push({ freelancerId: row.freelancer_id, kind, status, projectId: id });
       }
     }
   }
@@ -129,7 +155,14 @@ export function createProjectService({ repository, transaction, fileService }) {
   }
 
   // применение изменений проекта с проверкой условий, вложений и закрытием старых предложений
-  async function applyProjectPatch(transactionRepository, fileRepository, row, actor, patch) {
+  async function applyProjectPatch(
+    transactionRepository,
+    fileRepository,
+    row,
+    actor,
+    patch,
+    meta = null,
+  ) {
     await requireMutableProject(transactionRepository, row);
 
     const beforeSkills = await transactionRepository.skills(row.id);
@@ -177,7 +210,12 @@ export function createProjectService({ repository, transaction, fileService }) {
           row.id,
           'TERMS_CHANGED',
           actor.id,
+          meta?.closed,
         );
+      }
+
+      if (meta) {
+        meta.changed = true;
       }
 
       await transactionRepository.update(row.id, next);
@@ -242,7 +280,7 @@ export function createProjectService({ repository, transaction, fileService }) {
 
     // метод создания черновика проекта с проверкой лимита, справочников и вложений
     async create(actor, input) {
-      return transaction(async (transactionRepository, fileRepository) => {
+      const result = await transaction(async (transactionRepository, fileRepository) => {
         requireFileActor(await fileRepository.lockActor(actor.id));
         requireFutureDeadline(input.desiredDeadlineAt);
 
@@ -268,18 +306,44 @@ export function createProjectService({ repository, transaction, fileService }) {
 
         return toProjectDto(await transactionRepository.findVisible(id, actor.id), actor);
       });
+
+      realtime?.emitToUser(actor.id, 'data.changed', {
+        scopes: ['projects'],
+        projectId: result.id,
+      });
+      realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'] });
+
+      return result;
     },
 
     // метод частичного изменения собственного проекта
     async patch(actor, id, input) {
-      return runOwnProjectOperation(actor, id, (transactionRepository, fileRepository, row) =>
-        applyProjectPatch(transactionRepository, fileRepository, row, actor, input),
+      const meta = { changed: false, closed: [] };
+      const result = await runOwnProjectOperation(
+        actor,
+        id,
+        (transactionRepository, fileRepository, row) =>
+          applyProjectPatch(transactionRepository, fileRepository, row, actor, input, meta),
       );
+
+      if (meta.changed) {
+        emitClosedNotifications(meta.closed);
+
+        if (result.status === 'OPEN') {
+          realtime?.emitToAll('data.changed', { scopes: ['projects'], projectId: id });
+        } else {
+          realtime?.emitToUser(actor.id, 'data.changed', { scopes: ['projects'], projectId: id });
+        }
+
+        realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'] });
+      }
+
+      return result;
     },
 
     // метод публикации своего черновика после проверки обязательных данных и срока
     async publish(actor, id) {
-      return runOwnProjectOperation(
+      const result = await runOwnProjectOperation(
         actor,
         id,
         async (transactionRepository, _fileRepository, row) => {
@@ -309,11 +373,17 @@ export function createProjectService({ repository, transaction, fileService }) {
           return toProjectDto(await transactionRepository.findVisible(id, actor.id), actor);
         },
       );
+
+      realtime?.emitToAll('data.changed', { scopes: ['projects'], projectId: id });
+      realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'] });
+
+      return result;
     },
 
     // метод отмены своего проекта с закрытием ожидающих откликов и приглашений
     async cancel(actor, id, reason) {
-      return runOwnProjectOperation(
+      const closed = [];
+      const result = await runOwnProjectOperation(
         actor,
         id,
         async (transactionRepository, _fileRepository, row) => {
@@ -323,6 +393,7 @@ export function createProjectService({ repository, transaction, fileService }) {
             id,
             'PROJECT_CANCELLED',
             actor.id,
+            closed,
           );
           await transactionRepository.cancel(id, reason);
           await transactionRepository.audit(
@@ -337,11 +408,17 @@ export function createProjectService({ repository, transaction, fileService }) {
           return toProjectDto(await transactionRepository.findVisible(id, actor.id), actor);
         },
       );
+
+      emitClosedNotifications(closed);
+      realtime?.emitToAll('data.changed', { scopes: ['projects'], projectId: id });
+      realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'] });
+
+      return result;
     },
 
     // метод удаления собственного черновика без истории с очисткой неиспользуемых файлов
     async remove(actor, id) {
-      return runOwnProjectOperation(
+      await runOwnProjectOperation(
         actor,
         id,
         async (transactionRepository, fileRepository, row) => {
@@ -363,11 +440,14 @@ export function createProjectService({ repository, transaction, fileService }) {
           );
         },
       );
+      realtime?.emitToUser(actor.id, 'data.changed', { scopes: ['projects'], projectId: id });
+      realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'] });
     },
 
     // метод прикрепления файла к своему проекту с проверкой лимита вложений
     async attachFile(actor, id, fileId) {
-      return runOwnProjectOperation(
+      const meta = { changed: false, closed: [] };
+      const result = await runOwnProjectOperation(
         actor,
         id,
         async (transactionRepository, fileRepository, row) => {
@@ -381,16 +461,36 @@ export function createProjectService({ repository, transaction, fileService }) {
             throw new AppError(422, 'PROJECT_FILE_LIMIT', 'Можно прикрепить не более 8 файлов');
           }
 
-          return applyProjectPatch(transactionRepository, fileRepository, row, actor, {
-            fileIds: [...ids, fileId],
-          });
+          return applyProjectPatch(
+            transactionRepository,
+            fileRepository,
+            row,
+            actor,
+            { fileIds: [...ids, fileId] },
+            meta,
+          );
         },
       );
+
+      if (meta.changed) {
+        emitClosedNotifications(meta.closed);
+
+        if (result.status === 'OPEN') {
+          realtime?.emitToAll('data.changed', { scopes: ['projects'], projectId: id });
+        } else {
+          realtime?.emitToUser(actor.id, 'data.changed', { scopes: ['projects'], projectId: id });
+        }
+
+        realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'] });
+      }
+
+      return result;
     },
 
     // метод открепления файла от своего проекта с применением общих проверок изменения
     async detachFile(actor, id, fileId) {
-      return runOwnProjectOperation(
+      const meta = { changed: false, closed: [] };
+      const result = await runOwnProjectOperation(
         actor,
         id,
         async (transactionRepository, fileRepository, row) => {
@@ -400,11 +500,30 @@ export function createProjectService({ repository, transaction, fileService }) {
             throw missing();
           }
 
-          return applyProjectPatch(transactionRepository, fileRepository, row, actor, {
-            fileIds: ids.filter((value) => value !== fileId),
-          });
+          return applyProjectPatch(
+            transactionRepository,
+            fileRepository,
+            row,
+            actor,
+            { fileIds: ids.filter((value) => value !== fileId) },
+            meta,
+          );
         },
       );
+
+      if (meta.changed) {
+        emitClosedNotifications(meta.closed);
+
+        if (result.status === 'OPEN') {
+          realtime?.emitToAll('data.changed', { scopes: ['projects'], projectId: id });
+        } else {
+          realtime?.emitToUser(actor.id, 'data.changed', { scopes: ['projects'], projectId: id });
+        }
+
+        realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'] });
+      }
+
+      return result;
     },
   };
 }

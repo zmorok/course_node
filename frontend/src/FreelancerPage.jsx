@@ -3,6 +3,7 @@ import { Link } from './Navigation.jsx';
 import { t, locale } from './i18n.js';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
+import { useRealtimeRefresh } from './realtime.js';
 import { Icon } from './Icon.jsx';
 
 export function FreelancerPage() {
@@ -48,6 +49,12 @@ export function FreelancerPage() {
       active = false;
     };
   }, [query, attempt]);
+
+  useRealtimeRefresh(['freelancers'], () => {
+    api(`/freelancers${query}`)
+      .then((result) => setData(result))
+      .catch(() => {});
+  });
 
   function filter(event) {
     event.preventDefault();

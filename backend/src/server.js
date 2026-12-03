@@ -78,11 +78,13 @@ try {
       withTransaction(prisma, (client) => operation(createAuthRepository(client))),
     accessTokens: createAccessTokens(config.auth),
     sessionTtlDays: config.auth.sessionTtlDays,
+    realtime: realtimeService,
   });
 
   // сервис профиля: личные данные, навыки и смена пароля
   const profileService = createProfileService({
     repository: createProfileRepository(prisma),
+    realtime: realtimeService,
     transaction: (operation) =>
       withTransaction(prisma, (client) => operation(createProfileRepository(client))),
   });
@@ -91,6 +93,7 @@ try {
   const fileService = createFileService({
     repository: createFileRepository(prisma),
     storage: createLocalStorage(config.uploadDir),
+    realtime: realtimeService,
     transaction: (operation) =>
       withTransaction(prisma, (client) => operation(createFileRepository(client))),
   });
@@ -104,6 +107,7 @@ try {
   const portfolioService = createPortfolioService({
     repository: createPortfolioRepository(prisma),
     fileService,
+    realtime: realtimeService,
     transaction: (operation) =>
       withTransaction(prisma, (client) =>
         operation(createPortfolioRepository(client), createFileRepository(client)),
@@ -114,6 +118,7 @@ try {
   const projectService = createProjectService({
     repository: createProjectRepository(prisma),
     fileService,
+    realtime: realtimeService,
     transaction: (operation) =>
       withTransaction(prisma, (client) =>
         operation(createProjectRepository(client), createFileRepository(client)),
@@ -214,6 +219,7 @@ try {
   // сервис аудита: журнал событий, фильтры, импорт и экспорт
   const auditService = createAuditService({
     repository: createAuditRepository(prisma),
+    realtime: realtimeService,
     transaction: (operation) =>
       withTransaction(prisma, (client) => operation(createAuditRepository(client))),
   });

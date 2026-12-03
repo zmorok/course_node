@@ -39,7 +39,12 @@ function requireActiveAccount(user) {
   }
 }
 
-export function createProfileService({ repository, transaction }) {
+export function createProfileService({ repository, transaction, realtime = null }) {
+  function emitProfileUpdated(userId) {
+    realtime?.emitToUser(userId, 'data.changed', { scopes: ['profile'], userId });
+    realtime?.emitToAll('data.changed', { scopes: ['public-profile', 'freelancers'], userId });
+    realtime?.emitToAdmins('data.changed', { scopes: ['admin-users', 'admin-audit'], userId });
+  }
   return {
     // метод получения собственного профиля с контактными данными
     async getOwn(actor) {
@@ -84,7 +89,9 @@ export function createProfileService({ repository, transaction }) {
     // метод изменения своего профиля с проверкой текущего пароля при смене email
     async updateOwn(actor, input) {
       try {
-        return await transaction(async (transactionRepository) => {
+        let changed = false;
+
+        const after = await transaction(async (transactionRepository) => {
           const user = await transactionRepository.lockAccount(actor.id);
 
           requireActiveAccount(user);
@@ -109,12 +116,13 @@ export function createProfileService({ repository, transaction }) {
           await transactionRepository.updateAccount(actor.id, patch);
           await transactionRepository.updateProfile(actor.id, patch);
 
-          const after = toOwnProfile(await transactionRepository.findOwn(actor.id));
+          const updated = toOwnProfile(await transactionRepository.findOwn(actor.id));
           const fields = Object.keys(patch).filter(
-            (key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]),
+            (key) => JSON.stringify(before[key]) !== JSON.stringify(updated[key]),
           );
 
           if (fields.length) {
+            changed = true;
             await transactionRepository.audit(
               actor.id,
               'PROFILE_UPDATED',
@@ -123,13 +131,19 @@ export function createProfileService({ repository, transaction }) {
               { fields },
               {
                 oldData: Object.fromEntries(fields.map((key) => [key, before[key]])),
-                newData: Object.fromEntries(fields.map((key) => [key, after[key]])),
+                newData: Object.fromEntries(fields.map((key) => [key, updated[key]])),
               },
             );
           }
 
-          return after;
+          return updated;
         });
+
+        if (changed) {
+          emitProfileUpdated(actor.id);
+        }
+
+        return after;
       } catch (error) {
         if (error.code === '23505') {
           throw new AppError(409, 'PROFILE_CONFLICT', 'Email или имя пользователя уже заняты');
@@ -141,7 +155,7 @@ export function createProfileService({ repository, transaction }) {
 
     // метод смены пароля с проверкой текущего и отзывом всех сессий
     async changePassword(actor, input) {
-      return transaction(async (transactionRepository) => {
+      const result = await transaction(async (transactionRepository) => {
         const user = await transactionRepository.lockAccount(actor.id);
 
         requireActiveAccount(user);
@@ -162,6 +176,10 @@ export function createProfileService({ repository, transaction }) {
 
         return { reauthenticate: true };
       });
+
+      realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'], userId: actor.id });
+
+      return result;
     },
 
     // метод получения справочника доступных навыков
@@ -171,7 +189,9 @@ export function createProfileService({ repository, transaction }) {
 
     // метод замены собственных навыков с проверкой их наличия в справочнике
     async replaceSkills(actor, ids) {
-      return transaction(async (transactionRepository) => {
+      let changed = false;
+
+      const result = await transaction(async (transactionRepository) => {
         const user = await transactionRepository.lockAccount(actor.id);
 
         requireActiveAccount(user);
@@ -196,6 +216,7 @@ export function createProfileService({ repository, transaction }) {
           before.skills.length !== ids.length ||
           ids.some((id) => !before.skills.some((skill) => skill.id === id))
         ) {
+          changed = true;
           await transactionRepository.audit(actor.id, 'SKILLS_CHANGED', 'user', actor.id, {
             skillIds: ids,
           });
@@ -203,6 +224,12 @@ export function createProfileService({ repository, transaction }) {
 
         return toOwnProfile(await transactionRepository.findOwn(actor.id));
       });
+
+      if (changed) {
+        emitProfileUpdated(actor.id);
+      }
+
+      return result;
     },
   };
 }

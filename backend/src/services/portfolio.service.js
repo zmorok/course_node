@@ -15,7 +15,12 @@ const toPortfolioItemDto = (row) => ({
   updatedAt: row.updated_at,
 });
 
-export function createPortfolioService({ repository, transaction, fileService }) {
+export function createPortfolioService({ repository, transaction, fileService, realtime = null }) {
+  function emitPortfolioChanged(userId) {
+    realtime?.emitToUser(userId, 'data.changed', { scopes: ['portfolio'], userId });
+    realtime?.emitToAll('data.changed', { scopes: ['public-profile', 'portfolio'], userId });
+    realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'], userId });
+  }
   return {
     // метод получения собственных работ портфолио
     async listOwn(actor) {
@@ -48,6 +53,8 @@ export function createPortfolioService({ repository, transaction, fileService })
 
     // метод создания или изменения работы портфолио с проверкой вложений и очисткой старых файлов
     async save(actor, id, input) {
+      let changed = false;
+
       const result = await transaction(async (transactionRepository, fileRepository) => {
         requireFileActor(await fileRepository.lockActor(actor.id));
 
@@ -76,7 +83,7 @@ export function createPortfolioService({ repository, transaction, fileService })
           previousIds.filter((fileId) => !input.fileIds.includes(fileId)),
         );
 
-        const changed =
+        changed =
           !previous ||
           ['title', 'description', 'links', 'experience', 'skills'].some(
             (key) => JSON.stringify(previous[key]) !== JSON.stringify(input[key]),
@@ -99,6 +106,10 @@ export function createPortfolioService({ repository, transaction, fileService })
 
       await fileService.drainDeletes();
 
+      if (changed) {
+        emitPortfolioChanged(actor.id);
+      }
+
       return result;
     },
 
@@ -118,6 +129,7 @@ export function createPortfolioService({ repository, transaction, fileService })
         await transactionRepository.audit(actor.id, 'PORTFOLIO_REMOVED', 'portfolio', id);
       });
       await fileService.drainDeletes();
+      emitPortfolioChanged(actor.id);
     },
   };
 }

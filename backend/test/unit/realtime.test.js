@@ -85,6 +85,13 @@ test('SSE-сервис доставляет события пользовате�
   );
   assert.equal(clientA.chunks.length, 2);
 
+  const deliveredAll = realtime.emitToAll('data.changed', { scopes: ['projects'] });
+
+  assert.equal(deliveredAll, 3);
+  assert.equal(clientA.chunks.at(-1), 'event: data.changed\ndata: {"scopes":["projects"]}\n\n');
+  assert.equal(clientB.chunks.at(-1), 'event: data.changed\ndata: {"scopes":["projects"]}\n\n');
+  assert.equal(admin.chunks.at(-1), 'event: data.changed\ndata: {"scopes":["projects"]}\n\n');
+
   realtime.closeAll();
   assert.deepEqual(realtime.stats(), { connections: 0, users: 0 });
 });

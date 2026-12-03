@@ -167,6 +167,22 @@ export function createRealtimeService({ heartbeatMs = 25000, maxConnectionsPerUs
       return delivered;
     },
 
+    // отправка события всем активным пользователям
+    emitToAll(event, payload) {
+      const chunk = formatEvent(event, payload);
+      let delivered = 0;
+
+      for (const set of [...clientsByUser.values()]) {
+        for (const client of [...set]) {
+          if (sendChunk(client, chunk)) {
+            delivered += 1;
+          }
+        }
+      }
+
+      return delivered;
+    },
+
     // мгновенное уведомление об отзыве сессии с закрытием потоков пользователя
     emitSessionRevoked(userId, payload) {
       if (!userId) {

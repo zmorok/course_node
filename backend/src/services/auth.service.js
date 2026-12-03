@@ -27,7 +27,13 @@ function toPublicUser(user) {
   };
 }
 
-export async function createAuthService({ repository, transaction, accessTokens, sessionTtlDays }) {
+export async function createAuthService({
+  repository,
+  transaction,
+  accessTokens,
+  sessionTtlDays,
+  realtime = null,
+}) {
   // для неизвестного email тоже проверяем хеш, чтобы не выдавать наличие аккаунта временем ответа
   const dummyHash = await hashPassword(newRefreshToken());
 
@@ -58,13 +64,21 @@ export async function createAuthService({ repository, transaction, accessTokens,
       const passwordHash = await hashPassword(input.password);
 
       try {
-        return await transaction(async (transactionRepository) => {
+        const result = await transaction(async (transactionRepository) => {
           const user = await transactionRepository.createUser({ ...input, passwordHash });
 
           await transactionRepository.audit(user.id, 'AUTH_REGISTERED', 'user', user.id);
 
           return issueSession(transactionRepository, user);
         });
+
+        realtime?.emitToAdmins('data.changed', {
+          scopes: ['admin-users', 'admin-audit'],
+          userId: result.user.id,
+        });
+        realtime?.emitToAll('data.changed', { scopes: ['freelancers'], userId: result.user.id });
+
+        return result;
       } catch (error) {
         if (error.code === '23505') {
           throw new AppError(409, 'ACCOUNT_EXISTS', 'Email или имя пользователя уже заняты');
@@ -87,7 +101,7 @@ export async function createAuthService({ repository, transaction, accessTokens,
         throw blocked(user);
       }
 
-      return transaction(async (transactionRepository) => {
+      const result = await transaction(async (transactionRepository) => {
         const current = await transactionRepository.lockForLogin(user.id);
 
         if (
@@ -103,12 +117,16 @@ export async function createAuthService({ repository, transaction, accessTokens,
           throw blocked(current);
         }
 
-        const result = await issueSession(transactionRepository, current);
+        const session = await issueSession(transactionRepository, current);
 
         await transactionRepository.audit(current.id, 'AUTH_LOGIN', 'user', current.id);
 
-        return result;
+        return session;
       });
+
+      realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'], userId: result.user.id });
+
+      return result;
     },
 
     // метод обновления токенов с отзывом сессии при повторном использовании старого токена
@@ -118,6 +136,8 @@ export async function createAuthService({ repository, transaction, accessTokens,
       }
 
       const digest = hashRefreshToken(token);
+
+      let audited = false;
 
       const result = await transaction(async (transactionRepository) => {
         const user = await transactionRepository.findRefreshForUpdate(digest);
@@ -134,6 +154,7 @@ export async function createAuthService({ repository, transaction, accessTokens,
             'user',
             user.id,
           );
+          audited = true;
 
           return { error: isAccountBlocked(user) ? blocked(user) : unauthorized() };
         }
@@ -148,6 +169,7 @@ export async function createAuthService({ repository, transaction, accessTokens,
           hashRefreshToken(refreshToken),
         );
         await transactionRepository.audit(user.id, 'AUTH_REFRESHED', 'user', user.id);
+        audited = true;
 
         return {
           user: toPublicUser(user),
@@ -156,6 +178,11 @@ export async function createAuthService({ repository, transaction, accessTokens,
           expiresAt: user.expires_at,
         };
       });
+
+      if (audited) {
+        realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'] });
+      }
+
       // выбрасываем ошибку после фиксации транзакции, чтобы отзыв сессии сохранился
       if (result.error) {
         throw result.error;
@@ -192,14 +219,21 @@ export async function createAuthService({ repository, transaction, accessTokens,
     // метод выхода из аккаунта с отзывом сессии по токену обновления
     async logout(token) {
       if (isRefreshToken(token)) {
+        let loggedOut = false;
+
         await transaction(async (transactionRepository) => {
           const user = await transactionRepository.findRefreshForUpdate(hashRefreshToken(token));
 
           if (user && !user.revoked_at) {
             await transactionRepository.revokeSession(user.session_id);
             await transactionRepository.audit(user.id, 'AUTH_LOGOUT', 'user', user.id);
+            loggedOut = true;
           }
         });
+
+        if (loggedOut) {
+          realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'] });
+        }
       }
     },
   };

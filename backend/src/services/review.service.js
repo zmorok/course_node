@@ -162,6 +162,10 @@ export function createReviewService({ repository, transaction, realtime = null }
       scopes: ['reviews', 'orders'],
       orderId: result.order.id,
     });
+    realtime?.emitToAll('data.changed', {
+      scopes: ['public-reviews', 'public-profile', 'freelancers'],
+      userId: result.recipient.id,
+    });
     realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'] });
 
     return result;
@@ -208,6 +212,10 @@ export function createReviewService({ repository, transaction, realtime = null }
       realtime?.emitToUsers([result.author.id, result.recipient.id], 'data.changed', {
         scopes: ['reviews', 'orders'],
         orderId,
+      });
+      realtime?.emitToAll('data.changed', {
+        scopes: ['public-reviews', 'public-profile', 'freelancers'],
+        userId: result.recipient.id,
       });
       realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'] });
 

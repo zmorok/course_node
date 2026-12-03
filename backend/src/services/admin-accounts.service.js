@@ -82,6 +82,10 @@ export function createAdminAccountsService({
         scopes: ['admin-users', 'admin-audit'],
         userId: result.user.id,
       });
+      realtime?.emitToAll('data.changed', {
+        scopes: ['freelancers', 'public-profile'],
+        userId: result.user.id,
+      });
 
       return result;
     },
@@ -143,6 +147,10 @@ export function createAdminAccountsService({
         scopes: ['admin-users', 'admin-audit'],
         userId: id,
       });
+      realtime?.emitToAll('data.changed', {
+        scopes: ['freelancers', 'public-profile'],
+        userId: id,
+      });
 
       return result;
     },
@@ -177,6 +185,10 @@ export function createAdminAccountsService({
       });
       realtime?.emitToAdmins('data.changed', {
         scopes: ['admin-users', 'admin-audit'],
+        userId: id,
+      });
+      realtime?.emitToAll('data.changed', {
+        scopes: ['freelancers', 'public-profile'],
         userId: id,
       });
 

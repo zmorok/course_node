@@ -247,7 +247,7 @@ export function useRealtimeRefresh(scopes, callback, { match } = {}) {
       clearTimeout(timer);
       timer = setTimeout(() => {
         callbackRef.current?.(detail);
-      }, 150);
+      }, 250);
     };
 
     window.addEventListener('workify:realtime', handleRealtime);

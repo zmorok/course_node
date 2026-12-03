@@ -4,6 +4,7 @@ import { ErrorMessage } from './Ui.jsx';
 import { Icon } from './Icon.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
+import { useRealtimeRefresh } from './realtime.js';
 import { IMAGE_ACCEPT, uploadFile as upload, uploadImage } from './files.js';
 import { markFormValidity } from './formValidation.js';
 
@@ -416,6 +417,19 @@ export function PortfolioPanel({ userId, editable = false }) {
       active = false;
     };
   }, [path, editable, attempt]);
+
+  useRealtimeRefresh(
+    ['portfolio'],
+    () => {
+      Promise.all([api(path), editable ? api('/files') : Promise.resolve({ files: [] })])
+        .then(([data, library]) => {
+          setItems(data.items);
+          setAvailable(library.files);
+        })
+        .catch(() => {});
+    },
+    { match: (detail) => editable || !detail.userId || detail.userId === userId },
+  );
 
   function edit(item) {
     setDraft({ ...item, files: [...item.files] });
