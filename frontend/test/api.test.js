@@ -212,3 +212,34 @@ test('не-JSON ответ 413 и загрузка слишком большог
   );
   assert.equal(app.calls.length, 1);
 });
+
+test('потоковое подключение SSE обновляет истекший access-токен через refresh и повторяет запрос', async (context) => {
+  const app = await client(context, [
+    problem(401, 'UNAUTHENTICATED'),
+    refresh,
+    {
+      status: 200,
+      rawBody: 'event: connected\ndata: {"ok":true}\n\n',
+      contentType: 'text/event-stream',
+    },
+  ]);
+
+  const response = await app.openEventStream('/events');
+
+  assert.equal(response.status, 200);
+  assert.equal(app.calls.length, 3);
+  assert.equal(app.calls[1].url, '/api/auth/refresh');
+  assert.equal(app.calls[2].options.headers.Authorization, 'Bearer fresh-access-token');
+  assert.equal(app.events.length, 0);
+});
+
+test('потоковое подключение SSE завершает локальную сессию при 403 ACCOUNT_BLOCKED и endSession', async (context) => {
+  const app = await client(context, [problem(403, 'ACCOUNT_BLOCKED')]);
+
+  await assert.rejects(app.openEventStream('/events'), { code: 'ACCOUNT_BLOCKED' });
+  assert.equal(app.events.length, 1);
+
+  app.endSession('Аккаунт заблокирован навсегда');
+  assert.equal(app.events.length, 2);
+  assert.equal(app.events[1], 'Аккаунт заблокирован навсегда');
+});

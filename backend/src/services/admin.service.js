@@ -85,7 +85,7 @@ function validateModerationAction(action) {
   }
 }
 
-export function createAdminService({ repository, transaction }) {
+export function createAdminService({ repository, transaction, realtime = null }) {
   // выполнение операции с жалобой в транзакции с блокировкой связанных записей
   async function runComplaintOperation(actor, id, operation) {
     requireAdmin(actor);
@@ -190,7 +190,7 @@ export function createAdminService({ repository, transaction }) {
   }
 
   return {
-    ...createAdminAccountsService({ repository, transaction, dto: toUserDto }),
+    ...createAdminAccountsService({ repository, transaction, dto: toUserDto, realtime }),
     // метод получения списка пользователей по фильтрам
     async users(actor, query) {
       requireAdmin(actor);
@@ -246,7 +246,7 @@ export function createAdminService({ repository, transaction }) {
     async block(actor, id, input) {
       requireAdmin(actor);
 
-      return transaction(async (transactionRepository) => {
+      const result = await transaction(async (transactionRepository) => {
         const users = await transactionRepository.lockUsers([actor.id, id]);
 
         requireAdmin(users.find((user) => user.id === actor.id));
@@ -259,13 +259,30 @@ export function createAdminService({ repository, transaction }) {
 
         return { user: toUserDto(await transactionRepository.user(id)) };
       });
+
+      realtime?.emitSessionRevoked(id, {
+        code: 'ACCOUNT_BLOCKED',
+        message:
+          result.user.blockedUntil === null
+            ? 'Аккаунт заблокирован навсегда'
+            : 'Аккаунт временно заблокирован',
+        blockedUntil: result.user.blockedUntil ?? null,
+      });
+      realtime?.emitToAdmins('data.changed', {
+        scopes: ['admin-users', 'admin-audit'],
+        userId: id,
+      });
+
+      return result;
     },
 
     // метод снятия блокировки клиента с записью причины
     async unblock(actor, id, input) {
       requireAdmin(actor);
 
-      return transaction(async (transactionRepository) => {
+      let unblocked = false;
+
+      const result = await transaction(async (transactionRepository) => {
         const users = await transactionRepository.lockUsers([actor.id, id]);
 
         requireAdmin(users.find((user) => user.id === actor.id));
@@ -277,6 +294,7 @@ export function createAdminService({ repository, transaction }) {
         }
 
         if (target.status === 'BLOCKED') {
+          unblocked = true;
           await transactionRepository.unblock(id);
           await transactionRepository.audit(actor.id, 'USER_UNBLOCKED', 'user', id, {
             reason: input.reason,
@@ -297,6 +315,24 @@ export function createAdminService({ repository, transaction }) {
 
         return { user: toUserDto(await transactionRepository.user(id)) };
       });
+
+      if (unblocked) {
+        realtime?.emitToUser(id, 'notification.created', {
+          type: 'MODERATION_ACTION',
+          message: 'Администратор снял блокировку аккаунта',
+          href: '/me/warnings',
+        });
+        realtime?.emitToUser(id, 'data.changed', {
+          scopes: ['notifications', 'warnings', 'profile'],
+        });
+      }
+
+      realtime?.emitToAdmins('data.changed', {
+        scopes: ['admin-users', 'admin-audit'],
+        userId: id,
+      });
+
+      return result;
     },
 
     // метод получения очереди жалоб по фильтрам
@@ -407,96 +443,198 @@ export function createAdminService({ repository, transaction }) {
     },
 
     // метод принятия новой жалобы на рассмотрение текущим администратором
-    claim: (actor, id) =>
-      runComplaintOperation(actor, id, async (transactionRepository, complaint) => {
-        if (complaint.status !== 'NEW') {
-          throw conflict();
-        }
+    claim: async (actor, id) => {
+      let reporterId = null;
 
-        await transactionRepository.claim(id, actor.id);
-        await transactionRepository.audit(actor.id, 'COMPLAINT_CLAIMED', 'complaint', id, {
-          orderId: complaint.order_id,
-        });
-        await transactionRepository.notify(
-          complaint.reporter_id,
-          'COMPLAINT_IN_REVIEW',
-          'Ваша жалоба взята на рассмотрение',
-          { complaintId: id },
-        );
-
-        return { complaintId: id, status: 'IN_REVIEW' };
-      }),
-
-    // метод отклонения назначенной жалобы с обоснованием
-    reject: (actor, id, input) =>
-      runComplaintOperation(actor, id, async (transactionRepository, complaint) => {
-        if (complaint.status !== 'IN_REVIEW' || complaint.assigned_admin_id !== actor.id) {
-          throw conflict();
-        }
-
-        const actionId = await transactionRepository.action(
-          actor.id,
-          null,
-          'REJECT',
-          input.resolutionNote,
-          null,
-          id,
-        );
-
-        await transactionRepository.finish(id, 'REJECTED', input.resolutionNote);
-        await transactionRepository.audit(actor.id, 'COMPLAINT_REJECTED', 'complaint', id, {
-          actionId,
-        });
-        await transactionRepository.notify(
-          complaint.reporter_id,
-          'COMPLAINT_RESOLVED',
-          'Ваша жалоба отклонена с обоснованием',
-          { complaintId: id },
-        );
-
-        return { complaintId: id, status: 'REJECTED' };
-      }),
-
-    // метод завершения рассмотрения назначенной жалобы с применением выбранных санкций
-    resolve: (actor, id, input) =>
-      runComplaintOperation(actor, id, async (transactionRepository, complaint, users) => {
-        if (complaint.status !== 'IN_REVIEW' || complaint.assigned_admin_id !== actor.id) {
-          throw conflict();
-        }
-
-        for (const action of input.actions) {
-          if (![complaint.reporter_id, complaint.target_id].includes(action.targetId)) {
-            throw invalid('body.actions', 'Санкция допустима только стороне исходного заказа');
+      const result = await runComplaintOperation(
+        actor,
+        id,
+        async (transactionRepository, complaint) => {
+          if (complaint.status !== 'NEW') {
+            throw conflict();
           }
 
-          validateModerationAction(action);
-        }
-
-        const actionIds = [];
-
-        for (const action of input.actions) {
-          actionIds.push(
-            await applySanction(
-              transactionRepository,
-              actor.id,
-              users.find((user) => user.id === action.targetId),
-              action,
-              id,
-            ),
+          reporterId = complaint.reporter_id;
+          await transactionRepository.claim(id, actor.id);
+          await transactionRepository.audit(actor.id, 'COMPLAINT_CLAIMED', 'complaint', id, {
+            orderId: complaint.order_id,
+          });
+          await transactionRepository.notify(
+            complaint.reporter_id,
+            'COMPLAINT_IN_REVIEW',
+            'Ваша жалоба взята на рассмотрение',
+            { complaintId: id },
           );
-        }
-        await transactionRepository.finish(id, 'RESOLVED', input.resolutionNote);
-        await transactionRepository.audit(actor.id, 'COMPLAINT_RESOLVED', 'complaint', id, {
-          actionIds,
-        });
-        await transactionRepository.notify(
-          complaint.reporter_id,
-          'COMPLAINT_RESOLVED',
-          'Ваша жалоба рассмотрена. Решение сохранено',
-          { complaintId: id },
-        );
 
-        return { complaintId: id, status: 'RESOLVED' };
-      }),
+          return { complaintId: id, status: 'IN_REVIEW' };
+        },
+      );
+
+      realtime?.emitToUser(reporterId, 'notification.created', {
+        type: 'COMPLAINT_IN_REVIEW',
+        message: 'Ваша жалоба взята на рассмотрение',
+        href: `/me/complaints/${id}`,
+      });
+      realtime?.emitToUser(reporterId, 'data.changed', {
+        scopes: ['notifications', 'complaints'],
+        complaintId: id,
+      });
+      realtime?.emitToAdmins('data.changed', {
+        scopes: ['admin-complaints', 'admin-audit'],
+        complaintId: id,
+      });
+
+      return result;
+    },
+
+    // метод отклонения назначенной жалобы с обоснованием
+    reject: async (actor, id, input) => {
+      let reporterId = null;
+
+      const result = await runComplaintOperation(
+        actor,
+        id,
+        async (transactionRepository, complaint) => {
+          if (complaint.status !== 'IN_REVIEW' || complaint.assigned_admin_id !== actor.id) {
+            throw conflict();
+          }
+
+          reporterId = complaint.reporter_id;
+
+          const actionId = await transactionRepository.action(
+            actor.id,
+            null,
+            'REJECT',
+            input.resolutionNote,
+            null,
+            id,
+          );
+
+          await transactionRepository.finish(id, 'REJECTED', input.resolutionNote);
+          await transactionRepository.audit(actor.id, 'COMPLAINT_REJECTED', 'complaint', id, {
+            actionId,
+          });
+          await transactionRepository.notify(
+            complaint.reporter_id,
+            'COMPLAINT_RESOLVED',
+            'Ваша жалоба отклонена с обоснованием',
+            { complaintId: id },
+          );
+
+          return { complaintId: id, status: 'REJECTED' };
+        },
+      );
+
+      realtime?.emitToUser(reporterId, 'notification.created', {
+        type: 'COMPLAINT_RESOLVED',
+        message: 'Ваша жалоба отклонена с обоснованием',
+        href: `/me/complaints/${id}`,
+      });
+      realtime?.emitToUser(reporterId, 'data.changed', {
+        scopes: ['notifications', 'complaints'],
+        complaintId: id,
+      });
+      realtime?.emitToAdmins('data.changed', {
+        scopes: ['admin-complaints', 'admin-audit'],
+        complaintId: id,
+      });
+
+      return result;
+    },
+
+    // метод завершения рассмотрения назначенной жалобы с применением выбранных санкций
+    resolve: async (actor, id, input) => {
+      let reporterId = null;
+
+      const result = await runComplaintOperation(
+        actor,
+        id,
+        async (transactionRepository, complaint, users) => {
+          if (complaint.status !== 'IN_REVIEW' || complaint.assigned_admin_id !== actor.id) {
+            throw conflict();
+          }
+
+          reporterId = complaint.reporter_id;
+
+          for (const action of input.actions) {
+            if (![complaint.reporter_id, complaint.target_id].includes(action.targetId)) {
+              throw invalid('body.actions', 'Санкция допустима только стороне исходного заказа');
+            }
+
+            validateModerationAction(action);
+          }
+
+          const actionIds = [];
+
+          for (const action of input.actions) {
+            actionIds.push(
+              await applySanction(
+                transactionRepository,
+                actor.id,
+                users.find((user) => user.id === action.targetId),
+                action,
+                id,
+              ),
+            );
+          }
+          await transactionRepository.finish(id, 'RESOLVED', input.resolutionNote);
+          await transactionRepository.audit(actor.id, 'COMPLAINT_RESOLVED', 'complaint', id, {
+            actionIds,
+          });
+          await transactionRepository.notify(
+            complaint.reporter_id,
+            'COMPLAINT_RESOLVED',
+            'Ваша жалоба рассмотрена. Решение сохранено',
+            { complaintId: id },
+          );
+
+          return { complaintId: id, status: 'RESOLVED' };
+        },
+      );
+
+      const blockedIds = new Set();
+
+      for (const action of input.actions) {
+        if (action.type === 'WARNING') {
+          realtime?.emitToUser(action.targetId, 'notification.created', {
+            type: 'MODERATION_ACTION',
+            message: 'Вам выдано предупреждение администратора',
+            href: '/me/warnings',
+          });
+          realtime?.emitToUser(action.targetId, 'data.changed', {
+            scopes: ['notifications', 'warnings'],
+          });
+        } else {
+          blockedIds.add(action.targetId);
+          realtime?.emitSessionRevoked(action.targetId, {
+            code: 'ACCOUNT_BLOCKED',
+            message:
+              action.type === 'PERMANENT_BLOCK'
+                ? 'Аккаунт заблокирован навсегда'
+                : 'Аккаунт временно заблокирован',
+            blockedUntil: action.expiresAt ?? null,
+          });
+        }
+      }
+
+      if (reporterId && !blockedIds.has(reporterId)) {
+        realtime?.emitToUser(reporterId, 'notification.created', {
+          type: 'COMPLAINT_RESOLVED',
+          message: 'Ваша жалоба рассмотрена. Решение сохранено',
+          href: `/me/complaints/${id}`,
+        });
+        realtime?.emitToUser(reporterId, 'data.changed', {
+          scopes: ['notifications', 'complaints'],
+          complaintId: id,
+        });
+      }
+
+      realtime?.emitToAdmins('data.changed', {
+        scopes: ['admin-complaints', 'admin-users', 'admin-audit'],
+        complaintId: id,
+      });
+
+      return result;
+    },
   };
 }

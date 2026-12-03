@@ -4,6 +4,7 @@ import { uiMessage, t, locale, formatByn } from './i18n.js';
 import { ErrorMessage } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
+import { useRealtimeRefresh } from './realtime.js';
 import { Agreement } from './ProposalPages.jsx';
 import { Icon } from './Icon.jsx';
 
@@ -575,6 +576,19 @@ export function InvitationList({ path, compact = false, titleMode = 'project', r
       active = false;
     };
   }, [path, status, page, attempt, revision]);
+
+  useRealtimeRefresh(['invitations'], () => {
+    const params = new URLSearchParams(path.split('?')[1] ?? '');
+
+    if (status) {
+      params.set('status', status);
+    }
+
+    params.set('page', page);
+    api(`${path.split('?')[0]}?${params}`)
+      .then((result) => setData(result))
+      .catch(() => {});
+  });
 
   return (
     <div className="proposal-list">

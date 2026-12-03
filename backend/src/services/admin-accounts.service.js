@@ -4,7 +4,12 @@ import { hashPassword } from '../utils/password.js';
 
 const missing = () => new AppError(404, 'USER_NOT_FOUND', 'Пользователь не найден');
 
-export function createAdminAccountsService({ repository, transaction, dto: toUserDto }) {
+export function createAdminAccountsService({
+  repository,
+  transaction,
+  dto: toUserDto,
+  realtime = null,
+}) {
   // выполнение операции с аккаунтом в транзакции с повторной проверкой прав
   async function runAccountOperation(actor, id, operation) {
     requireAdmin(actor);
@@ -59,8 +64,8 @@ export function createAdminAccountsService({ repository, transaction, dto: toUse
 
   return {
     // метод создания аккаунта администратором с хешированием пароля
-    createUser: (actor, input) =>
-      runAccountOperation(actor, null, async (transactionRepository) => {
+    createUser: async (actor, input) => {
+      const result = await runAccountOperation(actor, null, async (transactionRepository) => {
         const id = await transactionRepository.insertAccount(
           input,
           await hashPassword(input.password),
@@ -71,11 +76,21 @@ export function createAdminAccountsService({ repository, transaction, dto: toUse
         });
 
         return { user: toUserDto(await transactionRepository.user(id)) };
-      }),
+      });
+
+      realtime?.emitToAdmins('data.changed', {
+        scopes: ['admin-users', 'admin-audit'],
+        userId: result.user.id,
+      });
+
+      return result;
+    },
 
     // метод изменения аккаунта с отзывом сессий при смене важных данных
-    updateUser: (actor, id, input) =>
-      runAccountOperation(actor, id, async (transactionRepository, target) => {
+    updateUser: async (actor, id, input) => {
+      let revoked = false;
+
+      const result = await runAccountOperation(actor, id, async (transactionRepository, target) => {
         if (input.role) {
           await canChangeRole(transactionRepository, target, input.role);
         }
@@ -95,6 +110,7 @@ export function createAdminAccountsService({ repository, transaction, dto: toUse
           (patch.email && patch.email.toLowerCase() !== target.email.toLowerCase())
         ) {
           await transactionRepository.revokeSessions(id);
+          revoked = true;
         }
 
         const after = toUserDto(await transactionRepository.user(id));
@@ -112,11 +128,28 @@ export function createAdminAccountsService({ repository, transaction, dto: toUse
         );
 
         return { user: after };
-      }),
+      });
+
+      if (revoked) {
+        realtime?.emitSessionRevoked(id, {
+          code: 'SESSION_REVOKED',
+          message: 'Данные аккаунта изменены администратором. Войдите снова',
+        });
+      } else {
+        realtime?.emitToUser(id, 'data.changed', { scopes: ['profile'] });
+      }
+
+      realtime?.emitToAdmins('data.changed', {
+        scopes: ['admin-users', 'admin-audit'],
+        userId: id,
+      });
+
+      return result;
+    },
 
     // метод удаления аккаунта с защитой последнего администратора и активных связей
-    deleteUser: (actor, id, input) =>
-      runAccountOperation(actor, id, async (transactionRepository, target) => {
+    deleteUser: async (actor, id, input) => {
+      const result = await runAccountOperation(actor, id, async (transactionRepository, target) => {
         if (target.role === 'ADMIN' && (await transactionRepository.activeAdmins()) <= 1) {
           throw new AppError(409, 'LAST_ADMIN', 'Нельзя удалить последнего администратора');
         }
@@ -136,6 +169,18 @@ export function createAdminAccountsService({ repository, transaction, dto: toUse
         });
 
         return { removed: true };
-      }),
+      });
+
+      realtime?.emitSessionRevoked(id, {
+        code: 'ACCOUNT_DELETED',
+        message: 'Аккаунт удален администратором',
+      });
+      realtime?.emitToAdmins('data.changed', {
+        scopes: ['admin-users', 'admin-audit'],
+        userId: id,
+      });
+
+      return result;
+    },
   };
 }

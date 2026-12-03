@@ -1458,4 +1458,11 @@ Object.assign(english, {
   'Открыть отклики ↗': 'Open proposals ↗',
   'Открыть предупреждения ↗': 'Open warnings ↗',
   'Открыть событие ↗': 'Open event ↗',
+  'Новые уведомления': 'New notifications',
+  'Закрыть уведомление': 'Dismiss notification',
+  '{0}. {1}': '{0}. {1}',
+  'Аккаунт удален администратором': 'Account has been deleted by an administrator',
+  'Данные аккаунта изменены администратором. Войдите снова':
+    'Account details were changed by an administrator. Sign in again',
+  'Сессия завершена. Войдите снова': 'Session ended. Sign in again',
 });

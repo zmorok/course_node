@@ -80,6 +80,7 @@ export function createOrderWorkService({
   orders: orderRepository,
   transaction,
   fileService,
+  realtime = null,
 }) {
   // получение заказа с проверкой права участника на чтение
   async function getReadableOrder(actor, id) {
@@ -106,10 +107,20 @@ export function createOrderWorkService({
       throw missing();
     }
 
+    const queuedNotifications = [];
+
     try {
       const result = await transaction(
         async (transactionRepository, transactionOrderRepository, fileRepository) => {
-          const users = await transactionRepository.lockUsers([
+          const trackedRepository = {
+            ...transactionRepository,
+            async notify(recipientId, type, order, message, metadata) {
+              await transactionRepository.notify(recipientId, type, order, message, metadata);
+              queuedNotifications.push({ recipientId, type, message, orderId: order.id });
+            },
+          };
+
+          const users = await trackedRepository.lockUsers([
             context.customer_id,
             context.freelancer_id,
           ]);
@@ -118,9 +129,9 @@ export function createOrderWorkService({
 
           requireFileActor(current);
 
-          const project = await transactionRepository.lockProject(context.project_id);
+          const project = await trackedRepository.lockProject(context.project_id);
 
-          if (!project || !(await transactionRepository.lockOrder(id))) {
+          if (!project || !(await trackedRepository.lockOrder(id))) {
             throw missing();
           }
 
@@ -138,7 +149,7 @@ export function createOrderWorkService({
           requireOrderAction(current, row, 'read');
 
           return operation(
-            transactionRepository,
+            trackedRepository,
             transactionOrderRepository,
             fileRepository,
             current,
@@ -151,6 +162,20 @@ export function createOrderWorkService({
       if (result?.error) {
         throw result.error;
       }
+
+      for (const item of queuedNotifications) {
+        realtime?.emitToUser(item.recipientId, 'notification.created', {
+          type: item.type,
+          message: item.message,
+          href: `/orders/${item.orderId}`,
+        });
+      }
+
+      realtime?.emitToUsers([context.customer_id, context.freelancer_id], 'data.changed', {
+        scopes: ['notifications', 'orders'],
+        orderId: id,
+      });
+      realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'] });
 
       return result;
     } catch (error) {

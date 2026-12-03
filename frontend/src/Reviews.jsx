@@ -5,6 +5,7 @@ import { Icon } from './Icon.jsx';
 import { Pagination as CommonPagination, ErrorMessage } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
+import { useRealtimeRefresh } from './realtime.js';
 import { ImageAttachments } from './ImageAttachments.jsx';
 import { FileLink } from './PortfolioPanel.jsx';
 
@@ -188,6 +189,16 @@ export function OrderReviews({ order }) {
       active = false;
     };
   }, [path, order.status, attempt]);
+
+  useRealtimeRefresh(
+    ['reviews', 'orders'],
+    () => {
+      api(path)
+        .then((value) => setData(value))
+        .catch(() => {});
+    },
+    { match: (detail) => !detail.orderId || detail.orderId === order.id },
+  );
 
   async function refresh() {
     setBusy(true);
@@ -596,6 +607,12 @@ export function MyReviewsPage({ user }) {
       active = false;
     };
   }, [query, user.id, user.role, attempt]);
+
+  useRealtimeRefresh(user.role === 'CLIENT' ? ['reviews'] : [], () => {
+    api(`/me/reviews${query}`)
+      .then((value) => setData(value))
+      .catch(() => {});
+  });
 
   if (user.role !== 'CLIENT') {
     return (

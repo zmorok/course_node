@@ -31,7 +31,7 @@ function toReviewDto(row, isPublic = false) {
   };
 }
 
-export function createReviewService({ repository, transaction }) {
+export function createReviewService({ repository, transaction, realtime = null }) {
   // замена изображений отзыва с проверкой владельца и очисткой старых вложений
   async function replaceReviewAttachments(transactionRepository, actor, id, ids = []) {
     const before = (await transactionRepository.find(id)).files ?? [];
@@ -121,38 +121,50 @@ export function createReviewService({ repository, transaction }) {
       throw missingReview();
     }
 
-    return runReviewOperation(actor, context, async (transactionRepository, order) => {
-      const row = await transactionRepository.lockOwn(order.id, actor.id);
+    const result = await runReviewOperation(
+      actor,
+      context,
+      async (transactionRepository, order) => {
+        const row = await transactionRepository.lockOwn(order.id, actor.id);
 
-      if (!row || row.id !== id) {
-        throw missingReview();
-      }
+        if (!row || row.id !== id) {
+          throw missingReview();
+        }
 
-      if (kind === 'update') {
-        await replaceReviewAttachments(transactionRepository, actor, id, input.fileIds);
-        await transactionRepository.update(id, input);
-        await transactionRepository.audit(actor.id, 'REVIEW_UPDATED', 'review', id, {
-          orderId: order.id,
-          rating: input.rating,
-        });
-      }
+        if (kind === 'update') {
+          await replaceReviewAttachments(transactionRepository, actor, id, input.fileIds);
+          await transactionRepository.update(id, input);
+          await transactionRepository.audit(actor.id, 'REVIEW_UPDATED', 'review', id, {
+            orderId: order.id,
+            rating: input.rating,
+          });
+        }
 
-      if (kind === 'hide' && !row.deleted_at) {
-        await transactionRepository.hide(id);
-        await transactionRepository.audit(actor.id, 'REVIEW_HIDDEN', 'review', id, {
-          orderId: order.id,
-        });
-      }
+        if (kind === 'hide' && !row.deleted_at) {
+          await transactionRepository.hide(id);
+          await transactionRepository.audit(actor.id, 'REVIEW_HIDDEN', 'review', id, {
+            orderId: order.id,
+          });
+        }
 
-      if (kind === 'restore' && row.deleted_at) {
-        await transactionRepository.restore(id);
-        await transactionRepository.audit(actor.id, 'REVIEW_RESTORED', 'review', id, {
-          orderId: order.id,
-        });
-      }
+        if (kind === 'restore' && row.deleted_at) {
+          await transactionRepository.restore(id);
+          await transactionRepository.audit(actor.id, 'REVIEW_RESTORED', 'review', id, {
+            orderId: order.id,
+          });
+        }
 
-      return toReviewDto(await transactionRepository.find(id));
+        return toReviewDto(await transactionRepository.find(id));
+      },
+    );
+
+    realtime?.emitToUsers([result.author.id, result.recipient.id], 'data.changed', {
+      scopes: ['reviews', 'orders'],
+      orderId: result.order.id,
     });
+    realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'] });
+
+    return result;
   }
 
   return {
@@ -166,28 +178,40 @@ export function createReviewService({ repository, transaction }) {
         throw missingOrder();
       }
 
-      return runReviewOperation(actor, context, async (transactionRepository, order) => {
-        if (await transactionRepository.lockOwn(order.id, actor.id)) {
-          throw new AppError(
-            409,
-            'REVIEW_ALREADY_EXISTS',
-            'Ваш отзыв по этому заказу уже существует. Измените или восстановите его',
-          );
-        }
+      const result = await runReviewOperation(
+        actor,
+        context,
+        async (transactionRepository, order) => {
+          if (await transactionRepository.lockOwn(order.id, actor.id)) {
+            throw new AppError(
+              409,
+              'REVIEW_ALREADY_EXISTS',
+              'Ваш отзыв по этому заказу уже существует. Измените или восстановите его',
+            );
+          }
 
-        const recipientId =
-          actor.id === order.customer_id ? order.freelancer_id : order.customer_id;
-        const id = await transactionRepository.create(order, actor.id, recipientId, input);
+          const recipientId =
+            actor.id === order.customer_id ? order.freelancer_id : order.customer_id;
+          const id = await transactionRepository.create(order, actor.id, recipientId, input);
 
-        await replaceReviewAttachments(transactionRepository, actor, id, input.fileIds);
-        await transactionRepository.audit(actor.id, 'REVIEW_CREATED', 'review', id, {
-          orderId,
-          recipientId,
-          rating: input.rating,
-        });
+          await replaceReviewAttachments(transactionRepository, actor, id, input.fileIds);
+          await transactionRepository.audit(actor.id, 'REVIEW_CREATED', 'review', id, {
+            orderId,
+            recipientId,
+            rating: input.rating,
+          });
 
-        return toReviewDto(await transactionRepository.find(id));
+          return toReviewDto(await transactionRepository.find(id));
+        },
+      );
+
+      realtime?.emitToUsers([result.author.id, result.recipient.id], 'data.changed', {
+        scopes: ['reviews', 'orders'],
+        orderId,
       });
+      realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'] });
+
+      return result;
     },
 
     // метод получения отзывов по заказу и возможности оставить свой отзыв

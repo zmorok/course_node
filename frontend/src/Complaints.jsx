@@ -6,6 +6,7 @@ import { StatusBadge } from './Ui.jsx';
 import { Pagination, ErrorMessage } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
+import { useRealtimeRefresh } from './realtime.js';
 import { FileLink } from './PortfolioPanel.jsx';
 import { uploadFile } from './files.js';
 
@@ -336,6 +337,18 @@ export function OrderComplaint({ order }) {
     };
   }, [path, order.status, attempt]);
 
+  useRealtimeRefresh(['complaints', 'orders'], () => {
+    api(path)
+      .then((value) => {
+        setData(value);
+
+        if (value.complaint) {
+          setDraft(null);
+        }
+      })
+      .catch(() => {});
+  });
+
   async function open() {
     setDraft({ reason: '', description: '', files: [] });
     setError(null);
@@ -595,6 +608,16 @@ export function ComplaintsPage({ user, complaintId }) {
     };
   }, [complaintId, query, user.id, user.role, attempt]);
 
+  useRealtimeRefresh(user.role === 'CLIENT' ? ['complaints'] : [], () => {
+    api(
+      complaintId
+        ? `/me/complaints/${encodeURIComponent(complaintId)}${query}`
+        : `/me/complaints${query}`,
+    )
+      .then((value) => setData(value))
+      .catch(() => {});
+  });
+
   if (user.role !== 'CLIENT') {
     return (
       <section className="profile-card">
@@ -775,6 +798,12 @@ export function WarningsPage({ user }) {
       active = false;
     };
   }, [query, user.id, user.role, attempt]);
+
+  useRealtimeRefresh(user.role === 'CLIENT' ? ['warnings'] : [], () => {
+    api(`/me/warnings${query}`)
+      .then((value) => setData(value))
+      .catch(() => {});
+  });
 
   if (user.role !== 'CLIENT') {
     return (

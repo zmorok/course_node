@@ -45,6 +45,7 @@ import { createPortfolioService } from './services/portfolio.service.js';
 import { createProfileService } from './services/profile.service.js';
 import { createProjectService } from './services/project.service.js';
 import { createProposalService } from './services/proposal.service.js';
+import { createRealtimeService } from './services/realtime.service.js';
 import { createReviewService } from './services/review.service.js';
 import { createWarningService } from './services/warning.service.js';
 
@@ -54,6 +55,7 @@ import { createAccessTokens } from './utils/tokens.js';
 
 let pool;
 let prisma;
+let realtimeService;
 
 try {
   const config = loadConfig();
@@ -65,6 +67,9 @@ try {
   // сервис проверки состояния: доступность базы данных и хранилища
   const healthRepository = createHealthRepository(prisma);
   const healthService = createHealthService({ healthRepository, uploadDir: config.uploadDir });
+
+  // сервис потоковых уведомлений и событий (SSE)
+  realtimeService = createRealtimeService();
 
   // сервис авторизации: регистрация, вход, токены и сессии
   const authService = await createAuthService({
@@ -119,6 +124,7 @@ try {
   const proposalService = createProposalService({
     repository: createProposalRepository(prisma),
     assignmentService: createAssignmentService(),
+    realtime: realtimeService,
     transaction: (operation) =>
       withTransaction(prisma, (client) =>
         operation(createProposalRepository(client), createAssignmentRepository(client)),
@@ -134,6 +140,7 @@ try {
   const invitationService = createInvitationService({
     repository: createInvitationRepository(prisma),
     assignmentService: createAssignmentService(),
+    realtime: realtimeService,
     transaction: (operation) =>
       withTransaction(prisma, (client) =>
         operation(
@@ -152,6 +159,7 @@ try {
     repository: createOrderWorkRepository(prisma),
     orders: createOrderRepository(prisma),
     fileService,
+    realtime: realtimeService,
     transaction: (operation) =>
       withTransaction(prisma, (client) =>
         operation(
@@ -165,6 +173,7 @@ try {
   // сервис отзывов: оценки, редактирование и публичные рейтинги
   const reviewService = createReviewService({
     repository: createReviewRepository(prisma),
+    realtime: realtimeService,
     transaction: (operation) =>
       withTransaction(prisma, (client) => operation(createReviewRepository(client))),
   });
@@ -173,6 +182,7 @@ try {
   const complaintService = createComplaintService({
     repository: createComplaintRepository(prisma),
     fileService,
+    realtime: realtimeService,
     transaction: (operation) =>
       withTransaction(prisma, (client) =>
         operation(createComplaintRepository(client), createFileRepository(client)),
@@ -182,6 +192,7 @@ try {
   // сервис предупреждений: выдача и отметка о прочтении
   const warningService = createWarningService({
     repository: createWarningRepository(prisma),
+    realtime: realtimeService,
     transaction: (operation) =>
       withTransaction(prisma, (client) => operation(createWarningRepository(client))),
   });
@@ -189,6 +200,7 @@ try {
   // сервис администрирования: пользователи, жалобы, санкции и блокировки
   const adminService = createAdminService({
     repository: createAdminRepository(prisma),
+    realtime: realtimeService,
     transaction: (operation) =>
       withTransaction(prisma, (client) => operation(createAdminRepository(client))),
   });
@@ -196,6 +208,7 @@ try {
   // сервис уведомлений: список, счетчик непрочитанных и отметки о прочтении
   const notificationService = createNotificationService({
     repository: createNotificationRepository(prisma),
+    realtime: realtimeService,
   });
 
   // сервис аудита: журнал событий, фильтры, импорт и экспорт
@@ -225,6 +238,7 @@ try {
     adminService,
     auditService,
     notificationService,
+    realtimeService,
   });
 
   const app = createApp({
@@ -250,6 +264,7 @@ try {
 
     shuttingDown = true;
     clearInterval(cleanupTimer);
+    realtimeService?.closeAll();
 
     const timeout = setTimeout(() => process.exit(1), 10000).unref();
 

@@ -3,17 +3,30 @@ import { t, locale, errorText } from './i18n.js';
 let accessToken;
 let refreshPromise;
 const channel =
-  typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('workify-auth') : null;
+  typeof window !== 'undefined' && typeof BroadcastChannel !== 'undefined'
+    ? new BroadcastChannel('workify-auth')
+    : null;
 
 function forgetSession(message) {
   accessToken = undefined;
   window.dispatchEvent(new CustomEvent('workify:session-ended', { detail: message }));
 }
 
+export function endSession(message) {
+  forgetSession(message);
+  channel?.postMessage(
+    message
+      ? { type: 'logout', message: typeof message === 'string' ? message : t(message) }
+      : 'logout',
+  );
+}
+
 if (channel) {
   channel.onmessage = (event) => {
     if (event.data === 'logout') {
       forgetSession();
+    } else if (event.data?.type === 'logout') {
+      forgetSession(event.data.message);
     }
   };
 }
@@ -150,4 +163,55 @@ export async function api(path, options) {
 
     throw error;
   }
+}
+
+export async function openEventStream(path, { signal } = {}) {
+  const connect = async () => {
+    try {
+      return await fetch(`/api${path}`, {
+        method: 'GET',
+        credentials: 'same-origin',
+        signal,
+        headers: {
+          Accept: 'text/event-stream',
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        },
+      });
+    } catch (error) {
+      if (error?.name === 'AbortError') {
+        throw error;
+      }
+
+      throw new ApiError(0);
+    }
+  };
+
+  let response = await connect();
+
+  if (response.status === 401) {
+    try {
+      await restoreSession();
+    } catch (refreshError) {
+      if ([401, 403].includes(refreshError.status)) {
+        forgetSession(refreshError.message);
+      }
+
+      throw refreshError;
+    }
+
+    response = await connect();
+  }
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    const error = new ApiError(response.status, data);
+
+    if (response.status === 401 || error.code === 'ACCOUNT_BLOCKED') {
+      forgetSession(error.message);
+    }
+
+    throw error;
+  }
+
+  return response;
 }

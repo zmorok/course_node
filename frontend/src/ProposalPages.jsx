@@ -3,6 +3,7 @@ import { uiMessage, t, locale, formatByn } from './i18n.js';
 import { ErrorMessage } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
+import { useRealtimeRefresh } from './realtime.js';
 import { FileLink } from './PortfolioPanel.jsx';
 import { Icon } from './Icon.jsx';
 
@@ -369,6 +370,20 @@ function ProposalList({
     };
   }, [path, status, page, attempt, revision]);
 
+  useRealtimeRefresh(['proposals'], () => {
+    const params = new URLSearchParams(path.includes('?') ? path.split('?')[1] : '');
+
+    params.set('page', page);
+
+    if (status) {
+      params.set('status', status);
+    }
+
+    api(`${path.split('?')[0]}?${params}`)
+      .then((result) => setData(result))
+      .catch(() => {});
+  });
+
   function changed(proposal) {
     setCompleted(proposal);
     setAttempt((value) => value + 1);
@@ -524,6 +539,19 @@ export function ProjectProposals({ project, user, onProjectChange }) {
       active = false;
     };
   }, [project.id, user?.id, eligible, attempt]);
+
+  useRealtimeRefresh(
+    eligible ? ['proposals', 'projects'] : [],
+    () => {
+      api(`/me/proposals?projectId=${project.id}&status=PENDING&pageSize=1`)
+        .then((result) => {
+          setPending(result.items[0] ?? null);
+          setChecked(true);
+        })
+        .catch(() => {});
+    },
+    { match: (detail) => !detail.projectId || detail.projectId === project.id },
+  );
 
   if (project.isOwn && user?.role === 'CLIENT') {
     return (

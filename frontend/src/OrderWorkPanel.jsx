@@ -4,6 +4,7 @@ import { Icon } from './Icon.jsx';
 import { Pagination as CommonPagination, ErrorMessage } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
+import { useRealtimeRefresh } from './realtime.js';
 import { uploadFile } from './files.js';
 import { FileLink } from './PortfolioPanel.jsx';
 
@@ -79,7 +80,9 @@ export function OrderWorkPanel({
   useEffect(() => {
     let mounted = true;
 
-    setLoading(true);
+    if (!submissions || !deadlines) {
+      setLoading(true);
+    }
     setLoadError(null);
     Promise.all([
       api(`${path}/submissions?page=${submissionPage}`),
@@ -106,6 +109,22 @@ export function OrderWorkPanel({
       mounted = false;
     };
   }, [path, order.updatedAt, submissionPage, deadlinePage, attempt, refreshRevision]);
+
+  useRealtimeRefresh(
+    ['orders'],
+    () => {
+      Promise.all([
+        api(`${path}/submissions?page=${submissionPage}`),
+        api(`${path}/deadline-requests?page=${deadlinePage}`),
+      ])
+        .then(([versions, requests]) => {
+          setSubmissions(versions);
+          setDeadlines(requests);
+        })
+        .catch(() => {});
+    },
+    { match: (detail) => !detail.orderId || detail.orderId === order.id },
+  );
   const submissionVisible = Boolean(
     draft && order.permissions.submit && (!activeTab || activeTab === 'results'),
   );

@@ -14,6 +14,7 @@ import { createPortfolioRouter } from './portfolio.routes.js';
 import { createProfileRouter } from './profile.routes.js';
 import { createProjectRouter } from './project.routes.js';
 import { createProposalRouter } from './proposal.routes.js';
+import { createRealtimeRouter } from './realtime.routes.js';
 import { createReviewRouter } from './review.routes.js';
 import { createWarningRouter } from './warning.routes.js';
 
@@ -36,6 +37,7 @@ export function createApiRouter({
   adminService,
   auditService,
   notificationService,
+  realtimeService,
 }) {
   const router = Router();
 
@@ -99,6 +101,10 @@ export function createApiRouter({
 
   if (notificationService) {
     router.use(createNotificationRouter(notificationService, authService));
+  }
+
+  if (realtimeService && authService) {
+    router.use(createRealtimeRouter(realtimeService, authService));
   }
 
   return router;

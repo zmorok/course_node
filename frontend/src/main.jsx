@@ -8,7 +8,7 @@ import {
   HeaderUserAvatar,
   fullUserName,
 } from './SiteNavigation.jsx';
-import { NotificationsPage, NotificationLink } from './Notifications.jsx';
+import { NotificationsPage, NotificationLink, RealtimeToasts } from './Notifications.jsx';
 import { navigate, isAppUrl } from './navigation.js';
 import { Icon } from './Icon.jsx';
 import { ScrollToTop } from './Ui.jsx';
@@ -18,6 +18,7 @@ import { createRoot } from 'react-dom/client';
 import './styles.css';
 import { AuthPanel, AccountPanel } from './AuthPanel.jsx';
 import { authenticate, restoreSession, logout } from './api.js';
+import { startRealtime } from './realtime.js';
 
 const lazyPage = (load, name) => lazy(() => load().then((module) => ({ default: module[name] })));
 const ProfilePage = lazyPage(() => import('./ProfilePage.jsx'), 'ProfilePage');
@@ -100,6 +101,14 @@ function App() {
       window.removeEventListener('workify:session-ended', handleSessionEnded);
     };
   }, []);
+
+  useEffect(() => {
+    if (!user?.id) {
+      return undefined;
+    }
+
+    return startRealtime();
+  }, [user?.id]);
 
   const publicMatch = /^\/users\/([^/]+)\/?$/.exec(location.pathname);
   const ownProfile = /^\/me\/profile\/?$/.test(location.pathname);
@@ -421,6 +430,7 @@ function App() {
         <span>Workify</span>
         <span>{t('Для работы, у которой есть результат.')}</span>
       </footer>
+      {user && user.role !== 'ADMIN' && <RealtimeToasts />}
       <ScrollToTop />
     </div>
   );

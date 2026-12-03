@@ -5,6 +5,7 @@ import { Icon } from './Icon.jsx';
 import { Pagination, ErrorMessage, StatusBadge } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
+import { useRealtimeRefresh } from './realtime.js';
 import { FileLink } from './PortfolioPanel.jsx';
 import { OrderWorkPanel } from './OrderWorkPanel.jsx';
 import { OrderHistoryPanel } from './OrderHistoryPanel.jsx';
@@ -160,6 +161,12 @@ export function OrderListPage({ user }) {
       mounted = false;
     };
   }, [query, user.id, user.role, attempt]);
+
+  useRealtimeRefresh(user.role === 'CLIENT' ? ['orders'] : [], () => {
+    api(`/me/orders${query}`)
+      .then((result) => setData(result))
+      .catch(() => {});
+  });
 
   if (user.role !== 'CLIENT') {
     return <ClientOnly />;
@@ -385,6 +392,16 @@ export function OrderDetailsPage({ orderId, user }) {
       mounted = false;
     };
   }, [orderId, user.id, user.role, attempt]);
+
+  useRealtimeRefresh(
+    user.role === 'CLIENT' ? ['orders'] : [],
+    () => {
+      api(`/orders/${encodeURIComponent(orderId)}`)
+        .then((result) => setOrder(result.order))
+        .catch(() => {});
+    },
+    { match: (detail) => !detail.orderId || detail.orderId === orderId },
+  );
 
   if (user.role !== 'CLIENT') {
     return <ClientOnly />;

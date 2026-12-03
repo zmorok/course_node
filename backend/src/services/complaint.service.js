@@ -23,7 +23,7 @@ const toComplaintDto = (row) => ({
   files: row.files.map(fileDto),
 });
 
-export function createComplaintService({ repository, transaction, fileService }) {
+export function createComplaintService({ repository, transaction, fileService, realtime = null }) {
   // изменение или удаление собственной жалобы до начала ее рассмотрения
   async function changeOwnComplaint(actor, id, input) {
     requireFileActor(actor);
@@ -94,6 +94,12 @@ export function createComplaintService({ repository, transaction, fileService })
 
     await fileService.drainDeletes();
 
+    realtime?.emitToAdmins('data.changed', {
+      scopes: ['admin-complaints', 'admin-audit'],
+      complaintId: id,
+    });
+    realtime?.emitToUser(actor.id, 'data.changed', { scopes: ['complaints'], complaintId: id });
+
     return result;
   }
 
@@ -134,7 +140,7 @@ export function createComplaintService({ repository, transaction, fileService })
       }
 
       try {
-        return await transaction(async (transactionRepository, fileRepository) => {
+        const created = await transaction(async (transactionRepository, fileRepository) => {
           const users = await transactionRepository.lockUsers([
             context.customer_id,
             context.freelancer_id,
@@ -186,6 +192,17 @@ export function createComplaintService({ repository, transaction, fileService })
 
           return toComplaintDto(await transactionRepository.own(complaintId, actor.id));
         });
+
+        realtime?.emitToAdmins('data.changed', {
+          scopes: ['admin-complaints', 'admin-audit'],
+          complaintId: created.id,
+        });
+        realtime?.emitToUser(actor.id, 'data.changed', {
+          scopes: ['complaints'],
+          complaintId: created.id,
+        });
+
+        return created;
       } catch (error) {
         if (error.code === '23505') {
           throw duplicate();

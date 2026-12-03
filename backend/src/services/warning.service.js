@@ -2,7 +2,7 @@ import { AppError, ValidationError } from '../utils/app-error.js';
 import { requireFileActor } from './file.service.js';
 import { requireAdmin } from './admin-policy.js';
 
-export function createWarningService({ repository, transaction }) {
+export function createWarningService({ repository, transaction, realtime = null }) {
   return {
     // метод получения предупреждений и блокировок текущего клиента по фильтрам
     async list(actor, query) {
@@ -32,7 +32,7 @@ export function createWarningService({ repository, transaction }) {
     async issue(actor, targetId, input) {
       requireAdmin(actor);
 
-      return transaction(async (transactionRepository) => {
+      const result = await transaction(async (transactionRepository) => {
         const users = await transactionRepository.lockUsers([actor.id, targetId]);
 
         requireAdmin(users.find((user) => user.id === actor.id));
@@ -49,19 +49,32 @@ export function createWarningService({ repository, transaction }) {
           ]);
         }
 
-        const result = await transactionRepository.create(actor.id, targetId, input);
+        const created = await transactionRepository.create(actor.id, targetId, input);
 
         await transactionRepository.audit(
           actor.id,
           'WARNING_ISSUED',
           'moderation_action',
-          result.actionId,
-          { targetId, warningId: result.id },
+          created.actionId,
+          { targetId, warningId: created.id },
         );
-        await transactionRepository.notify(targetId, result.actionId);
+        await transactionRepository.notify(targetId, created.actionId);
 
-        return result;
+        return created;
       });
+
+      realtime?.emitToUser(targetId, 'notification.created', {
+        type: 'MODERATION_ACTION',
+        message: 'Вам выдано предупреждение администратора',
+        href: '/me/warnings',
+      });
+      realtime?.emitToUser(targetId, 'data.changed', { scopes: ['notifications', 'warnings'] });
+      realtime?.emitToAdmins('data.changed', {
+        scopes: ['admin-users', 'admin-audit'],
+        userId: targetId,
+      });
+
+      return result;
     },
   };
 }

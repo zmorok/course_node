@@ -4,6 +4,7 @@ import { t, locale } from './i18n.js';
 import { Icon } from './Icon.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
+import { useRealtimeRefresh } from './realtime.js';
 
 export function ErrorMessage({ error }) {
   if (!error) {
@@ -86,6 +87,26 @@ export function listPage(page) {
   navigate(`${getLocation().pathname}?${next}`);
 }
 
+function remoteScopes(path) {
+  if (path.startsWith('/me/notifications')) {
+    return ['notifications'];
+  }
+
+  if (path.startsWith('/admin/users')) {
+    return ['admin-users'];
+  }
+
+  if (path.startsWith('/admin/complaints')) {
+    return ['admin-complaints'];
+  }
+
+  if (path.startsWith('/admin/audit')) {
+    return ['admin-audit'];
+  }
+
+  return [];
+}
+
 export function useRemote(path) {
   const [entry, setEntry] = useState({ path, data: null, error: null, loading: true });
 
@@ -110,16 +131,23 @@ export function useRemote(path) {
     };
   }, [path]);
 
-  async function reload() {
+  async function reload({ silent = false } = {}) {
     try {
       const data = await api(path);
 
       setEntry({ path, data, error: null, loading: false });
     } catch (error) {
-      setEntry({ path, data: null, error, loading: false });
+      if (!silent) {
+        setEntry({ path, data: null, error, loading: false });
+      }
+
       throw error;
     }
   }
+
+  useRealtimeRefresh(remoteScopes(path), () => {
+    reload({ silent: true }).catch(() => {});
+  });
 
   const currentEntry = entry.path === path ? entry : { data: null, error: null, loading: true };
 

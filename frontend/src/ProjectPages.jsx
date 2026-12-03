@@ -4,6 +4,7 @@ import { uiMessage, t, locale, formatByn } from './i18n.js';
 import { Pagination, ErrorMessage, StatusBadge } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
+import { useRealtimeRefresh } from './realtime.js';
 import { uploadFile } from './files.js';
 import { FileLink } from './PortfolioPanel.jsx';
 import { ProjectProposals } from './ProposalPages.jsx';
@@ -143,6 +144,15 @@ export function ProjectListPage({ user, mine = false }) {
       active = false;
     };
   }, [path, query, user?.id, user?.role, mine, attempt]);
+
+  useRealtimeRefresh(
+    mine && user?.role !== 'CLIENT' ? [] : mine ? ['projects', 'orders'] : ['projects'],
+    () => {
+      api(`${path}${query}`)
+        .then((result) => setData(result))
+        .catch(() => {});
+    },
+  );
 
   if (mine && user?.role !== 'CLIENT') {
     return <AccessDenied />;
@@ -406,6 +416,16 @@ export function ProjectDetailsPage({ projectId, user }) {
       active = false;
     };
   }, [projectId, user?.id, attempt]);
+
+  useRealtimeRefresh(
+    ['projects', 'proposals', 'invitations', 'orders'],
+    () => {
+      api(`/projects/${encodeURIComponent(projectId)}`)
+        .then((data) => setProject(data.project))
+        .catch(() => {});
+    },
+    { match: (detail) => !detail.projectId || detail.projectId === projectId },
+  );
 
   async function command(kind) {
     setBusy(true);

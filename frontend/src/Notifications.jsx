@@ -1,10 +1,108 @@
 import { getLocation } from './navigation.js';
-import { Link } from './Navigation.jsx';
+import { Link, useLocation } from './Navigation.jsx';
 import { uiMessage, t, locale, notificationHeading, notificationDetail } from './i18n.js';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
 import { useRemote, RemoteState, ErrorMessage, Pages, listPage } from './Ui.jsx';
 import { Icon } from './Icon.jsx';
+
+export function RealtimeToasts() {
+  const { pathname } = useLocation();
+  const [items, setItems] = useState([]);
+
+  useEffect(() => {
+    const timers = new Map();
+
+    const remove = (id) => {
+      const timer = timers.get(id);
+
+      if (timer) {
+        clearTimeout(timer);
+        timers.delete(id);
+      }
+
+      setItems((current) => current.filter((item) => item.id !== id));
+    };
+
+    const handleRealtime = (event) => {
+      const detail = event.detail;
+
+      if (!detail || detail.event !== 'notification.created') {
+        return;
+      }
+
+      if (getLocation().pathname === '/me/notifications') {
+        return;
+      }
+
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      const entry = {
+        id,
+        type: detail.type,
+        outcome: detail.outcome,
+        message: detail.message,
+        href: detail.href ?? '/me/notifications',
+      };
+
+      setItems((current) => [entry, ...current].slice(0, 3));
+      timers.set(
+        id,
+        setTimeout(() => remove(id), 6000),
+      );
+    };
+
+    window.addEventListener('workify:realtime', handleRealtime);
+
+    return () => {
+      window.removeEventListener('workify:realtime', handleRealtime);
+
+      for (const timer of timers.values()) {
+        clearTimeout(timer);
+      }
+    };
+  }, []);
+
+  if (!items.length || pathname === '/me/notifications') {
+    return null;
+  }
+
+  return (
+    <div className="toast-stack" aria-live="polite" aria-label={t('Новые уведомления')}>
+      {items.map((item) => {
+        const heading = notificationHeading(item);
+        const detail = notificationDetail(item);
+
+        return (
+          <div className="toast-card" key={item.id} role="status">
+            <div className="toast-body">
+              <strong className="toast-title">{heading}</strong>
+              {detail && <p className="toast-message">{detail}</p>}
+              {item.href && (
+                <Link
+                  className="text-link toast-link"
+                  href={item.href}
+                  onClick={() =>
+                    setItems((current) => current.filter((entry) => entry.id !== item.id))
+                  }
+                >
+                  {notificationActionLabel(item)}
+                </Link>
+              )}
+            </div>
+            <button
+              type="button"
+              className="icon-button toast-close"
+              aria-label={t('Закрыть уведомление')}
+              onClick={() => setItems((current) => current.filter((entry) => entry.id !== item.id))}
+            >
+              <Icon name="x-mark" />
+            </button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 export function NotificationLink({ current }) {
   const [count, setCount] = useState(null);

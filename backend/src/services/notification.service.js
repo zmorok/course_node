@@ -121,7 +121,7 @@ function toNotificationDto(row) {
   };
 }
 
-export function createNotificationService({ repository }) {
+export function createNotificationService({ repository, realtime = null }) {
   return {
     // метод получения своих уведомлений с количеством непрочитанных
     async list(actor, query) {
@@ -155,6 +155,8 @@ export function createNotificationService({ repository }) {
         throw new AppError(404, 'NOTIFICATION_NOT_FOUND', 'Уведомление не найдено');
       }
 
+      realtime?.emitToUser(actor.id, 'data.changed', { scopes: ['notifications'] });
+
       return { id: row.id, readAt: row.read_at };
     },
 
@@ -162,7 +164,11 @@ export function createNotificationService({ repository }) {
     async markAllRead(actor) {
       requireActiveUser(actor);
 
-      return { updated: await repository.markAllRead(actor.id) };
+      const updated = await repository.markAllRead(actor.id);
+
+      realtime?.emitToUser(actor.id, 'data.changed', { scopes: ['notifications'] });
+
+      return { updated };
     },
   };
 }

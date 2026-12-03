@@ -20,7 +20,12 @@ function toInvitationDto(row, actor) {
   };
 }
 
-export function createInvitationService({ repository, transaction, assignmentService }) {
+export function createInvitationService({
+  repository,
+  transaction,
+  assignmentService,
+  realtime = null,
+}) {
   // закрытие просроченных приглашений и откликов с аудитом и уведомлениями
   async function expirePendingSources(transactionRepository, proposalRepository, projectId) {
     const rows = await transactionRepository.expire(projectId);
@@ -66,7 +71,7 @@ export function createInvitationService({ repository, transaction, assignmentSer
       throw missing();
     }
 
-    return runInvitationTransaction(
+    const result = await runInvitationTransaction(
       async (transactionRepository, assignmentRepository, proposalRepository) => {
         const users = await transactionRepository.lockUsers([
           context.customer_id,
@@ -150,6 +155,32 @@ export function createInvitationService({ repository, transaction, assignmentSer
         return toInvitationDto(await transactionRepository.find(id, actor.id), actor);
       },
     );
+
+    if (kind === 'decline') {
+      realtime?.emitToUser(result.customer.id, 'notification.created', {
+        type: 'INVITATION_STATUS_CHANGED',
+        message: 'Статус приглашения изменен',
+        href: `/projects/${result.project.id}`,
+      });
+      realtime?.emitToUsers([result.customer.id, result.freelancer.id], 'data.changed', {
+        scopes: ['notifications', 'invitations'],
+        projectId: result.project.id,
+      });
+    } else {
+      realtime?.emitToUser(result.customer.id, 'notification.created', {
+        type: 'ORDER_CREATED',
+        message: 'Создан заказ по согласованному предложению',
+        href: result.order ? `/orders/${result.order.id}` : '/me/orders',
+      });
+      realtime?.emitToUsers([result.customer.id, result.freelancer.id], 'data.changed', {
+        scopes: ['notifications', 'proposals', 'invitations', 'orders', 'projects'],
+        projectId: result.project.id,
+        orderId: result.order?.id ?? null,
+      });
+      realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'] });
+    }
+
+    return result;
   }
 
   return {
@@ -185,7 +216,7 @@ export function createInvitationService({ repository, transaction, assignmentSer
         throw new AppError(403, 'SELF_INVITATION', 'Нельзя пригласить себя');
       }
 
-      return runInvitationTransaction(
+      const result = await runInvitationTransaction(
         async (transactionRepository, assignmentRepository, proposalRepository) => {
           const users = await transactionRepository.lockUsers([actor.id, input.freelancerId]);
 
@@ -248,6 +279,18 @@ export function createInvitationService({ repository, transaction, assignmentSer
           return toInvitationDto(await transactionRepository.find(id, actor.id), actor);
         },
       );
+
+      realtime?.emitToUser(input.freelancerId, 'notification.created', {
+        type: 'INVITATION_CREATED',
+        message: 'Вас пригласили выполнить проект',
+        href: '/me/invitations',
+      });
+      realtime?.emitToUsers([result.customer.id, result.freelancer.id], 'data.changed', {
+        scopes: ['notifications', 'invitations'],
+        projectId: result.project.id,
+      });
+
+      return result;
     },
 
     // метод получения приглашения, доступного текущему участнику

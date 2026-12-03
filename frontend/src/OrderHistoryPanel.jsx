@@ -3,6 +3,7 @@ import { Icon } from './Icon.jsx';
 import { ErrorMessage } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
+import { useRealtimeRefresh } from './realtime.js';
 
 const titles = () => ({
   ORDER_CREATED: t('Заказ создан'),
@@ -54,8 +55,9 @@ export function OrderHistoryPanel({ order, onChange, section = 'all' }) {
 
     let active = true;
 
-    setLoading(true);
-    setData(null);
+    if (!data) {
+      setLoading(true);
+    }
     setLoadError(null);
     api(`${path}/events?page=${page}`)
       .then((value) => {
@@ -78,6 +80,16 @@ export function OrderHistoryPanel({ order, onChange, section = 'all' }) {
       active = false;
     };
   }, [path, order, page, attempt, showEvents]);
+
+  useRealtimeRefresh(
+    showEvents ? ['orders'] : [],
+    () => {
+      api(`${path}/events?page=${page}`)
+        .then((value) => setData(value))
+        .catch(() => {});
+    },
+    { match: (detail) => !detail.orderId || detail.orderId === order.id },
+  );
 
   async function refresh() {
     setBusy(true);
