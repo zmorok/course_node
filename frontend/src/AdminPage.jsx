@@ -703,7 +703,7 @@ function AdminUser({ id }) {
                       </div>
                     )}
                   </dl>
-                  {user.blockReason && (
+                  {user.status === 'BLOCKED' && user.blockReason && (
                     <div className="order-review-note">
                       <p className="public-description">{user.blockReason}</p>
                       <small>

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { createAdminRepository } from '../../src/repositories/admin.repository.js';
 import {
   adminUserQuery,
   adminComplaintQuery,
@@ -52,4 +53,82 @@ test('администрирование пользователей приним
   for (const key of ['role', 'status', 'blockedBy', 'password', 'email']) {
     assert.throws(() => adminBlock({ type: 'PERMANENT_BLOCK', reason: 'x', [key]: 'x' }));
   }
+});
+
+test('карточка и список пользователей очищают данные блокировки после истечения ее срока', async () => {
+  const now = new Date('2026-12-03T18:00:00.000Z');
+  const expiredUser = {
+    id: randomUUID(),
+    email: 'expired@example.test',
+    username: 'expired_user',
+    role: 'CLIENT',
+    status: 'BLOCKED',
+    deleted_at: null,
+    blocked_by: randomUUID(),
+    blocked_at: new Date('2026-12-03T17:00:00.000Z'),
+    blocked_until: new Date('2026-12-03T17:30:00.000Z'),
+    block_reason: 'proverka',
+    profile: { first_name: 'Лев', last_name: 'Белов', avatar: null },
+  };
+  const activeBlockUser = {
+    id: randomUUID(),
+    email: 'blocked@example.test',
+    username: 'blocked_user',
+    role: 'CLIENT',
+    status: 'BLOCKED',
+    deleted_at: null,
+    blocked_by: randomUUID(),
+    blocked_at: new Date('2026-12-03T17:00:00.000Z'),
+    blocked_until: new Date('2026-12-04T17:00:00.000Z'),
+    block_reason: 'Активная временная блокировка',
+    profile: { first_name: 'Анна', last_name: 'Серова', avatar: null },
+  };
+  const permanentBlockUser = {
+    id: randomUUID(),
+    email: 'perm@example.test',
+    username: 'perm_user',
+    role: 'CLIENT',
+    status: 'BLOCKED',
+    deleted_at: null,
+    blocked_by: randomUUID(),
+    blocked_at: new Date('2026-12-03T17:00:00.000Z'),
+    blocked_until: null,
+    block_reason: 'Постоянная блокировка',
+    profile: { first_name: 'Илья', last_name: 'Ким', avatar: null },
+  };
+  const rows = [expiredUser, activeBlockUser, permanentBlockUser];
+  const repository = createAdminRepository({
+    $queryRaw: async () => [{ now }],
+    users: {
+      findUnique: async ({ where }) => rows.find((row) => row.id === where.id),
+      count: async () => rows.length,
+      findMany: async () => rows,
+    },
+    v_user_ratings: { findUnique: async () => null },
+  });
+
+  const expiredDetail = await repository.user(expiredUser.id);
+  assert.equal(expiredDetail.status, 'ACTIVE');
+  assert.equal(expiredDetail.blocked_by, null);
+  assert.equal(expiredDetail.blocked_at, null);
+  assert.equal(expiredDetail.blocked_until, null);
+  assert.equal(expiredDetail.block_reason, null);
+
+  const activeDetail = await repository.user(activeBlockUser.id);
+  assert.equal(activeDetail.status, 'BLOCKED');
+  assert.equal(activeDetail.block_reason, 'Активная временная блокировка');
+  assert.equal(activeDetail.blocked_until.getTime(), activeBlockUser.blocked_until.getTime());
+
+  const permDetail = await repository.user(permanentBlockUser.id);
+  assert.equal(permDetail.status, 'BLOCKED');
+  assert.equal(permDetail.block_reason, 'Постоянная блокировка');
+  assert.equal(permDetail.blocked_until, null);
+
+  const list = await repository.users({ page: 1, pageSize: 12, sort: 'newest' });
+  assert.equal(list.items[0].status, 'ACTIVE');
+  assert.equal(list.items[0].block_reason, null);
+  assert.equal(list.items[1].status, 'BLOCKED');
+  assert.equal(list.items[1].block_reason, 'Активная временная блокировка');
+  assert.equal(list.items[2].status, 'BLOCKED');
+  assert.equal(list.items[2].block_reason, 'Постоянная блокировка');
 });

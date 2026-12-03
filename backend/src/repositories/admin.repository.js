@@ -19,16 +19,20 @@ import {
 
 const textCompare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
-const userData = ({ profile, ...row }, now) => ({
-  ...row,
-  ...profile,
-  id: row.id,
-  avatar_file_id: profile?.avatar?.file_id ?? null,
-  status:
-    row.status === 'BLOCKED' && (!row.blocked_until || row.blocked_until > now)
-      ? 'BLOCKED'
-      : 'ACTIVE',
-});
+const userData = ({ profile, ...row }, now) => {
+  const blocked = row.status === 'BLOCKED' && (!row.blocked_until || row.blocked_until > now);
+
+  return {
+    ...row,
+    ...profile,
+    id: row.id,
+    avatar_file_id: profile?.avatar?.file_id ?? null,
+    status: blocked ? 'BLOCKED' : 'ACTIVE',
+    ...(blocked
+      ? {}
+      : { blocked_by: null, blocked_at: null, blocked_until: null, block_reason: null }),
+  };
+};
 
 export function createAdminRepository(database) {
   return {
