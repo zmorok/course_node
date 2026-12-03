@@ -273,7 +273,7 @@ export function createOrderWorkService({
           order,
           current.id,
           accept ? 'ORDER_COMPLETED' : 'REVISION_REQUESTED',
-          { submission },
+          { submission, reason: input.comment },
         );
 
         return { submissionId };
@@ -440,6 +440,7 @@ export function createOrderWorkService({
 
           await recordOrderEvent(transactionRepository, order, current.id, 'DEADLINE_REQUESTED', {
             request,
+            reason: input.reason,
           });
 
           return { requestId: request.id };

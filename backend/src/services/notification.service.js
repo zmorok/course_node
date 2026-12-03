@@ -44,8 +44,63 @@ function getNotificationHref(row) {
   return null;
 }
 
+const commentEventTypes = new Set([
+  'ORDER_COMPLETED',
+  'REVISION_REQUESTED',
+  'ORDER_CANCELLED',
+  'DEADLINE_REQUESTED',
+  'DEADLINE_DECIDED',
+]);
+
+function getNotificationContext(row) {
+  if (row.moderation_action_id) {
+    return { kind: 'warning', title: null };
+  }
+
+  if (row.complaint_id) {
+    return { kind: 'complaint', title: row.complaint_reason ?? null };
+  }
+
+  if (row.order_id) {
+    return { kind: 'order', title: row.order_title ?? null };
+  }
+
+  if (row.invitation_id) {
+    return { kind: 'invitation', title: row.project_title ?? null };
+  }
+
+  if (row.proposal_id) {
+    return {
+      kind: row.event_type === 'PROPOSAL_CREATED' ? 'project' : 'proposal',
+      title: row.project_title ?? null,
+    };
+  }
+
+  if (row.project_id) {
+    return { kind: 'project', title: row.project_title ?? null };
+  }
+
+  return null;
+}
+
+function getNotificationComment(row) {
+  if (!commentEventTypes.has(row.event_type)) {
+    return undefined;
+  }
+
+  if (row.event_type === 'DEADLINE_DECIDED' && row.metadata?.status === 'DEADLINE_EXPIRED') {
+    return undefined;
+  }
+
+  const reason = typeof row.metadata?.reason === 'string' ? row.metadata.reason.trim() : '';
+
+  return reason || undefined;
+}
+
 function toNotificationDto(row) {
   const href = getNotificationHref(row);
+  const context = getNotificationContext(row);
+  const comment = getNotificationComment(row);
 
   const outcome =
     row.event_type === 'DEADLINE_DECIDED' &&
@@ -58,6 +113,8 @@ function toNotificationDto(row) {
     type: row.event_type,
     ...(outcome ? { outcome } : {}),
     message: row.message,
+    ...(comment ? { comment } : {}),
+    ...(context ? { context } : {}),
     createdAt: new Date(row.created_at).toISOString(),
     readAt: row.read_at ? new Date(row.read_at).toISOString() : null,
     href,

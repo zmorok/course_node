@@ -1452,4 +1452,10 @@ Object.assign(english, {
   'Взята на рассмотрение:': 'Claimed at:',
   'Прежний срок:': 'Previous deadline:',
   'Стоимость заказа': 'Order budget',
+  'Жалоба:': 'Complaint:',
+  'Открыть проект ↗': 'Open project ↗',
+  'Открыть приглашения ↗': 'Open invitations ↗',
+  'Открыть отклики ↗': 'Open proposals ↗',
+  'Открыть предупреждения ↗': 'Open warnings ↗',
+  'Открыть событие ↗': 'Open event ↗',
 });

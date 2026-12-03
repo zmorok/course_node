@@ -90,6 +90,44 @@ const notificationTitles = {
   MODERATION_ACTION: 'An administrator made an account decision',
 };
 
+const ruNotificationTitles = {
+  PROPOSAL_CREATED: 'Получен новый отклик на проект',
+  PROPOSAL_STATUS_CHANGED: 'Статус отклика изменен',
+  INVITATION_CREATED: 'Вас пригласили выполнить проект',
+  INVITATION_STATUS_CHANGED: 'Статус приглашения изменен',
+  ORDER_CREATED: 'Создан заказ по согласованному предложению',
+  SUBMISSION_CREATED: 'Исполнитель сдал новую версию результата',
+  REVISION_REQUESTED: 'Заказчик запросил доработку результата',
+  ORDER_COMPLETED: 'Заказчик принял результат. Заказ завершен',
+  ORDER_CANCELLED: 'Заказ отменен',
+  DEADLINE_REQUESTED: 'Исполнитель предложил изменить срок',
+  DEADLINE_APPROVED: 'Заказчик одобрил новый срок',
+  DEADLINE_REJECTED: 'Заказчик отклонил изменение срока',
+  DEADLINE_EXPIRED: 'Запрос изменения срока закрыт',
+  COMPLAINT_IN_REVIEW: 'Ваша жалоба взята на рассмотрение',
+  COMPLAINT_RESOLVED: 'Ваша жалоба рассмотрена',
+  MODERATION_ACTION: 'Решение администратора по аккаунту',
+};
+
+const normalizeNotificationText = (value) =>
+  String(value ?? '')
+    .trim()
+    .replace(/\.+$/, '')
+    .replace(/[ёЁ]/g, 'е')
+    .toLowerCase();
+
+const genericNotificationMessages = new Set(
+  [
+    ...Object.values(ruNotificationTitles),
+    'Статус вашего отклика изменен',
+    'Заказ отменен с указанием причины. Проект снова открыт',
+    'Ваша жалоба рассмотрена. Решение сохранено',
+    'Администратор взял жалобу на рассмотрение',
+    'Рассмотрение жалобы завершилось',
+    'Исполнитель отправил результат на проверку',
+  ].map(normalizeNotificationText),
+);
+
 export function notificationTitle(item) {
   if (getLanguage() !== 'en') {
     return item.message;
@@ -100,4 +138,36 @@ export function notificationTitle(item) {
   }
 
   return notificationTitles[item.type] ?? 'New workspace event';
+}
+
+export function notificationHeading(item) {
+  if (getLanguage() === 'en') {
+    if (item.type === 'DEADLINE_DECIDED') {
+      return notificationTitles[item.outcome] ?? 'Deadline request updated';
+    }
+
+    return notificationTitles[item.type] ?? 'New workspace event';
+  }
+
+  if (item.type === 'DEADLINE_DECIDED') {
+    return ruNotificationTitles[item.outcome] ?? 'Решение по запросу срока';
+  }
+
+  return ruNotificationTitles[item.type] ?? item.message ?? 'Новое событие';
+}
+
+export function notificationDetail(item) {
+  const comment = typeof item.comment === 'string' ? item.comment.trim() : '';
+
+  if (comment) {
+    return comment;
+  }
+
+  const raw = typeof item.message === 'string' ? item.message.trim() : '';
+
+  if (!raw || genericNotificationMessages.has(normalizeNotificationText(raw))) {
+    return null;
+  }
+
+  return t(raw);
 }

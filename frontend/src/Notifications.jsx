@@ -1,6 +1,6 @@
 import { getLocation } from './navigation.js';
 import { Link } from './Navigation.jsx';
-import { uiMessage, t, locale, notificationTitle } from './i18n.js';
+import { uiMessage, t, locale, notificationHeading, notificationDetail } from './i18n.js';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
 import { useRemote, RemoteState, ErrorMessage, Pages, listPage } from './Ui.jsx';
@@ -58,6 +58,72 @@ export function NotificationLink({ current }) {
   );
 }
 
+function notificationContextLabel(kind) {
+  if (kind === 'order') {
+    return t('Заказ:');
+  }
+
+  if (kind === 'complaint') {
+    return t('Жалоба:');
+  }
+
+  if (kind === 'project' || kind === 'proposal' || kind === 'invitation') {
+    return t('Проект:');
+  }
+
+  return null;
+}
+
+function notificationActionLabel(item) {
+  const kind = item.context?.kind;
+
+  if (kind === 'warning' || item.href === '/me/warnings') {
+    return t('Открыть предупреждения ↗');
+  }
+
+  if (kind === 'complaint' || item.href?.startsWith('/me/complaints/')) {
+    return t('Открыть жалобу ↗');
+  }
+
+  if (kind === 'order' || item.href?.startsWith('/orders/')) {
+    return t('Открыть заказ ↗');
+  }
+
+  if (kind === 'invitation' || item.href === '/me/invitations') {
+    return t('Открыть приглашения ↗');
+  }
+
+  if (kind === 'proposal' || item.href === '/me/proposals') {
+    return t('Открыть отклики ↗');
+  }
+
+  if (kind === 'project' || item.href?.startsWith('/projects/')) {
+    return t('Открыть проект ↗');
+  }
+
+  return t('Открыть событие ↗');
+}
+
+function notificationDetailLabel(item) {
+  if (item.type === 'ORDER_COMPLETED' || item.type === 'REVISION_REQUESTED') {
+    return t('Комментарий:');
+  }
+
+  if (
+    item.type === 'ORDER_CANCELLED' ||
+    item.type === 'DEADLINE_REQUESTED' ||
+    (item.type === 'DEADLINE_DECIDED' && item.outcome === 'DEADLINE_REJECTED')
+  ) {
+    return t('Причина:');
+  }
+
+  if (item.type === 'DEADLINE_DECIDED') {
+    return t('Комментарий:');
+  }
+
+  return t('Сообщение:');
+}
+
 export function NotificationsPage() {
   const remote = useRemote(`/me/notifications${getLocation().search}`);
   const [busy, setBusy] = useState(false);
@@ -83,6 +149,18 @@ export function NotificationsPage() {
     } finally {
       setBusy(false);
     }
+  }
+
+  function markReadOnOpen(item) {
+    if (item.readAt) {
+      return;
+    }
+
+    api(`/me/notifications/${item.id}/read`, { method: 'POST', body: {} })
+      .then(() => {
+        window.dispatchEvent(new Event('workify:notifications'));
+      })
+      .catch(() => {});
   }
 
   useEffect(() => {
@@ -162,51 +240,89 @@ export function NotificationsPage() {
             )}
             {remote.data.items.length > 0 && (
               <div className="audit-list">
-                {remote.data.items.map((item) => (
-                  <details
-                    className={`audit-item compact-entry-item context-item notification-item${!item.readAt ? ' notification-unread' : ''}`}
-                    key={item.id}
-                  >
-                    <summary className="audit-item-summary">
-                      <span className="audit-item-main">
-                        <span className="audit-item-title">{notificationTitle(item)}</span>
-                        <span className="project-status audit-item-badge">
-                          {item.readAt ? t('Прочитано') : t('Новое')}
+                {remote.data.items.map((item) => {
+                  const detail = notificationDetail(item);
+                  const contextLabel = notificationContextLabel(item.context?.kind);
+                  const directContextLink =
+                    item.href && ['order', 'complaint', 'project'].includes(item.context?.kind);
+
+                  return (
+                    <details
+                      className={`audit-item compact-entry-item context-item notification-item${!item.readAt ? ' notification-unread' : ''}`}
+                      key={item.id}
+                    >
+                      <summary className="audit-item-summary">
+                        <span className="audit-item-main">
+                          <span className="audit-item-title">{notificationHeading(item)}</span>
+                          <span className="project-status audit-item-badge">
+                            {item.readAt ? t('Прочитано') : t('Новое')}
+                          </span>
                         </span>
-                      </span>
-                      <span className="audit-item-meta">
-                        <span className="audit-item-date">
-                          {new Date(item.createdAt).toLocaleString(locale())}
+                        <span className="audit-item-meta">
+                          {item.context?.title && (
+                            <span className="audit-item-actor">{item.context.title}</span>
+                          )}
+                          <span className="audit-item-date">
+                            {new Date(item.createdAt).toLocaleString(locale())}
+                          </span>
+                          <Icon name="chevron-down" className="audit-item-chevron" />
                         </span>
-                        <Icon name="chevron-down" className="audit-item-chevron" />
-                      </span>
-                    </summary>
-                    <div className="audit-item-body">
-                      <dl className="admin-user-meta complaint-item-meta">
-                        <div>
-                          <dt>{t('Дата:')}</dt>
-                          <dd>{new Date(item.createdAt).toLocaleString(locale())}</dd>
+                      </summary>
+                      <div className="audit-item-body">
+                        <dl className="admin-user-meta complaint-item-meta">
+                          {contextLabel && item.context?.title && (
+                            <div>
+                              <dt>{contextLabel}</dt>
+                              <dd>
+                                {directContextLink ? (
+                                  <Link
+                                    className="text-link"
+                                    href={item.href}
+                                    onClick={() => markReadOnOpen(item)}
+                                  >
+                                    &quot;{item.context.title}&quot; ↗
+                                  </Link>
+                                ) : (
+                                  <>&quot;{item.context.title}&quot;</>
+                                )}
+                              </dd>
+                            </div>
+                          )}
+                          <div>
+                            <dt>{t('Дата:')}</dt>
+                            <dd>{new Date(item.createdAt).toLocaleString(locale())}</dd>
+                          </div>
+                          {detail && (
+                            <div className="admin-user-meta-block">
+                              <dt>{notificationDetailLabel(item)}</dt>
+                              <dd className="public-description">{detail}</dd>
+                            </div>
+                          )}
+                        </dl>
+                        <div className="proposal-actions">
+                          {item.href && (
+                            <Link
+                              className="text-link"
+                              href={item.href}
+                              onClick={() => markReadOnOpen(item)}
+                            >
+                              {notificationActionLabel(item)}
+                            </Link>
+                          )}
+                          {!item.readAt && (
+                            <button
+                              className="text-button"
+                              disabled={busy}
+                              onClick={() => mark(`/me/notifications/${item.id}/read`)}
+                            >
+                              {t('Отметить прочитанным')}
+                            </button>
+                          )}
                         </div>
-                      </dl>
-                      <div className="proposal-actions">
-                        {item.href && (
-                          <Link className="text-link" href={item.href}>
-                            {t('Открыть событие →')}
-                          </Link>
-                        )}
-                        {!item.readAt && (
-                          <button
-                            className="text-button"
-                            disabled={busy}
-                            onClick={() => mark(`/me/notifications/${item.id}/read`)}
-                          >
-                            {t('Отметить прочитанным')}
-                          </button>
-                        )}
                       </div>
-                    </div>
-                  </details>
-                ))}
+                    </details>
+                  );
+                })}
               </div>
             )}
             <Pages data={remote.data} onPage={listPage} />

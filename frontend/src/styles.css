@@ -2749,6 +2749,10 @@ summary {
   white-space: nowrap;
 }
 
+.notification-item .audit-item-actor {
+  max-width: 240px;
+}
+
 .audit-item-date {
   color: var(--wf-text-muted);
   white-space: nowrap;
