@@ -8,7 +8,7 @@ import {
   HeaderUserAvatar,
   fullUserName,
 } from './SiteNavigation.jsx';
-import { NotificationsPage, NotificationLink, RealtimeToasts } from './Notifications.jsx';
+import { NotificationsPage, NotificationLink } from './Notifications.jsx';
 import { navigate, isAppUrl } from './navigation.js';
 import { Icon } from './Icon.jsx';
 import { ScrollToTop } from './Ui.jsx';
@@ -440,7 +440,6 @@ function App() {
         <span>Workify</span>
         <span>{t('Для работы, у которой есть результат.')}</span>
       </footer>
-      {user && user.role !== 'ADMIN' && <RealtimeToasts />}
       <ScrollToTop />
     </div>
   );
