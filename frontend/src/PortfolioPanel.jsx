@@ -24,6 +24,7 @@ const empty = () => ({
   links: [],
   files: [],
 });
+const showPreviouslyUploadedFiles = false;
 
 function FileMiniThumb({ file, privateFile = false }) {
   const isImage = Boolean(
@@ -670,7 +671,8 @@ export function PortfolioPanel({ userId, editable = false }) {
                   <p className="profile-help">
                     {t('PNG, JPEG, WebP, GIF, BMP, PDF, TXT, DOCX, ZIP, MP4. До 10 МБ на файл.')}
                   </p>
-                  {draft.files.length < 8 &&
+                  {showPreviouslyUploadedFiles &&
+                    draft.files.length < 8 &&
                     available.filter(
                       (file) => !file.inUse && !draft.files.some((value) => value.id === file.id),
                     ).length > 0 && (
@@ -824,68 +826,71 @@ export function PortfolioPanel({ userId, editable = false }) {
                 : t('Пользователь пока не добавил работы.')}
             </div>
           )}
-          {editable && available.some((file) => !file.inUse) && !draft && (
-            <details className="unused-files">
-              <summary>
-                {t('Свободные файлы · ')}
-                {available.filter((file) => !file.inUse).length}
-              </summary>
-              {available
-                .filter((file) => !file.inUse)
-                .map((file) => (
-                  <div className="attachment-row" key={file.id}>
-                    <FileLink file={file} privateFile />
-                    {confirmFileId === file.id ? (
-                      <div
-                        className="inline-confirm-row"
-                        role="group"
-                        aria-label={t('Подтверждение')}
-                      >
-                        <span>{t('Точно удалить?')}</span>
+          {showPreviouslyUploadedFiles &&
+            editable &&
+            available.some((file) => !file.inUse) &&
+            !draft && (
+              <details className="unused-files">
+                <summary>
+                  {t('Свободные файлы · ')}
+                  {available.filter((file) => !file.inUse).length}
+                </summary>
+                {available
+                  .filter((file) => !file.inUse)
+                  .map((file) => (
+                    <div className="attachment-row" key={file.id}>
+                      <FileLink file={file} privateFile />
+                      {confirmFileId === file.id ? (
+                        <div
+                          className="inline-confirm-row"
+                          role="group"
+                          aria-label={t('Подтверждение')}
+                        >
+                          <span>{t('Точно удалить?')}</span>
+                          <button
+                            type="button"
+                            className="text-button danger"
+                            disabled={locked}
+                            onClick={async () => {
+                              setConfirmFileId(null);
+                              setBusy(true);
+                              setError(null);
+
+                              try {
+                                await api(`/files/${file.id}`, { method: 'DELETE' });
+                                await files();
+                              } catch (problem) {
+                                setError(problem);
+                              } finally {
+                                setBusy(false);
+                              }
+                            }}
+                          >
+                            {t('Да, удалить')}
+                          </button>
+                          <button
+                            type="button"
+                            className="text-button"
+                            disabled={locked}
+                            onClick={() => setConfirmFileId(null)}
+                          >
+                            {t('Отмена')}
+                          </button>
+                        </div>
+                      ) : (
                         <button
                           type="button"
                           className="text-button danger"
                           disabled={locked}
-                          onClick={async () => {
-                            setConfirmFileId(null);
-                            setBusy(true);
-                            setError(null);
-
-                            try {
-                              await api(`/files/${file.id}`, { method: 'DELETE' });
-                              await files();
-                            } catch (problem) {
-                              setError(problem);
-                            } finally {
-                              setBusy(false);
-                            }
-                          }}
+                          onClick={() => setConfirmFileId(file.id)}
                         >
-                          {t('Да, удалить')}
+                          {t('Удалить файл')}
                         </button>
-                        <button
-                          type="button"
-                          className="text-button"
-                          disabled={locked}
-                          onClick={() => setConfirmFileId(null)}
-                        >
-                          {t('Отмена')}
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        className="text-button danger"
-                        disabled={locked}
-                        onClick={() => setConfirmFileId(file.id)}
-                      >
-                        {t('Удалить файл')}
-                      </button>
-                    )}
-                  </div>
-                ))}
-            </details>
-          )}
+                      )}
+                    </div>
+                  ))}
+              </details>
+            )}
         </>
       )}
       <p className="save-message" role="status">

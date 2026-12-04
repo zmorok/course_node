@@ -41,6 +41,7 @@ const createEmptySubmission = () => ({ comment: '', links: '', files: [] });
 const hasSubmissionContent = (value) =>
   Boolean(value && (value.comment.trim() || value.links.trim() || value.files.length > 0));
 const hasDeadlineContent = (value) => Boolean(value && (value.date.trim() || value.reason.trim()));
+const showPreviouslyUploadedFiles = false;
 
 function Pages({ data, page, setPage, label, disabled }) {
   return data ? (
@@ -444,7 +445,7 @@ export function OrderWorkPanel({
               {t('До 8 файлов по 10 МБ.')}
             </p>
             <ErrorMessage error={libraryError} />
-            {draft.files.length < 8 && freeFiles.length > 0 && (
+            {showPreviouslyUploadedFiles && draft.files.length < 8 && freeFiles.length > 0 && (
               <details className="available-files">
                 <summary>{t('Прикрепить свободный файл')}</summary>
                 {freeFiles.map((file) => (

@@ -24,6 +24,7 @@ const statuses = () => ({
   RESOLVED: t('Рассмотрена'),
   REJECTED: t('Отклонена'),
 });
+const showPreviouslyUploadedFiles = false;
 
 function ComplaintActions({ complaint, onSaved }) {
   const [draft, setDraft] = useState(null);
@@ -527,7 +528,7 @@ export function OrderComplaint({ order }) {
               {t('Укажите те материалы, которые помогут разобраться в ситуации.')}
             </p>
             <ErrorMessage error={libraryError} />
-            {draft.files.length < 8 && free.length > 0 && (
+            {showPreviouslyUploadedFiles && draft.files.length < 8 && free.length > 0 && (
               <details className="available-files">
                 <summary>{t('Прикрепить свободное доказательство')}</summary>
                 {free.map((file) => (

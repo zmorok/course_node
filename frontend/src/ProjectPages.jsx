@@ -674,6 +674,7 @@ const asForm = (project) => ({
   files: project?.files ?? [],
 });
 const sameIds = (a, b) => a.length === b.length && a.every((id) => b.includes(id));
+const showPreviouslyUploadedFiles = false;
 
 export function ProjectEditorPage({ projectId, user }) {
   const [original, setOriginal] = useState(null);
@@ -1011,7 +1012,7 @@ export function ProjectEditorPage({ projectId, user }) {
                     />
                   </label>
                   <p className="profile-help">{t('Размер файла до 10 МБ.')}</p>
-                  {draft.files.length < 8 && unused.length > 0 && (
+                  {showPreviouslyUploadedFiles && draft.files.length < 8 && unused.length > 0 && (
                     <details className="available-files">
                       <summary>
                         {t('Ранее загруженные файлы · ')}
