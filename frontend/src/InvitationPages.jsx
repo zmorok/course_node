@@ -264,6 +264,7 @@ export function InvitationComposer({ profile, user }) {
                 <input
                   id="invitation-deadline"
                   type="datetime-local"
+                  max="9999-12-31T23:59"
                   required
                   value={draft.offeredDeadlineAt}
                   onChange={(event) =>
@@ -276,6 +277,7 @@ export function InvitationComposer({ profile, user }) {
                 <input
                   id="invitation-expires"
                   type="datetime-local"
+                  max="9999-12-31T23:59"
                   value={draft.expiresAt}
                   onChange={(event) => setDraft({ ...draft, expiresAt: event.target.value })}
                 />

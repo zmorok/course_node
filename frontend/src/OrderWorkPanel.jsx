@@ -719,6 +719,7 @@ export function OrderWorkPanel({
               <input
                 id="order-new-deadline"
                 type="datetime-local"
+                max="9999-12-31T23:59"
                 required
                 value={deadlineDraft.date}
                 onInput={() => {

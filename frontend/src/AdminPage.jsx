@@ -200,9 +200,10 @@ export function FilterForm({ path, fields, advancedFields = [] }) {
             id={`admin-${key}`}
             name={key}
             type={type ?? 'text'}
+            max={type === 'datetime-local' ? '9999-12-31T23:59' : undefined}
             placeholder={placeholder}
             defaultValue={local}
-            data-max-length={100}
+            data-max-length={type === 'datetime-local' ? undefined : 100}
           />
         )}
       </div>
@@ -535,6 +536,7 @@ function SanctionFields({ value, onChange, allowNone = false, prefix, label = t(
               <input
                 id={`${prefix}-expiry`}
                 type="datetime-local"
+                max="9999-12-31T23:59"
                 required={value.type === 'TEMPORARY_BLOCK'}
                 value={value.expiresAt}
                 onInput={(event) => onChange({ ...value, expiresAt: event.target.value })}

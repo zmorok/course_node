@@ -672,6 +672,7 @@ export function ProjectProposals({ project, user, onProjectChange }) {
                   <input
                     id="proposal-deadline"
                     type="datetime-local"
+                    max="9999-12-31T23:59"
                     required
                     value={draft.offeredDeadlineAt}
                     onChange={(event) =>
