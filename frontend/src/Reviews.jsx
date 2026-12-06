@@ -57,7 +57,7 @@ function ReviewCard({ review, compact = false, publicProfile = false, showRecipi
             <dd>
               {!publicProfile && review.order.title ? (
                 <Link className="text-link" href={`/orders/${review.order.id}`}>
-                  &quot;{review.order.title}&quot; ↗
+                  &quot;{review.order.title}&quot;
                 </Link>
               ) : (
                 <>&quot;{projectLabel}&quot;</>
@@ -615,7 +615,7 @@ export function MyReviewsPage({ user }) {
           <h1>{t('Мои отзывы')}</h1>
         </div>
         <Link className="button-link" href="/me/orders?scope=history">
-          {t('История заказов ↗')}
+          {t('История заказов')}
         </Link>
       </div>
       <section className="profile-card order-controls">

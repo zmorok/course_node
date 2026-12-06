@@ -103,7 +103,7 @@ export function FreelancerPage() {
           <h1>{t('Найти исполнителя')}</h1>
         </div>
         <Link className="button-link" href="/projects">
-          {t('Каталог проектов ↗')}
+          {t('Каталог проектов')}
         </Link>
       </div>
       <div className="projects-layout">
@@ -205,9 +205,9 @@ export function FreelancerPage() {
                     <span className="freelancer-rating">
                       {person.freelancerRating === null
                         ? t('Без отзывов')
-                        : `★ ${new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(
+                        : new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(
                             Number(person.freelancerRating),
-                          )}`}
+                          )}
                       <small>
                         {t('Отзывов: ')}
                         {person.freelancerReviewCount}
@@ -228,7 +228,7 @@ export function FreelancerPage() {
                     ))}
                   </div>
                   <Link className="text-link" href={`/users/${person.id}`}>
-                    {t('Профиль и приглашение в проект ↗')}
+                    {t('Профиль и приглашение в проект')}
                   </Link>
                 </article>
               ))}

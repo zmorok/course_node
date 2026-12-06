@@ -36,7 +36,7 @@ export function ImageAttachments({ files = [], onChange, disabled = false, onBus
   return (
     <div className="portfolio-attachments">
       <h3>
-        {t('Изображения · ')}
+        {t('Изображения: ')}
         {files.length}/8
       </h3>
       {files.map((file) => (

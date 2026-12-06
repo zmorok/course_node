@@ -100,7 +100,7 @@ export function InvitationComposer({ profile, user }) {
           className="text-link"
           href={`/?returnTo=${encodeURIComponent(`/users/${profile.id}`)}`}
         >
-          {t('Войти в аккаунт ↗')}
+          {t('Войти в аккаунт')}
         </Link>
       </section>
     );
@@ -201,7 +201,7 @@ export function InvitationComposer({ profile, user }) {
       </p>
       {sent && (
         <p className="save-message" role="status">
-          {t('Приглашение отправлено. Ответ появится в разделе «Приглашения».')}
+          {t('Приглашение отправлено. Ответ появится в разделе "Приглашения".')}
         </p>
       )}
       {loading ? (
@@ -282,7 +282,7 @@ export function InvitationComposer({ profile, user }) {
                 <small>{t('Оставьте пустым, чтобы не ограничивать время ответа отдельно.')}</small>
               </div>
             </div>
-            <button type="submit">{busy ? t('Отправляем…') : t('Отправить приглашение ↗')}</button>
+            <button type="submit">{busy ? t('Отправляем…') : t('Отправить приглашение')}</button>
           </fieldset>
         </form>
       ) : (
@@ -295,10 +295,10 @@ export function InvitationComposer({ profile, user }) {
       <ErrorMessage error={error} />
       <div className="proposal-actions">
         <Link className="text-link" href="/me/invitations?box=sent">
-          {t('Отправленные приглашения ↗')}
+          {t('Отправленные приглашения')}
         </Link>
         <Link className="text-link" href="/projects/new">
-          {t('Создать проект ↗')}
+          {t('Создать проект')}
         </Link>
       </div>
     </section>
@@ -345,7 +345,7 @@ function InvitationCard({ invitation, onChange, compact = false, titleMode = 'pr
             <dd>
               {invitation.project.status === 'OPEN' ? (
                 <Link className="text-link" href={`/projects/${invitation.project.id}`}>
-                  &quot;{invitation.project.title}&quot; ↗
+                  &quot;{invitation.project.title}&quot;
                 </Link>
               ) : (
                 <>&quot;{invitation.project.title}&quot;</>
@@ -407,7 +407,7 @@ function InvitationCard({ invitation, onChange, compact = false, titleMode = 'pr
       {invitation.order && (
         <div className="proposal-actions">
           <Link className="text-link" href={`/orders/${invitation.order.id}`}>
-            {t('Открыть заказ ↗')}
+            {t('Открыть заказ')}
           </Link>
         </div>
       )}
@@ -419,7 +419,7 @@ function InvitationCard({ invitation, onChange, compact = false, titleMode = 'pr
               setError(null);
             }}
           >
-            {t('Принять приглашение ↗')}
+            {t('Принять приглашение')}
           </button>
           <button
             className="secondary"
@@ -732,7 +732,7 @@ export function OwnInvitationsPage({ user }) {
           <h1>{t('Мои приглашения')}</h1>
         </div>
         <Link className="button-link" href="/freelancers">
-          {t('Найти исполнителя ↗')}
+          {t('Найти исполнителя')}
         </Link>
       </div>
       <section className="profile-card">

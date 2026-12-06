@@ -245,7 +245,6 @@ export function AuthPanel({ onAuthenticate, restoring, notice }) {
               </label>
               <button className="submit" type="submit">
                 {busy ? t('Подождите…') : isRegister ? t('Создать аккаунт') : t('Войти')}
-                <span aria-hidden="true">↗</span>
               </button>
             </fieldset>
           </form>

@@ -318,7 +318,7 @@ function ComplaintSummary({ item }) {
           </div>
         </dl>
         <Link className="text-link" href={`/admin/complaints/${item.id}`}>
-          {t('Разобрать жалобу ↗')}
+          {t('Разобрать жалобу')}
         </Link>
       </div>
     </details>
@@ -619,7 +619,7 @@ function SanctionsHistory({ userId }) {
                             className="text-link"
                             href={`/admin/complaints/${item.complaint_id}`}
                           >
-                            {t('Связанная жалоба ↗')}
+                            {t('Связанная жалоба')}
                           </Link>
                         </div>
                       )}
@@ -723,7 +723,7 @@ function AdminUser({ id }) {
                   )}
                   {user.role !== 'ADMIN' && (
                     <Link className="text-link" href={`/admin/complaints?userId=${id}`}>
-                      {t('Все жалобы с участием клиента ↗')}
+                      {t('Все жалобы с участием клиента')}
                     </Link>
                   )}
                 </div>
@@ -1035,7 +1035,7 @@ function ComplaintContext({ id, customer, freelancer }) {
                                   target="_blank"
                                   rel="noopener noreferrer"
                                 >
-                                  {link} ↗
+                                  {link}
                                 </Link>
                               </p>
                             ))}
@@ -1138,7 +1138,7 @@ function ComplaintContext({ id, customer, freelancer }) {
                                     className="text-link"
                                     href={`/admin/users/${item.author_id}`}
                                   >
-                                    {t('Автор отзыва ↗')}
+                                    {t('Автор отзыва')}
                                   </Link>
                                 )}
                               </dd>

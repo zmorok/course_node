@@ -351,7 +351,7 @@ export function OrderWorkPanel({
             openSubmission();
           }}
         >
-          {t('Сдать результат ↗')}
+          {t('Сдать результат')}
         </button>
       )}
       {order.permissions.acceptSubmission && (
@@ -422,7 +422,7 @@ export function OrderWorkPanel({
               <small>{t('До 5 полных ссылок http:// или https://, каждая с новой строки.')}</small>
             </div>
             <h3>
-              {t('Файлы результата · ')}
+              {t('Файлы результата: ')}
               {draft.files.length}/8
             </h3>
             {draft.files.map((file) => (
@@ -542,7 +542,7 @@ export function OrderWorkPanel({
                         {item.links.map((link, index) => (
                           <li key={`${index}-${link}`}>
                             <Link href={link} target="_blank" rel="noopener noreferrer">
-                              {link} ↗
+                              {link}
                             </Link>
                           </li>
                         ))}

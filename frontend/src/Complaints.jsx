@@ -211,7 +211,7 @@ function ComplaintCard({ complaint, onSaved, compact = false, detailHref }) {
           <dt>{t('Заказ:')}</dt>
           <dd>
             <Link className="text-link" href={`/orders/${complaint.order.id}`}>
-              &quot;{complaint.order.title}&quot; ↗
+              &quot;{complaint.order.title}&quot;
             </Link>
           </dd>
         </div>
@@ -257,7 +257,7 @@ function ComplaintCard({ complaint, onSaved, compact = false, detailHref }) {
       {detailHref && (
         <div className="proposal-actions">
           <Link className="text-link" href={detailHref}>
-            {t('Открыть жалобу ↗')}
+            {t('Открыть жалобу')}
           </Link>
         </div>
       )}
@@ -406,7 +406,7 @@ export function OrderComplaint({ order }) {
 
       setData({ ...data, complaint: result.complaint, canComplain: false });
       setDraft(null);
-      setMessage(uiMessage('Жалоба подана. Статус доступен в разделе «Жалобы».'));
+      setMessage(uiMessage('Жалоба подана. Статус доступен в разделе "Жалобы".'));
     } catch (problem) {
       setError(problem);
     } finally {
@@ -453,7 +453,7 @@ export function OrderComplaint({ order }) {
             onSaved={() => setAttempt((value) => value + 1)}
           />
           <Link className="text-link" href={`/me/complaints/${data.complaint.id}`}>
-            {t('Открыть поданную жалобу ↗')}
+            {t('Открыть поданную жалобу')}
           </Link>
         </>
       ) : (
@@ -498,7 +498,7 @@ export function OrderComplaint({ order }) {
               <CharCounter value={draft.description} max={5000} />
             </div>
             <h3>
-              {t('Доказательства · ')}
+              {t('Доказательства: ')}
               {draft.files.length}/8
             </h3>
             {draft.files.map((file) => (
@@ -655,7 +655,7 @@ export function ComplaintsPage({ user, complaintId }) {
           className={complaintId ? 'text-link' : 'button-link'}
           href={complaintId ? '/me/complaints' : '/me/orders?scope=history'}
         >
-          {complaintId ? t('← К моим жалобам') : t('История заказов ↗')}
+          {complaintId ? t('← К моим жалобам') : t('История заказов')}
         </Link>
       </div>
       {!complaintId && (

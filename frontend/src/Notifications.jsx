@@ -176,30 +176,30 @@ function notificationActionLabel(item) {
   const kind = item.context?.kind;
 
   if (kind === 'warning' || item.href === '/me/warnings') {
-    return t('Открыть предупреждения ↗');
+    return t('Открыть предупреждения');
   }
 
   if (kind === 'complaint' || item.href?.startsWith('/me/complaints/')) {
-    return t('Открыть жалобу ↗');
+    return t('Открыть жалобу');
   }
 
   if (kind === 'order' || item.href?.startsWith('/orders/')) {
-    return t('Открыть заказ ↗');
+    return t('Открыть заказ');
   }
 
   if (kind === 'invitation' || item.href === '/me/invitations') {
-    return t('Открыть приглашения ↗');
+    return t('Открыть приглашения');
   }
 
   if (kind === 'proposal' || item.href === '/me/proposals') {
-    return t('Открыть отклики ↗');
+    return t('Открыть отклики');
   }
 
   if (kind === 'project' || item.href?.startsWith('/projects/')) {
-    return t('Открыть проект ↗');
+    return t('Открыть проект');
   }
 
-  return t('Открыть событие ↗');
+  return t('Открыть событие');
 }
 
 function notificationDetailLabel(item) {
@@ -378,7 +378,7 @@ export function NotificationsPage() {
                                     href={item.href}
                                     onClick={() => markReadOnOpen(item)}
                                   >
-                                    &quot;{item.context.title}&quot; ↗
+                                    &quot;{item.context.title}&quot;
                                   </Link>
                                 ) : (
                                   <>&quot;{item.context.title}&quot;</>

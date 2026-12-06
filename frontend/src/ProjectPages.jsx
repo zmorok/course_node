@@ -613,7 +613,7 @@ export function ProjectDetailsPage({ projectId, user }) {
                   <div className="portfolio-heading">
                     <h2>{t('Приглашения на проект')}</h2>
                     <Link className="text-link" href="/freelancers">
-                      {t('Найти исполнителя ↗')}
+                      {t('Найти исполнителя')}
                     </Link>
                   </div>
                   <InvitationList
@@ -1015,7 +1015,7 @@ export function ProjectEditorPage({ projectId, user }) {
               <div className="project-editor-side">
                 <div className="project-editor-section">
                   <h2>
-                    {t('Нужные навыки · ')}
+                    {t('Нужные навыки: ')}
                     {draft.skillIds.length}/20
                   </h2>
                   <div className="skill-options project-editor-skills">
@@ -1050,7 +1050,7 @@ export function ProjectEditorPage({ projectId, user }) {
                 </div>
                 <div className="project-editor-section">
                   <h2>
-                    {t('Вложения · ')}
+                    {t('Вложения: ')}
                     {draft.files.length}/8
                   </h2>
                   {draft.files.length > 0 && (
@@ -1087,7 +1087,7 @@ export function ProjectEditorPage({ projectId, user }) {
                   {showPreviouslyUploadedFiles && draft.files.length < 8 && unused.length > 0 && (
                     <details className="available-files">
                       <summary>
-                        {t('Ранее загруженные файлы · ')}
+                        {t('Ранее загруженные файлы: ')}
                         {unused.length}
                       </summary>
                       {unused.map((file) => (

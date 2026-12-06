@@ -71,7 +71,7 @@ export function Agreement({ order }) {
         )}
       </details>
       <Link className="text-link order-agreement-link" href={`/orders/${order.id}`}>
-        {t('Открыть заказ ↗')}
+        {t('Открыть заказ')}
       </Link>
     </section>
   );
@@ -123,7 +123,7 @@ function ProposalCard({ proposal, onChange, compact = false, titleMode = 'projec
             <dd>
               {proposal.project.status === 'OPEN' ? (
                 <Link className="text-link" href={`/projects/${proposal.project.id}`}>
-                  &quot;{proposal.project.title}&quot; ↗
+                  &quot;{proposal.project.title}&quot;
                 </Link>
               ) : (
                 <>&quot;{proposal.project.title}&quot;</>
@@ -183,7 +183,7 @@ function ProposalCard({ proposal, onChange, compact = false, titleMode = 'projec
       {proposal.order && (
         <div className="proposal-actions">
           <Link className="text-link" href={`/orders/${proposal.order.id}`}>
-            {t('Открыть заказ ↗')}
+            {t('Открыть заказ')}
           </Link>
         </div>
       )}
@@ -192,7 +192,7 @@ function ProposalCard({ proposal, onChange, compact = false, titleMode = 'projec
           {proposal.canDecide && (
             <>
               <button disabled={busy} onClick={() => choose('accept')}>
-                {t('Принять отклик ↗')}
+                {t('Принять отклик')}
               </button>
               <button className="secondary" disabled={busy} onClick={() => choose('reject')}>
                 {t('Отклонить')}
@@ -581,7 +581,7 @@ export function ProjectProposals({ project, user, onProjectChange }) {
           className="text-link"
           href={`/?returnTo=${encodeURIComponent(`/projects/${project.id}`)}`}
         >
-          {t('Войти или зарегистрироваться ↗')}
+          {t('Войти или зарегистрироваться')}
         </Link>
       </section>
     );
@@ -680,7 +680,7 @@ export function ProjectProposals({ project, user, onProjectChange }) {
                   />
                 </div>
               </div>
-              <button type="submit">{busy ? t('Отправляем…') : t('Отправить отклик ↗')}</button>
+              <button type="submit">{busy ? t('Отправляем…') : t('Отправить отклик')}</button>
             </fieldset>
           </form>
         )
@@ -690,7 +690,7 @@ export function ProjectProposals({ project, user, onProjectChange }) {
         {t(message)}
       </p>
       <Link className="text-link" href="/me/proposals">
-        {t('История моих откликов ↗')}
+        {t('История моих откликов')}
       </Link>
     </section>
   );
@@ -715,7 +715,7 @@ export function OwnProposalsPage({ user }) {
           <h1>{t('Мои отклики')}</h1>
         </div>
         <Link className="button-link" href="/projects">
-          {t('Найти проект ↗')}
+          {t('Найти проект')}
         </Link>
       </div>
       <section className="profile-card">

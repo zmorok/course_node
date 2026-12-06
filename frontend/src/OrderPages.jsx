@@ -110,7 +110,7 @@ function OrderCard({ order }) {
         </dl>
         <div className="proposal-actions">
           <Link className="text-link" href={`/orders/${order.id}`}>
-            {t('Открыть заказ ↗')}
+            {t('Открыть заказ')}
           </Link>
         </div>
       </div>
@@ -202,7 +202,7 @@ export function OrderListPage({ user }) {
           <h1>{t('Мои заказы')}</h1>
         </div>
         <Link className="button-link" href="/projects">
-          {t('Каталог проектов ↗')}
+          {t('Каталог проектов')}
         </Link>
       </div>
       <section className="profile-card order-controls">
@@ -332,7 +332,7 @@ export function OrderListPage({ user }) {
                     ? t('Первая страница')
                     : filtered
                       ? t('Показать все заказы')
-                      : t('Перейти к проектам ↗')}
+                      : t('Перейти к проектам')}
                 </Link>
               </div>
             )}
@@ -539,7 +539,7 @@ export function OrderDetailsPage({ orderId, user }) {
                 </button>
                 {(order.participantMode === 'customer' || order.project.status === 'OPEN') && (
                   <Link className="text-link" href={`/projects/${order.project.id}`}>
-                    {t('Карточка проекта ↗')}
+                    {t('Карточка проекта')}
                   </Link>
                 )}
               </div>

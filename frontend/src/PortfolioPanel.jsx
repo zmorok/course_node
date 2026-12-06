@@ -643,7 +643,7 @@ export function PortfolioPanel({ userId, editable = false }) {
                 </div>
                 <div className="portfolio-attachments">
                   <h3>
-                    {t('Вложения · ')}
+                    {t('Вложения: ')}
                     {draft.files.length}/8
                   </h3>
                   {draft.files.map((file) => (
@@ -767,7 +767,7 @@ export function PortfolioPanel({ userId, editable = false }) {
                         {item.links.map((link, index) => (
                           <li key={`${index}-${link}`}>
                             <Link href={link} target="_blank" rel="noopener noreferrer">
-                              {link} ↗
+                              {link}
                             </Link>
                           </li>
                         ))}
@@ -836,7 +836,7 @@ export function PortfolioPanel({ userId, editable = false }) {
             !draft && (
               <details className="unused-files">
                 <summary>
-                  {t('Свободные файлы · ')}
+                  {t('Свободные файлы: ')}
                   {available.filter((file) => !file.inUse).length}
                 </summary>
                 {available

@@ -647,7 +647,7 @@ export function ProfilePage({ user, onUserChange }) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {t('Открыть публичный профиль ↗')}
+                {t('Открыть публичный профиль')}
               </Link>
             </>
           )}
