@@ -1685,6 +1685,11 @@ summary {
   font-size: 20px;
   line-height: 28px;
   margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.proposal-card h3 {
+  overflow-wrap: anywhere;
 }
 
 .project-card h2 a:hover,
@@ -2088,6 +2093,7 @@ summary {
   font-size: 14px;
   line-height: 20px;
   color: var(--wf-text-secondary);
+  overflow-wrap: anywhere;
 }
 
 .proposal-terms {
@@ -2561,9 +2567,11 @@ summary {
 
 .admin-user-meta dd {
   margin: 0;
+  min-width: 0;
   color: var(--wf-text-primary);
   font-size: 14px;
   line-height: 20px;
+  overflow-wrap: anywhere;
 }
 
 .admin-user-meta .admin-user-meta-ratings,
@@ -2780,6 +2788,7 @@ summary {
 
 .audit-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   border-top: 1px solid var(--wf-border-default);
   margin-top: 8px;
 }
@@ -2812,9 +2821,14 @@ summary {
 .audit-item-main {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
   gap: 6px 8px;
   min-width: 0;
+}
+
+.audit-item-main > :not(.audit-item-title) {
+  flex-shrink: 0;
 }
 
 .audit-item-title {
@@ -2822,6 +2836,10 @@ summary {
   line-height: 20px;
   font-weight: 600;
   color: var(--wf-text-primary);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .audit-item-badge {
@@ -2835,6 +2853,7 @@ summary {
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
+  min-height: 20px;
   font-size: 13px;
   line-height: 18px;
   color: var(--wf-text-secondary);
@@ -2866,8 +2885,20 @@ summary {
 
 .audit-item[open] > .audit-item-summary {
   background: var(--wf-surface-subtle);
+  align-items: flex-start;
   margin: 4px -16px 0;
   border-radius: 8px 8px 0 0;
+}
+
+.audit-item[open] > .audit-item-summary .audit-item-main {
+  flex-wrap: wrap;
+}
+
+.audit-item[open] > .audit-item-summary .audit-item-title {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
 }
 
 .audit-item[open] > .audit-item-summary .audit-item-chevron {
@@ -3395,6 +3426,10 @@ pre.audit-details {
     gap: 4px;
   }
 
+  .audit-item-main {
+    width: 100%;
+  }
+
   .audit-item-meta {
     width: 100%;
     justify-content: space-between;
@@ -3407,9 +3442,15 @@ pre.audit-details {
   .review-item[open] > .audit-item-summary,
   .offer-item[open] > .audit-item-summary {
     flex-direction: row;
-    align-items: center;
+    align-items: flex-start;
   }
 
+  .sanction-item[open] > .audit-item-summary .audit-item-main,
+  .complaint-item[open] > .audit-item-summary .audit-item-main,
+  .context-item[open] > .audit-item-summary .audit-item-main,
+  .audit-log-item[open] > .audit-item-summary .audit-item-main,
+  .review-item[open] > .audit-item-summary .audit-item-main,
+  .offer-item[open] > .audit-item-summary .audit-item-main,
   .sanction-item[open] > .audit-item-summary .audit-item-meta,
   .complaint-item[open] > .audit-item-summary .audit-item-meta,
   .context-item[open] > .audit-item-summary .audit-item-meta,
