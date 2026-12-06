@@ -14,6 +14,10 @@ import { Icon } from './Icon.jsx';
 import { clearFormErrors } from './formValidation.js';
 
 const formatDate = (value) => (value ? new Date(value).toLocaleString(locale()) : '–');
+const formatDateMinutes = (value) =>
+  value
+    ? new Date(value).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' })
+    : '–';
 // Зарезервировано для будущей доработки (диплом): карточный стиль вложений (attachment-preview-list + FileLink preview).
 // Переключите на true, чтобы вернуть интерактивные карточки вложений.
 const useAttachmentPreviewCards = false;
@@ -603,7 +607,7 @@ function SanctionsHistory({ userId }) {
                           <dt>{t('Конечный срок:')}</dt>
                           <dd>
                             {item.expires_at
-                              ? `${formatDate(item.expires_at)}${new Date(item.expires_at) <= new Date() ? t(' · Истек') : ''}`
+                              ? `${formatDateMinutes(item.expires_at)}${new Date(item.expires_at) <= new Date() ? t(' · Истек') : ''}`
                               : t('Не указан')}
                           </dd>
                         </div>
@@ -721,7 +725,7 @@ function AdminUser({ id }) {
                         {t('Блокировка: ')}
                         {formatDate(user.blockedAt)} –{' '}
                         {user.blockedUntil
-                          ? formatDate(user.blockedUntil)
+                          ? formatDateMinutes(user.blockedUntil)
                           : t('без конечного срока')}
                       </small>
                     </div>
@@ -962,8 +966,8 @@ function ComplaintContext({ id, customer, freelancer }) {
                           ) : section === 'deadline-requests' ? (
                             <>
                               <span className="audit-item-title">
-                                {formatDate(item.previousDeadlineAt)} →{' '}
-                                {formatDate(item.proposedDeadlineAt)}
+                                {formatDateMinutes(item.previousDeadlineAt)} →{' '}
+                                {formatDateMinutes(item.proposedDeadlineAt)}
                               </span>
                               <span
                                 className={`project-status status-${item.status.toLowerCase()} audit-item-badge`}
@@ -1118,8 +1122,8 @@ function ComplaintContext({ id, customer, freelancer }) {
                               <div>
                                 <dt>{t('Изменение срока:')}</dt>
                                 <dd>
-                                  {formatDate(item.metadata.previousDeadlineAt)} →{' '}
-                                  {formatDate(item.metadata.proposedDeadlineAt)}
+                                  {formatDateMinutes(item.metadata.previousDeadlineAt)} →{' '}
+                                  {formatDateMinutes(item.metadata.proposedDeadlineAt)}
                                 </dd>
                               </div>
                             )}
@@ -1453,11 +1457,11 @@ function AdminComplaint({ id, user }) {
                     </div>
                     <div>
                       <dt>{t('Первоначальный срок:')}</dt>
-                      <dd>{formatDate(data.order.initialDeadlineAt)}</dd>
+                      <dd>{formatDateMinutes(data.order.initialDeadlineAt)}</dd>
                     </div>
                     <div>
                       <dt>{t('Текущий срок:')}</dt>
-                      <dd>{formatDate(data.order.deadlineAt)}</dd>
+                      <dd>{formatDateMinutes(data.order.deadlineAt)}</dd>
                     </div>
                     {data.order.completedAt && (
                       <div>
@@ -1545,7 +1549,7 @@ function AdminComplaint({ id, user }) {
                           </div>
                           <div>
                             <dt>{t('Предложенный срок:')}</dt>
-                            <dd>{formatDate(data.order.source.offered_deadline_at)}</dd>
+                            <dd>{formatDateMinutes(data.order.source.offered_deadline_at)}</dd>
                           </div>
                           <div>
                             <dt>{t('Дата принятия:')}</dt>
@@ -1586,7 +1590,7 @@ function AdminComplaint({ id, user }) {
                           </div>
                           <div>
                             <dt>{t('Желаемый срок:')}</dt>
-                            <dd>{formatDate(data.project.desired_deadline_at)}</dd>
+                            <dd>{formatDateMinutes(data.project.desired_deadline_at)}</dd>
                           </div>
                           <div className="admin-user-meta-block">
                             <dt>{t('Описание:')}</dt>
