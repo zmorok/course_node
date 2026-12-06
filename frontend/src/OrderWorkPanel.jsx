@@ -76,7 +76,6 @@ export function OrderWorkPanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [errorArea, setErrorArea] = useState(null);
-  const [message, setMessage] = useState('');
   const [needsRefresh, setNeedsRefresh] = useState(false);
 
   useEffect(() => {
@@ -205,7 +204,6 @@ export function OrderWorkPanel({
     setBusy(true);
     setError(null);
     setErrorArea(suffix.startsWith('submissions') ? 'submission' : 'deadline');
-    setMessage('');
 
     let saved = false;
 
@@ -217,7 +215,6 @@ export function OrderWorkPanel({
       setSubmissionPage(1);
       setDeadlinePage(1);
       setAttempt((value) => value + 1);
-      setMessage(success);
     } catch (problem) {
       setError(
         saved
@@ -335,15 +332,9 @@ export function OrderWorkPanel({
   const freeFiles = available.filter(
     (file) => !file.inUse && !draft?.files.some((value) => value.id === file.id),
   );
-  const feedback = (message || (errorArea === null && error) || needsRefresh) && (
+  const feedback = errorArea === null && error && (
     <div className="order-work-feedback" aria-label={t('Действия с заказом')}>
-      <p className="save-message" role="status">
-        {t(message)}
-      </p>
-      <ErrorMessage error={errorArea === null ? error : null} />
-      <button className="text-button" disabled={busy || uploading} onClick={refresh}>
-        {t('Обновить данные заказа')}
-      </button>
+      <ErrorMessage error={error} />
     </div>
   );
   const hasActions =
