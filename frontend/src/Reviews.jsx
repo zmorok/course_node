@@ -8,11 +8,6 @@ import { api } from './api.js';
 import { useRealtimeRefresh } from './realtime.js';
 import { ImageAttachments } from './ImageAttachments.jsx';
 
-const sizeLabel = (size) =>
-  size < 1024 * 1024
-    ? t('{0} КБ', [Math.max(1, Math.ceil(size / 1024))])
-    : t('{0} МБ', [(size / 1024 / 1024).toFixed(1)]);
-
 const formatDate = (value) =>
   new Date(value).toLocaleString(locale(), {
     day: 'numeric',
@@ -102,10 +97,6 @@ function ReviewCard({ review, compact = false, publicProfile = false, showRecipi
                 alt={file.originalName}
                 loading="lazy"
               />
-              <span className="review-image-caption">
-                <span className="review-image-name">{file.originalName}</span>
-                <small>{sizeLabel(file.sizeBytes)}</small>
-              </span>
             </a>
           ))}
         </div>
