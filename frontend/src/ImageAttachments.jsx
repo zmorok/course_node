@@ -39,19 +39,23 @@ export function ImageAttachments({ files = [], onChange, disabled = false, onBus
         {t('Изображения: ')}
         {files.length}/8
       </h3>
-      {files.map((file) => (
-        <div className="attachment-row" key={file.id}>
-          <FileLink file={file} privateFile />
-          <button
-            className="text-button"
-            type="button"
-            disabled={busy || disabled}
-            onClick={() => onChange(files.filter((item) => item.id !== file.id))}
-          >
-            {t('Убрать изображение')}
-          </button>
+      {files.length > 0 && (
+        <div className="attachment-rows-scroll">
+          {files.map((file) => (
+            <div className="attachment-row" key={file.id}>
+              <FileLink file={file} privateFile />
+              <button
+                className="text-button"
+                type="button"
+                disabled={busy || disabled}
+                onClick={() => onChange(files.filter((item) => item.id !== file.id))}
+              >
+                {t('Убрать изображение')}
+              </button>
+            </div>
+          ))}
         </div>
-      ))}
+      )}
       <label className="upload-label">
         {busy ? t('Загружаем…') : t('Добавить изображение')}
         <input

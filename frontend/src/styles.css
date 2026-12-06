@@ -1270,6 +1270,9 @@ summary {
 .attachment-list {
   display: grid;
   gap: 12px;
+  max-height: 120px;
+  overflow-y: auto;
+  padding-right: 8px;
   margin: 16px 0;
 }
 
@@ -2005,13 +2008,20 @@ summary {
   line-height: 18px;
 }
 
-.project-editor-attachments {
+.project-editor-attachments,
+.attachment-rows-scroll {
   max-height: 120px;
   overflow-y: auto;
+  padding-right: 8px;
+  margin-bottom: 12px;
+}
+
+.project-editor-attachments {
   margin-bottom: 8px;
 }
 
-.project-editor-attachments .attachment-row {
+.project-editor-attachments .attachment-row,
+.attachment-rows-scroll .attachment-row {
   padding: 6px 0;
 }
 

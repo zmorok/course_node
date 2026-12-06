@@ -172,20 +172,27 @@ function ComplaintActions({ complaint, onSaved }) {
               {t('Доказательства: ')}
               {draft.files.length}/8
             </h3>
-            {draft.files.map((file) => (
-              <div className="attachment-row" key={file.id}>
-                <FileLink file={file} privateFile />
-                <button
-                  type="button"
-                  className="text-button danger"
-                  onClick={() =>
-                    setDraft({ ...draft, files: draft.files.filter((item) => item.id !== file.id) })
-                  }
-                >
-                  {t('Убрать')}
-                </button>
+            {draft.files.length > 0 && (
+              <div className="attachment-rows-scroll">
+                {draft.files.map((file) => (
+                  <div className="attachment-row" key={file.id}>
+                    <FileLink file={file} privateFile />
+                    <button
+                      type="button"
+                      className="text-button danger"
+                      onClick={() =>
+                        setDraft({
+                          ...draft,
+                          files: draft.files.filter((item) => item.id !== file.id),
+                        })
+                      }
+                    >
+                      {t('Убрать')}
+                    </button>
+                  </div>
+                ))}
               </div>
-            ))}
+            )}
             <label className="upload-label">
               {uploading ? t('Загружаем…') : t('+ Загрузить доказательство')}
               <input
@@ -522,23 +529,27 @@ export function OrderComplaint({ order }) {
               {t('Доказательства: ')}
               {draft.files.length}/8
             </h3>
-            {draft.files.map((file) => (
-              <div className="attachment-row" key={file.id}>
-                <FileLink file={file} privateFile />
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={() =>
-                    setDraft({
-                      ...draft,
-                      files: draft.files.filter((value) => value.id !== file.id),
-                    })
-                  }
-                >
-                  {t('Убрать доказательство')}
-                </button>
+            {draft.files.length > 0 && (
+              <div className="attachment-rows-scroll">
+                {draft.files.map((file) => (
+                  <div className="attachment-row" key={file.id}>
+                    <FileLink file={file} privateFile />
+                    <button
+                      type="button"
+                      className="text-button"
+                      onClick={() =>
+                        setDraft({
+                          ...draft,
+                          files: draft.files.filter((value) => value.id !== file.id),
+                        })
+                      }
+                    >
+                      {t('Убрать доказательство')}
+                    </button>
+                  </div>
+                ))}
               </div>
-            ))}
+            )}
             <label className="upload-label">
               {uploading ? t('Загружаем…') : t('+ Загрузить доказательство')}
               <input

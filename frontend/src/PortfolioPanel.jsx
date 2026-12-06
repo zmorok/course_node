@@ -646,23 +646,27 @@ export function PortfolioPanel({ userId, editable = false }) {
                     {t('Вложения: ')}
                     {draft.files.length}/8
                   </h3>
-                  {draft.files.map((file) => (
-                    <div className="attachment-row" key={file.id}>
-                      <FileLink file={file} privateFile />
-                      <button
-                        type="button"
-                        className="text-button danger"
-                        onClick={() =>
-                          setDraft({
-                            ...draft,
-                            files: draft.files.filter((value) => value.id !== file.id),
-                          })
-                        }
-                      >
-                        {t('Убрать')}
-                      </button>
+                  {draft.files.length > 0 && (
+                    <div className="attachment-rows-scroll">
+                      {draft.files.map((file) => (
+                        <div className="attachment-row" key={file.id}>
+                          <FileLink file={file} privateFile />
+                          <button
+                            type="button"
+                            className="text-button danger"
+                            onClick={() =>
+                              setDraft({
+                                ...draft,
+                                files: draft.files.filter((value) => value.id !== file.id),
+                              })
+                            }
+                          >
+                            {t('Убрать')}
+                          </button>
+                        </div>
+                      ))}
                     </div>
-                  ))}
+                  )}
                   <label className={`upload-label ${draft.files.length >= 8 ? 'disabled' : ''}`}>
                     {uploading ? t('Загружаем…') : t('+ Загрузить файл')}
                     <input
@@ -839,60 +843,62 @@ export function PortfolioPanel({ userId, editable = false }) {
                   {t('Свободные файлы: ')}
                   {available.filter((file) => !file.inUse).length}
                 </summary>
-                {available
-                  .filter((file) => !file.inUse)
-                  .map((file) => (
-                    <div className="attachment-row" key={file.id}>
-                      <FileLink file={file} privateFile />
-                      {confirmFileId === file.id ? (
-                        <div
-                          className="inline-confirm-row"
-                          role="group"
-                          aria-label={t('Подтверждение')}
-                        >
-                          <span>{t('Точно удалить?')}</span>
+                <div className="attachment-rows-scroll">
+                  {available
+                    .filter((file) => !file.inUse)
+                    .map((file) => (
+                      <div className="attachment-row" key={file.id}>
+                        <FileLink file={file} privateFile />
+                        {confirmFileId === file.id ? (
+                          <div
+                            className="inline-confirm-row"
+                            role="group"
+                            aria-label={t('Подтверждение')}
+                          >
+                            <span>{t('Точно удалить?')}</span>
+                            <button
+                              type="button"
+                              className="text-button danger"
+                              disabled={locked}
+                              onClick={async () => {
+                                setConfirmFileId(null);
+                                setBusy(true);
+                                setError(null);
+
+                                try {
+                                  await api(`/files/${file.id}`, { method: 'DELETE' });
+                                  await files();
+                                } catch (problem) {
+                                  setError(problem);
+                                } finally {
+                                  setBusy(false);
+                                }
+                              }}
+                            >
+                              {t('Да, удалить')}
+                            </button>
+                            <button
+                              type="button"
+                              className="text-button"
+                              disabled={locked}
+                              onClick={() => setConfirmFileId(null)}
+                            >
+                              {t('Отмена')}
+                            </button>
+                          </div>
+                        ) : (
                           <button
                             type="button"
                             className="text-button danger"
                             disabled={locked}
-                            onClick={async () => {
-                              setConfirmFileId(null);
-                              setBusy(true);
-                              setError(null);
-
-                              try {
-                                await api(`/files/${file.id}`, { method: 'DELETE' });
-                                await files();
-                              } catch (problem) {
-                                setError(problem);
-                              } finally {
-                                setBusy(false);
-                              }
-                            }}
+                            onClick={() => setConfirmFileId(file.id)}
                           >
-                            {t('Да, удалить')}
+                            {t('Удалить файл')}
                           </button>
-                          <button
-                            type="button"
-                            className="text-button"
-                            disabled={locked}
-                            onClick={() => setConfirmFileId(null)}
-                          >
-                            {t('Отмена')}
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          className="text-button danger"
-                          disabled={locked}
-                          onClick={() => setConfirmFileId(file.id)}
-                        >
-                          {t('Удалить файл')}
-                        </button>
-                      )}
-                    </div>
-                  ))}
+                        )}
+                      </div>
+                    ))}
+                </div>
               </details>
             )}
         </>
