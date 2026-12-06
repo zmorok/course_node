@@ -590,19 +590,21 @@ export function ProjectDetailsPage({ projectId, user }) {
               </Link>
               {project.status === 'DRAFT' && (
                 <button disabled={busy} onClick={() => command('publish')}>
-                  {t('Опубликовать проект ↗')}
+                  {t('Опубликовать проект')}
                 </button>
               )}
-              <button
-                className="secondary"
-                disabled={busy}
-                onClick={() => {
-                  setAction('cancel');
-                  setError(null);
-                }}
-              >
-                {t('Отменить проект')}
-              </button>
+              {project.status === 'OPEN' && (
+                <button
+                  className="secondary"
+                  disabled={busy}
+                  onClick={() => {
+                    setAction('cancel');
+                    setError(null);
+                  }}
+                >
+                  {t('Отменить проект')}
+                </button>
+              )}
               {project.status === 'DRAFT' && (
                 <button
                   className="text-button danger"

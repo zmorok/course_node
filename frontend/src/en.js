@@ -536,7 +536,7 @@ export const english = {
   'Опишите цель, ожидаемый результат и важные требования.':
     'Describe the goal, expected result and key requirements.',
   'Опубликовать отзыв': 'Publish review',
-  'Опубликовать проект ↗': 'Publish project ↗',
+  'Опубликовать проект': 'Publish project',
   'Опыт в деле': 'Experience in action',
   'Опыт и ваша роль в работе': 'Experience and your role in this work',
   'Опыт совместной работы': 'Working together',
