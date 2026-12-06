@@ -10,7 +10,7 @@ const fields = () => [
   ['middleName', t('Отчество'), 100, 'text', t('Введите отчество')],
   ['username', t('Имя пользователя'), 40, 'text', t('a-z, 0-9, _, от 3 симв.')],
   ['email', 'Email', 254, 'email', 'name@example.com'],
-  ['phone', t('Телефон'), 30, 'tel', '+375 29 000-00-00'],
+  ['phone', t('Телефон'), 25, 'tel', '+375 (29) 123-45-67'],
   ['headline', t('Специализация'), 200, 'text', t('Например, Frontend-разработчик')],
   ['city', t('Город'), 100, 'text', t('Введите город')],
   ['country', t('Страна'), 100, 'text', t('Введите страну')],
@@ -209,6 +209,7 @@ export function AdminAccountEditor({
                       id={`admin-edit-${key}`}
                       name={key}
                       type={type}
+                      inputMode={key === 'phone' ? 'tel' : undefined}
                       placeholder={placeholder}
                       minLength={key === 'username' ? 3 : undefined}
                       maxLength={max}
@@ -216,14 +217,14 @@ export function AdminAccountEditor({
                         key === 'username'
                           ? '[A-Za-z0-9_]{3,40}'
                           : key === 'phone'
-                            ? '\\+?[0-9 \\(\\)\\.\\-]{5,30}'
+                            ? '\\+[1-9](?:[ \\(\\)\\-]{0,3}[0-9]){6,14}'
                             : undefined
                       }
                       data-pattern-message={
                         key === 'username'
                           ? 'Имя пользователя: 3–40 символов (латиница, цифры и _)'
                           : key === 'phone'
-                            ? 'Телефон: 5–30 символов (цифры, +, пробелы, скобки и дефис)'
+                            ? 'Телефон: начните с +, от 7 до 15 цифр (например, +375 (29) 123-45-67)'
                             : undefined
                       }
                       data-length-message={

@@ -1129,7 +1129,7 @@ Object.assign(english, {
   'Клиент не найден': 'Client not found',
   'Конец периода должен быть не раньше начала': 'The end date must not precede the start date',
   'Конфликт данных': 'Data conflict',
-  'Максимальный размер файла – 10 МБ': 'Maximum file size is 10 MB',
+  'Максимальный размер файла 10 МБ': 'Maximum file size is 10 MB',
   'Можно добавить не более 30 работ': 'You can add up to 30 work items',
   'Можно прикрепить не более 8 изображений': 'You can attach up to 8 images',
   'Можно прикрепить не более 8 файлов': 'You can attach up to 8 files',
@@ -1289,6 +1289,8 @@ Object.assign(english, {
   'Проверьте формат значения': 'Check the value format',
   'Значение слишком мало': 'Value is too small',
   'Значение слишком велико': 'Value is too large',
+  'Введите корректную дату и время': 'Enter a valid date and time',
+  'Введите корректное число': 'Enter a valid number',
   'Введите корректное значение': 'Enter a valid value',
   'Укажите причину удаления аккаунта': 'Provide a reason for deleting this account',
   'Событие': 'Event',
@@ -1433,8 +1435,8 @@ Object.assign(english, {
   'Бюджет (BYN)': 'Budget (BYN)',
   'Имя пользователя: 3–40 символов (латиница, цифры и _)':
     'Username: 3–40 characters (Latin letters, digits, and _)',
-  'Телефон: 5–30 символов (цифры, +, пробелы, скобки и дефис)':
-    'Phone: 5–30 characters (digits, +, spaces, parentheses, and hyphen)',
+  'Телефон: начните с +, от 7 до 15 цифр (например, +375 (29) 123-45-67)':
+    'Phone: start with +, 7 to 15 digits (e.g. +375 (29) 123-45-67)',
   'Пароль должен содержать от 12 до 128 символов': 'Password must be 12 to 128 characters long',
   'Введите email': 'Enter your email',
   'Значение не должно быть меньше {0}': 'Value must be at least {0}',

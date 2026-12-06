@@ -7,6 +7,7 @@ import { InvitationComposer } from './InvitationPages.jsx';
 import { AvatarEditor, PortfolioPanel } from './PortfolioPanel.jsx';
 import { PasswordChange } from './PasswordChange.jsx';
 import { PublicReviews } from './Reviews.jsx';
+import { clearFormErrors } from './formValidation.js';
 
 const fieldDefinitions = (isClient = true) => [
   ['firstName', t('Имя'), 100, 'text', 'given-name'],
@@ -18,7 +19,7 @@ const fieldDefinitions = (isClient = true) => [
   ...(isClient
     ? [
         ['headline', t('Специализация'), 200],
-        ['phone', t('Телефон'), 30, 'tel', 'tel'],
+        ['phone', t('Телефон'), 25, 'tel', 'tel'],
         ['city', t('Город'), 100, 'text', 'address-level2'],
         ['country', t('Страна'), 100, 'text', 'country-name'],
         ['description', t('О себе'), 5000],
@@ -380,6 +381,7 @@ export function ProfilePage({ user, onUserChange }) {
                             }
                             onChange={(event) => {
                               setDraft((previous) => ({ ...previous, [name]: event.target.value }));
+                              clearFieldProblem(name);
                               setConfirmProfile(false);
                               setMessage('');
                             }}
@@ -389,6 +391,8 @@ export function ProfilePage({ user, onUserChange }) {
                             id={`profile-${name}`}
                             name={name}
                             type={type}
+                            inputMode={name === 'phone' ? 'tel' : undefined}
+                            placeholder={name === 'phone' ? '+375 (29) 123-45-67' : undefined}
                             maxLength={max}
                             autoComplete={complete}
                             required={['firstName', 'lastName', 'username', 'email'].includes(name)}
@@ -397,14 +401,14 @@ export function ProfilePage({ user, onUserChange }) {
                               name === 'username'
                                 ? '[A-Za-z0-9_]{3,40}'
                                 : name === 'phone'
-                                  ? '\\+?[0-9 \\(\\)\\.\\-]{5,30}'
+                                  ? '\\+[1-9](?:[ \\(\\)\\-]{0,3}[0-9]){6,14}'
                                   : undefined
                             }
                             data-pattern-message={
                               name === 'username'
                                 ? 'Имя пользователя: 3–40 символов (латиница, цифры и _)'
                                 : name === 'phone'
-                                  ? 'Телефон: 5–30 символов (цифры, +, пробелы, скобки и дефис)'
+                                  ? 'Телефон: начните с +, от 7 до 15 цифр (например, +375 (29) 123-45-67)'
                                   : undefined
                             }
                             data-length-message={
@@ -449,7 +453,10 @@ export function ProfilePage({ user, onUserChange }) {
                           maxLength={128}
                           required
                           value={currentPassword}
-                          onChange={(event) => setCurrentPassword(event.target.value)}
+                          onChange={(event) => {
+                            setCurrentPassword(event.target.value);
+                            clearFieldProblem('currentPassword');
+                          }}
                           aria-invalid={fieldHasProblem('currentPassword')}
                           aria-describedby={
                             fieldHasProblem('currentPassword')
@@ -486,12 +493,13 @@ export function ProfilePage({ user, onUserChange }) {
                         type="button"
                         className="secondary"
                         disabled={!dirty}
-                        onClick={() => {
+                        onClick={(event) => {
                           setDraft(original);
                           setCurrentPassword('');
                           setProfileError(null);
                           setConfirmProfile(false);
                           setMessage('');
+                          clearFormErrors(event.currentTarget.form);
                         }}
                       >
                         {t('Отменить изменения')}

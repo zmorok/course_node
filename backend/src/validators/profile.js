@@ -51,9 +51,9 @@ export const profileFields = {
   description: optional(safeText({ min: 0, max: 5000 }, true)),
   phone: optional(
     nullableText(
-      30,
-      /^\+?[0-9 ().-]{5,30}$/,
-      'Телефон: 5–30 символов (цифры, +, пробелы, скобки и дефис)',
+      25,
+      /^\+[1-9](?:[ ()-]{0,3}[0-9]){6,14}$/,
+      'Телефон: начните с +, от 7 до 15 цифр (например, +375 (29) 123-45-67)',
     ),
   ),
   city: optional(nullableText(100)),
