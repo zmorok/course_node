@@ -168,6 +168,7 @@ export function createProposalService({
         projectId: result.project.id,
         orderId: result.order?.id ?? null,
       });
+      realtime?.emitToAll('data.changed', { scopes: ['projects'], projectId: result.project.id });
       realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'] });
     }
 

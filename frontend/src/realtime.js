@@ -228,6 +228,7 @@ export function useRealtimeRefresh(scopes, callback, { match } = {}) {
 
     const targets = new Set(key.split(',').filter(Boolean));
     let timer = null;
+    let pendingDetail = null;
 
     const handleRealtime = (event) => {
       const detail = event.detail;
@@ -244,9 +245,21 @@ export function useRealtimeRefresh(scopes, callback, { match } = {}) {
         return;
       }
 
+      pendingDetail = pendingDetail
+        ? {
+            ...pendingDetail,
+            ...detail,
+            orderId: detail.orderId ?? pendingDetail.orderId,
+            projectId: detail.projectId ?? pendingDetail.projectId,
+          }
+        : detail;
+
       clearTimeout(timer);
       timer = setTimeout(() => {
-        callbackRef.current?.(detail);
+        const merged = pendingDetail;
+
+        pendingDetail = null;
+        callbackRef.current?.(merged);
       }, 250);
     };
 

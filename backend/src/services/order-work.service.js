@@ -98,7 +98,12 @@ export function createOrderWorkService({
   }
 
   // выполнение операции в транзакции с блокировками и повторной проверкой участников
-  async function runOrderOperation(actor, id, operation) {
+  async function runOrderOperation(
+    actor,
+    id,
+    operation,
+    { notifyProjects = false, broadcastProject = false } = {},
+  ) {
     requireFileActor(actor);
 
     const context = await repository.context(id);
@@ -172,9 +177,18 @@ export function createOrderWorkService({
       }
 
       realtime?.emitToUsers([context.customer_id, context.freelancer_id], 'data.changed', {
-        scopes: ['notifications', 'orders'],
+        scopes: notifyProjects
+          ? ['notifications', 'orders', 'projects']
+          : ['notifications', 'orders'],
         orderId: id,
+        ...(notifyProjects ? { projectId: context.project_id } : {}),
       });
+      if (broadcastProject) {
+        realtime?.emitToAll('data.changed', {
+          scopes: ['projects'],
+          projectId: context.project_id,
+        });
+      }
       realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'] });
 
       return result;
@@ -303,6 +317,7 @@ export function createOrderWorkService({
 
         return { submissionId };
       },
+      { notifyProjects: accept },
     );
   }
 
@@ -384,6 +399,7 @@ export function createOrderWorkService({
 
           return { orderId: id };
         },
+        { notifyProjects: true, broadcastProject: true },
       );
     },
 
