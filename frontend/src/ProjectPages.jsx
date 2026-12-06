@@ -397,6 +397,7 @@ export function ProjectDetailsPage({ projectId, user }) {
   const [action, setAction] = useState(null);
   const [reason, setReason] = useState('');
   const [message, setMessage] = useState('');
+  const [closedState, setClosedState] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -404,6 +405,7 @@ export function ProjectDetailsPage({ projectId, user }) {
     setLoading(true);
     setProject(null);
     setError(null);
+    setClosedState(null);
     api(`/projects/${encodeURIComponent(projectId)}`)
       .then((data) => {
         if (active) {
@@ -428,10 +430,23 @@ export function ProjectDetailsPage({ projectId, user }) {
 
   useRealtimeRefresh(
     ['projects', 'proposals', 'invitations', 'orders'],
-    () => {
+    (detail) => {
       api(`/projects/${encodeURIComponent(projectId)}`)
-        .then((data) => setProject(data.project))
-        .catch(() => {});
+        .then((data) => {
+          setProject(data.project);
+          setClosedState(null);
+        })
+        .catch((problem) => {
+          if (problem?.status === 404) {
+            setClosedState((previous) =>
+              detail?.orderId
+                ? { kind: 'order_created', orderId: detail.orderId }
+                : previous?.kind === 'order_created'
+                  ? previous
+                  : { kind: 'unavailable' },
+            );
+          }
+        });
     },
     { match: (detail) => !detail.projectId || detail.projectId === projectId },
   );
@@ -473,6 +488,50 @@ export function ProjectDetailsPage({ projectId, user }) {
       <div className="profile-card" role="status">
         {t('Загружаем проект…')}
       </div>
+    );
+  }
+
+  if (closedState) {
+    const created = closedState.kind === 'order_created';
+
+    return (
+      <section className="profile-card">
+        <h1>
+          {created
+            ? t('Ваш отклик принят — создан заказ')
+            : t('Проект больше не открыт для откликов')}
+        </h1>
+        <p className="profile-help">
+          {created
+            ? t(
+                'Заказчик подтвердил ваше предложение. Дальнейшая работа, условия и файлы перенесены в карточку заказа.',
+              )
+            : t(
+                'Заказчик уже выбрал исполнителя или отменил проект. Проверить статус своих откликов можно в личном кабинете.',
+              )}
+        </p>
+        <div className="proposal-actions">
+          {created ? (
+            <Link className="button-link" href={`/orders/${closedState.orderId}`}>
+              {t('Открыть заказ')}
+            </Link>
+          ) : (
+            <Link className="button-link" href="/projects">
+              {t('В каталог')}
+            </Link>
+          )}
+          {user && (
+            <Link className="text-link" href="/me/proposals">
+              {t('Мои отклики')}
+            </Link>
+          )}
+          {created && (
+            <Link className="text-link" href="/projects">
+              {t('← К проектам')}
+            </Link>
+          )}
+        </div>
+      </section>
     );
   }
 

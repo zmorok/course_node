@@ -1468,4 +1468,11 @@ Object.assign(english, {
   'Данные аккаунта изменены администратором. Войдите снова':
     'Account details were changed by an administrator. Sign in again',
   'Сессия завершена. Войдите снова': 'Session ended. Sign in again',
+  'Ваш отклик принят — создан заказ': 'Your proposal was accepted — an order was created',
+  'Проект больше не открыт для откликов': 'This project is no longer open for proposals',
+  'Заказчик подтвердил ваше предложение. Дальнейшая работа, условия и файлы перенесены в карточку заказа.':
+    'The client accepted your proposal. Further work, terms, and files have been moved to the order page.',
+  'Заказчик уже выбрал исполнителя или отменил проект. Проверить статус своих откликов можно в личном кабинете.':
+    'The client has already chosen a freelancer or cancelled the project. You can check your proposal status in your account.',
+  'Открыть заказ': 'Open order',
 });
