@@ -41,8 +41,8 @@ CREATE TABLE workify.users (
     updated_at timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT users_block_state_ck CHECK (
         (status = 'ACTIVE' AND blocked_by IS NULL AND blocked_at IS NULL AND blocked_until IS NULL AND block_reason IS NULL)
-        OR (status = 'BLOCKED' AND blocked_by IS NOT NULL AND blocked_at IS NOT NULL
-            AND block_reason IS NOT NULL AND btrim(block_reason) <> ''
+        OR (status = 'BLOCKED' AND blocked_by IS NOT NULL AND blocked_by <> id AND blocked_at IS NOT NULL
+            AND block_reason IS NOT NULL AND btrim(block_reason) <> '' AND length(block_reason) <= 5000
             AND (blocked_until IS NULL OR blocked_until > blocked_at))
     ),
     CHECK (updated_at >= created_at)
@@ -55,8 +55,8 @@ CREATE TABLE workify.profiles (
     first_name varchar(100) NOT NULL CHECK (btrim(first_name) <> ''),
     last_name varchar(100) NOT NULL CHECK (btrim(last_name) <> ''),
     headline varchar(200) NOT NULL DEFAULT '',
-    description text NOT NULL DEFAULT '',
-    phone varchar(30),
+    description text NOT NULL DEFAULT '' CHECK (length(description) <= 5000),
+    phone varchar(30) CHECK (phone IS NULL OR (length(phone) <= 25 AND phone ~ '^\+[1-9]([ ()-]{0,3}[0-9]){6,14}$')),
     city varchar(100),
     country varchar(100),
     created_at timestamptz NOT NULL DEFAULT now(),
@@ -82,11 +82,11 @@ CREATE TABLE workify.portfolio_items (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id uuid NOT NULL REFERENCES workify.users(id) ON DELETE RESTRICT,
     title varchar(200) NOT NULL CHECK (btrim(title) <> ''),
-    description text NOT NULL CHECK (btrim(description) <> ''),
+    description text NOT NULL CHECK (btrim(description) <> '' AND length(description) <= 5000),
     links text[] NOT NULL DEFAULT '{}',
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
-    CHECK (array_position(links, NULL) IS NULL),
+    CHECK (cardinality(links) <= 5 AND array_position(links, NULL) IS NULL),
     CHECK (updated_at >= created_at)
 );
 
@@ -102,7 +102,7 @@ CREATE TABLE workify.projects (
     customer_id uuid NOT NULL REFERENCES workify.users(id) ON DELETE RESTRICT,
     category_id uuid REFERENCES workify.categories(id) ON DELETE RESTRICT,
     title varchar(200) NOT NULL CHECK (btrim(title) <> ''),
-    description text NOT NULL DEFAULT '',
+    description text NOT NULL DEFAULT '' CHECK (length(description) <= 10000),
     budget numeric(12,2) CHECK (budget > 0),
     desired_deadline_at timestamptz,
     status varchar(20) NOT NULL DEFAULT 'DRAFT'
@@ -110,7 +110,7 @@ CREATE TABLE workify.projects (
     published_at timestamptz,
     completed_at timestamptz,
     cancelled_at timestamptz,
-    cancellation_reason text,
+    cancellation_reason text CHECK (cancellation_reason IS NULL OR length(cancellation_reason) <= 1000),
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
     UNIQUE (id, customer_id),
@@ -138,13 +138,13 @@ CREATE TABLE workify.proposals (
     project_id uuid NOT NULL,
     customer_id uuid NOT NULL,
     freelancer_id uuid NOT NULL REFERENCES workify.users(id) ON DELETE RESTRICT,
-    message text NOT NULL CHECK (btrim(message) <> ''),
+    message text NOT NULL CHECK (btrim(message) <> '' AND length(message) <= 5000),
     offered_price numeric(12,2) CHECK (offered_price > 0),
     offered_deadline_at timestamptz NOT NULL,
     status varchar(15) NOT NULL DEFAULT 'PENDING'
         CHECK (status IN ('PENDING', 'ACCEPTED', 'REJECTED', 'WITHDRAWN')),
     decided_at timestamptz,
-    closure_reason text,
+    closure_reason text CHECK (closure_reason IS NULL OR length(closure_reason) <= 1000),
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT proposals_project_owner_fk FOREIGN KEY (project_id, customer_id)
@@ -163,14 +163,14 @@ CREATE TABLE workify.project_invitations (
     project_id uuid NOT NULL,
     customer_id uuid NOT NULL,
     freelancer_id uuid NOT NULL REFERENCES workify.users(id) ON DELETE RESTRICT,
-    message text NOT NULL CHECK (btrim(message) <> ''),
+    message text NOT NULL CHECK (btrim(message) <> '' AND length(message) <= 5000),
     offered_price numeric(12,2) CHECK (offered_price > 0),
     offered_deadline_at timestamptz NOT NULL,
     expires_at timestamptz,
     status varchar(15) NOT NULL DEFAULT 'PENDING'
         CHECK (status IN ('PENDING', 'ACCEPTED', 'DECLINED', 'EXPIRED')),
     decided_at timestamptz,
-    closure_reason text,
+    closure_reason text CHECK (closure_reason IS NULL OR length(closure_reason) <= 1000),
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT invitations_project_owner_fk FOREIGN KEY (project_id, customer_id)
@@ -193,7 +193,7 @@ CREATE TABLE workify.orders (
     proposal_id uuid UNIQUE,
     invitation_id uuid UNIQUE,
     title_snapshot varchar(200) NOT NULL CHECK (btrim(title_snapshot) <> ''),
-    description_snapshot text NOT NULL CHECK (btrim(description_snapshot) <> ''),
+    description_snapshot text NOT NULL CHECK (btrim(description_snapshot) <> '' AND length(description_snapshot) <= 10000),
     agreed_price numeric(12,2) CHECK (agreed_price > 0),
     initial_deadline_at timestamptz NOT NULL,
     deadline_at timestamptz NOT NULL,
@@ -202,7 +202,7 @@ CREATE TABLE workify.orders (
     completed_at timestamptz,
     cancelled_at timestamptz,
     cancelled_by uuid REFERENCES workify.users(id) ON DELETE RESTRICT,
-    cancellation_reason text,
+    cancellation_reason text CHECK (cancellation_reason IS NULL OR length(cancellation_reason) <= 1000),
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT orders_project_owner_fk FOREIGN KEY (project_id, customer_id)
@@ -237,13 +237,13 @@ CREATE TABLE workify.order_submissions (
     order_id uuid NOT NULL,
     freelancer_id uuid NOT NULL,
     version integer NOT NULL CHECK (version > 0),
-    comment text NOT NULL CHECK (btrim(comment) <> ''),
+    comment text NOT NULL CHECK (btrim(comment) <> '' AND length(comment) <= 5000),
     links text[] NOT NULL DEFAULT '{}',
     status varchar(20) NOT NULL DEFAULT 'SUBMITTED'
         CHECK (status IN ('SUBMITTED', 'REVISION_REQUESTED', 'ACCEPTED', 'CANCELLED')),
     reviewed_by uuid,
     reviewed_at timestamptz,
-    review_comment text,
+    review_comment text CHECK (review_comment IS NULL OR length(review_comment) <= 5000),
     created_at timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT submissions_freelancer_fk FOREIGN KEY (order_id, freelancer_id)
         REFERENCES workify.orders(id, freelancer_id) ON DELETE RESTRICT,
@@ -251,7 +251,7 @@ CREATE TABLE workify.order_submissions (
         REFERENCES workify.orders(id, customer_id) ON DELETE RESTRICT,
     UNIQUE (order_id, version),
     UNIQUE (id, order_id),
-    CHECK (array_position(links, NULL) IS NULL),
+    CHECK (cardinality(links) <= 5 AND array_position(links, NULL) IS NULL),
     CHECK (
         (status = 'SUBMITTED' AND reviewed_by IS NULL AND reviewed_at IS NULL AND review_comment IS NULL)
         OR (status IN ('REVISION_REQUESTED', 'ACCEPTED') AND reviewed_by IS NOT NULL AND reviewed_at IS NOT NULL)
@@ -269,11 +269,11 @@ CREATE TABLE workify.order_deadline_requests (
     freelancer_id uuid NOT NULL,
     previous_deadline_at timestamptz NOT NULL,
     proposed_deadline_at timestamptz NOT NULL,
-    reason text NOT NULL CHECK (btrim(reason) <> ''),
+    reason text NOT NULL CHECK (btrim(reason) <> '' AND length(reason) <= 1000),
     status varchar(15) NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED', 'EXPIRED')),
     decided_by uuid,
     decided_at timestamptz,
-    decision_reason text,
+    decision_reason text CHECK (decision_reason IS NULL OR length(decision_reason) <= 1000),
     created_at timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT deadlines_freelancer_fk FOREIGN KEY (order_id, freelancer_id)
         REFERENCES workify.orders(id, freelancer_id) ON DELETE RESTRICT,
@@ -315,7 +315,7 @@ CREATE TABLE workify.reviews (
     author_id uuid NOT NULL,
     recipient_id uuid NOT NULL,
     rating smallint NOT NULL CHECK (rating BETWEEN 1 AND 5),
-    text text NOT NULL CHECK (btrim(text) <> ''),
+    text text NOT NULL CHECK (btrim(text) <> '' AND length(text) <= 5000),
     deleted_at timestamptz,
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
@@ -336,12 +336,12 @@ CREATE TABLE workify.complaints (
     reporter_id uuid NOT NULL,
     target_id uuid NOT NULL,
     reason varchar(80) NOT NULL CHECK (btrim(reason) <> ''),
-    description text NOT NULL CHECK (btrim(description) <> ''),
+    description text NOT NULL CHECK (btrim(description) <> '' AND length(description) <= 5000),
     status varchar(15) NOT NULL DEFAULT 'NEW' CHECK (status IN ('NEW', 'IN_REVIEW', 'RESOLVED', 'REJECTED')),
     assigned_admin_id uuid REFERENCES workify.users(id) ON DELETE RESTRICT,
     claimed_at timestamptz,
     resolved_at timestamptz,
-    resolution_note text,
+    resolution_note text CHECK (resolution_note IS NULL OR length(resolution_note) <= 5000),
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
     FOREIGN KEY (order_id, customer_id, freelancer_id)
@@ -364,10 +364,11 @@ CREATE TABLE workify.moderation_actions (
     admin_id uuid NOT NULL REFERENCES workify.users(id) ON DELETE RESTRICT,
     target_id uuid REFERENCES workify.users(id) ON DELETE RESTRICT,
     action_type varchar(20) NOT NULL CHECK (action_type IN ('REJECT', 'WARNING', 'TEMPORARY_BLOCK', 'PERMANENT_BLOCK')),
-    reason text NOT NULL CHECK (btrim(reason) <> ''),
+    reason text NOT NULL CHECK (btrim(reason) <> '' AND length(reason) <= 5000),
     expires_at timestamptz,
     created_at timestamptz NOT NULL DEFAULT now(),
     UNIQUE (id, target_id, admin_id, action_type),
+    CHECK (target_id IS NULL OR admin_id <> target_id),
     CHECK ((action_type = 'REJECT' AND complaint_id IS NOT NULL AND target_id IS NULL)
         OR (action_type <> 'REJECT' AND target_id IS NOT NULL)),
     CHECK ((action_type = 'TEMPORARY_BLOCK' AND expires_at IS NOT NULL AND expires_at > created_at)
@@ -384,7 +385,7 @@ CREATE TABLE workify.warnings (
     user_id uuid NOT NULL,
     issued_by uuid NOT NULL,
     action_type varchar(20) NOT NULL DEFAULT 'WARNING' CHECK (action_type = 'WARNING'),
-    message text NOT NULL CHECK (btrim(message) <> ''),
+    message text NOT NULL CHECK (btrim(message) <> '' AND length(message) <= 5000),
     expires_at timestamptz,
     read_at timestamptz,
     created_at timestamptz NOT NULL DEFAULT now(),
@@ -408,7 +409,7 @@ CREATE TABLE workify.notifications (
     order_id uuid REFERENCES workify.orders(id) ON DELETE RESTRICT,
     complaint_id uuid REFERENCES workify.complaints(id) ON DELETE RESTRICT,
     moderation_action_id uuid REFERENCES workify.moderation_actions(id) ON DELETE RESTRICT,
-    message text NOT NULL CHECK (btrim(message) <> ''),
+    message text NOT NULL CHECK (btrim(message) <> '' AND length(message) <= 2000),
     metadata jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(metadata) = 'object'),
     read_at timestamptz,
     created_at timestamptz NOT NULL DEFAULT now(),
@@ -629,6 +630,12 @@ ALTER TABLE workify.profiles
     ADD COLUMN middle_name varchar(100),
     ADD COLUMN gender varchar(10) CHECK (gender IN ('Male', 'Female', 'Other'));
 
+-- Account deletion.
+ALTER TABLE workify.users
+    ADD COLUMN deleted_at timestamptz,
+    ADD CONSTRAINT users_deleted_at_ck CHECK (deleted_at IS NULL OR deleted_at >= created_at);
+CREATE INDEX users_not_deleted_idx ON workify.users(created_at,id) WHERE deleted_at IS NULL;
+
 CREATE OR REPLACE VIEW workify.v_public_profiles AS
 SELECT u.id AS user_id, u.username, p.first_name, p.last_name, p.headline, p.description,
     p.city, p.country, pf.file_id AS avatar_file_id,
@@ -639,6 +646,7 @@ JOIN workify.profiles p ON p.user_id = u.id
 JOIN workify.v_user_ratings r ON r.user_id = u.id
 LEFT JOIN workify.profile_files pf ON pf.user_id = u.id
 WHERE u.role = 'CLIENT'
+    AND u.deleted_at IS NULL
     AND (u.status = 'ACTIVE' OR (u.blocked_until IS NOT NULL AND u.blocked_until <= now()));
 
 -- Portfolio and review media.
@@ -652,10 +660,6 @@ CREATE TABLE workify.review_files (
 );
 CREATE INDEX review_files_file_idx ON workify.review_files(file_id);
 
--- Account deletion.
-ALTER TABLE workify.users ADD COLUMN deleted_at timestamptz;
-CREATE INDEX users_not_deleted_idx ON workify.users(created_at,id) WHERE deleted_at IS NULL;
-
 -- Imported audit entries.
 CREATE TABLE workify.audit_imported_entries (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -666,6 +670,8 @@ CREATE TABLE workify.audit_imported_entries (
 );
 CREATE TRIGGER audit_imported_append_only BEFORE UPDATE OR DELETE ON workify.audit_imported_entries
  FOR EACH ROW EXECUTE FUNCTION workify.reject_history_mutation();
+CREATE TRIGGER audit_imported_append_only_truncate BEFORE TRUNCATE ON workify.audit_imported_entries
+ FOR EACH STATEMENT EXECUTE FUNCTION workify.reject_history_mutation();
 
 -- Reference categories and skills.
 -- Reference data only: no accounts, passwords, uploads or fabricated orders.

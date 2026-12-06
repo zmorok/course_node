@@ -148,8 +148,8 @@ test('активные заказы, гости, посторонние, адм�
   await pool.query("UPDATE workify.users SET role='ADMIN' WHERE id=$1", [app.a.id]);
   assert.equal((await app.review(app.a, order)).response.status, 403);
   await pool.query(
-    "UPDATE workify.users SET role='CLIENT',status='BLOCKED',blocked_by=id,blocked_at=now(),block_reason='test' WHERE id=$1",
-    [app.a.id],
+    "UPDATE workify.users SET role='CLIENT',status='BLOCKED',blocked_by=$2,blocked_at=now(),block_reason='test' WHERE id=$1",
+    [app.a.id, app.b.id],
   );
   assert.equal((await app.review(app.a, order)).response.status, 403);
   await pool.query(
@@ -345,13 +345,13 @@ test('видимость отзывов следует за профилем п�
 
   await app.review(app.a, order);
   await pool.query(
-    "UPDATE workify.users SET status='BLOCKED',blocked_by=id,blocked_at=now(),block_reason='test' WHERE id=$1",
-    [app.a.id],
+    "UPDATE workify.users SET status='BLOCKED',blocked_by=$2,blocked_at=now(),block_reason='test' WHERE id=$1",
+    [app.a.id, app.b.id],
   );
   assert.equal((await app.api(null, `/users/${app.b.id}/reviews`)).body.total, 1);
   await pool.query(
-    "UPDATE workify.users SET status='BLOCKED',blocked_by=id,blocked_at=now(),block_reason='test' WHERE id=$1",
-    [app.b.id],
+    "UPDATE workify.users SET status='BLOCKED',blocked_by=$2,blocked_at=now(),block_reason='test' WHERE id=$1",
+    [app.b.id, app.a.id],
   );
   assert.equal((await app.api(null, `/users/${app.b.id}/reviews`)).response.status, 404);
   await pool.query(

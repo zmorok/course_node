@@ -94,8 +94,8 @@ test('заказы требуют активную сессию CLIENT и уча
   await pool.query("UPDATE workify.users SET role='ADMIN' WHERE id=$1", [other.id]);
   assert.equal((await app.api(other, '/me/orders')).response.status, 403);
   await pool.query(
-    "UPDATE workify.users SET status='BLOCKED',blocked_by=id,blocked_at=now(),block_reason='test' WHERE id=$1",
-    [a.id],
+    "UPDATE workify.users SET status='BLOCKED',blocked_by=$2,blocked_at=now(),block_reason='test' WHERE id=$1",
+    [a.id, other.id],
   );
   assert.equal((await app.api(a, `/orders/${order.id}`)).response.status, 403);
   assert.equal((await app.api(b, `/orders/${order.id}`)).response.status, 200);

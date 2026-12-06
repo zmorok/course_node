@@ -1,6 +1,7 @@
 import { Router } from 'express';
 
 import { asyncHandler } from '../utils/async-handler.js';
+import { createRateLimit } from '../utils/rate-limit.js';
 
 import {
   notificationQuery,
@@ -18,6 +19,7 @@ export function createNotificationRouter(service, authService) {
   const router = Router();
   const controller = createNotificationController(service);
   const authenticate = authMiddleware(authService);
+  const writeRateLimit = createRateLimit(1, 300);
 
   router.get(
     '/me/notifications',
@@ -37,6 +39,7 @@ export function createNotificationRouter(service, authService) {
     '/me/notifications/read-all',
     authenticate,
     authCsrf,
+    writeRateLimit,
     validate(notificationEmptyQuery, 'query'),
     validate(notificationEmpty),
     asyncHandler(controller.markAllRead),
@@ -46,6 +49,7 @@ export function createNotificationRouter(service, authService) {
     '/me/notifications/:notificationId/read',
     authenticate,
     authCsrf,
+    writeRateLimit,
     validate(notificationParams, 'params'),
     validate(notificationEmptyQuery, 'query'),
     validate(notificationEmpty),

@@ -401,6 +401,7 @@ test('замена аватара проверяет владение изобр
 test('конкурентная привязка вложений сериализуется; заблокированные профили и профили ADMIN скрывают портфолио и медиа', async (context) => {
   const app = await setup(context);
   const owner = await app.register();
+  const blocker = await app.register();
   const file = (await app.upload(owner.token)).body.file;
 
   const results = await Promise.all(
@@ -411,8 +412,8 @@ test('конкурентная привязка вложений сериали�
 
   assert.deepEqual(results.map((r) => r.response.status).sort(), [201, 409]);
   await pool.query(
-    "UPDATE workify.users SET status='BLOCKED',blocked_by=id,blocked_at=now(),block_reason='test' WHERE id=$1",
-    [owner.id],
+    "UPDATE workify.users SET status='BLOCKED',blocked_by=$2,blocked_at=now(),block_reason='test' WHERE id=$1",
+    [owner.id, blocker.id],
   );
   assert.equal((await app.request(`/api/users/${owner.id}/portfolio`)).response.status, 404);
   assert.equal((await app.request(`/api/files/${file.id}`)).response.status, 404);

@@ -530,8 +530,8 @@ test('новые и текущие сессии учитывают смену р
   const source = await app.proposal(author, project);
 
   await pool.query(
-    "UPDATE workify.users SET status='BLOCKED',blocked_by=id,blocked_at=now(),block_reason='test' WHERE id=$1",
-    [author.id],
+    "UPDATE workify.users SET status='BLOCKED',blocked_by=$2,blocked_at=now(),block_reason='test' WHERE id=$1",
+    [author.id, owner.id],
   );
   assert.equal((await app.api(author, '/me/proposals')).response.status, 403);
 

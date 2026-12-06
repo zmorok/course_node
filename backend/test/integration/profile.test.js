@@ -401,10 +401,11 @@ test('ADMIN может редактировать свои личные данн
 test('блокировка и выход запрещают правку профиля; после истечения временной блокировки профиль снова публичен', async (context) => {
   const app = await setup(context);
   const account = await app.register();
+  const blocker = await app.register();
 
   await pool.query(
-    "UPDATE workify.users SET status='BLOCKED', blocked_by=id, blocked_at=now(), block_reason='Profile test' WHERE id=$1",
-    [account.id],
+    "UPDATE workify.users SET status='BLOCKED', blocked_by=$2, blocked_at=now(), block_reason='Profile test' WHERE id=$1",
+    [account.id, blocker.id],
   );
   for (const result of [
     await app.get(account.token),

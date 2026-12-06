@@ -51,7 +51,7 @@ function publicError(error) {
     return new AppError(409, 'CONFLICT', 'Конфликт данных');
   }
 
-  if (['23502', '23514', '22P02', '22003'].includes(error?.code)) {
+  if (['23502', '23514', '22P02', '22003', '22001'].includes(error?.code)) {
     return new AppError(422, 'VALIDATION_ERROR', 'Некорректные данные запроса');
   }
 

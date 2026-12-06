@@ -560,9 +560,10 @@ test('конкурентные правки сохраняют независи�
   );
 
   assert.deepEqual(published.map((r) => r.response.status).sort(), [200, 409]);
+  const blocker = await app.register();
   await pool.query(
-    "UPDATE workify.users SET status='BLOCKED',blocked_by=id,blocked_at=now(),block_reason='test' WHERE id=$1",
-    [owner.id],
+    "UPDATE workify.users SET status='BLOCKED',blocked_by=$2,blocked_at=now(),block_reason='test' WHERE id=$1",
+    [owner.id, blocker.id],
   );
   assert.equal((await app.api(owner.token, '/me/projects')).response.status, 403);
   assert.equal((await app.api(null, `/projects/${project.id}`)).response.status, 404);

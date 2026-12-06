@@ -191,6 +191,7 @@ test('ошибки базы данных преобразуются в безо�
     ['40P01', 409, 'CONFLICT'],
     ['23514', 422, 'VALIDATION_ERROR'],
     ['22P02', 422, 'VALIDATION_ERROR'],
+    ['22001', 422, 'VALIDATION_ERROR'],
     ['ECONNREFUSED', 503, 'SERVICE_UNAVAILABLE'],
     ['08006', 503, 'SERVICE_UNAVAILABLE'],
     ['57P01', 503, 'SERVICE_UNAVAILABLE'],

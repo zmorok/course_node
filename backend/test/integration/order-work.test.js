@@ -181,8 +181,8 @@ test('команды и история требуют роль CLIENT и отк�
   await pool.query("UPDATE workify.users SET role='ADMIN' WHERE id=$1", [app.freelancer.id]);
   assert.equal((await app.submit(order)).response.status, 403);
   await pool.query(
-    "UPDATE workify.users SET role='CLIENT',status='BLOCKED',blocked_by=id,blocked_at=now(),block_reason='test' WHERE id=$1",
-    [app.freelancer.id],
+    "UPDATE workify.users SET role='CLIENT',status='BLOCKED',blocked_by=$2,blocked_at=now(),block_reason='test' WHERE id=$1",
+    [app.freelancer.id, app.customer.id],
   );
   assert.equal((await app.submit(order)).response.status, 403);
   await pool.query(

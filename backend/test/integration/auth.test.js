@@ -266,10 +266,11 @@ test('выход идемпотентен, очищает cookie и заверш
 test('блокировка прекращает доступ, вход и refresh, оставляя доступным выход', async (context) => {
   const app = await setup(context);
   const account = await app.register();
+  const blocker = await app.register();
 
   await pool.query(
-    "UPDATE workify.users SET status='BLOCKED', blocked_by=id, blocked_at=now(), block_reason='Test block' WHERE id=$1",
-    [account.body.user.id],
+    "UPDATE workify.users SET status='BLOCKED', blocked_by=$2, blocked_at=now(), block_reason='Test block' WHERE id=$1",
+    [account.body.user.id, blocker.body.user.id],
   );
 
   const me = await app.request('/api/auth/me', bearer(account.token));
@@ -297,10 +298,11 @@ test('блокировка прекращает доступ, вход и refres
 test('истекшая временная блокировка не ограничивает обычный доступ пользователя', async (context) => {
   const app = await setup(context);
   const account = await app.register();
+  const blocker = await app.register();
 
   await pool.query(
-    "UPDATE workify.users SET status='BLOCKED', blocked_by=id, blocked_at=now()-interval '2 days', blocked_until=now()-interval '1 day', block_reason='Expired test' WHERE id=$1",
-    [account.body.user.id],
+    "UPDATE workify.users SET status='BLOCKED', blocked_by=$2, blocked_at=now()-interval '2 days', blocked_until=now()-interval '1 day', block_reason='Expired test' WHERE id=$1",
+    [account.body.user.id, blocker.body.user.id],
   );
 
   const me = await app.request('/api/auth/me', bearer(account.token));

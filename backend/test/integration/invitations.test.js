@@ -71,8 +71,8 @@ test('каталог ищет активных клиентов по имени 
   }
   await pool.query("UPDATE workify.users SET role='ADMIN' WHERE id=$1", [b.id]);
   await pool.query(
-    "UPDATE workify.users SET status='BLOCKED',blocked_by=id,blocked_at=now(),block_reason='test' WHERE id=$1",
-    [c.id],
+    "UPDATE workify.users SET status='BLOCKED',blocked_by=$2,blocked_at=now(),block_reason='test' WHERE id=$1",
+    [c.id, b.id],
   );
   assert.equal((await app.api(null, `/freelancers?search=${key}`)).body.total, 1);
   await pool.query(
@@ -473,8 +473,8 @@ test('текущая роль и блокировка защищают обе с
   const source = await app.invitation(owner, project, author);
 
   await pool.query(
-    "UPDATE workify.users SET status='BLOCKED',blocked_by=id,blocked_at=now(),block_reason='test' WHERE id=$1",
-    [owner.id],
+    "UPDATE workify.users SET status='BLOCKED',blocked_by=$2,blocked_at=now(),block_reason='test' WHERE id=$1",
+    [owner.id, author.id],
   );
 
   const blocked = await app.act(author, source, 'accept');

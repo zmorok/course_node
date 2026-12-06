@@ -169,8 +169,8 @@ test('уведомления отклоняют гостей, заблокиро
     403,
   );
   await pool.query(
-    "UPDATE workify.users SET status='BLOCKED',blocked_by=id,blocked_at=now(),block_reason='test' WHERE id=$1",
-    [app.a.id],
+    "UPDATE workify.users SET status='BLOCKED',blocked_by=$2,blocked_at=now(),block_reason='test' WHERE id=$1",
+    [app.a.id, app.b.id],
   );
   assert.equal((await list(app, app.a)).response.status, 403);
   assert.equal(

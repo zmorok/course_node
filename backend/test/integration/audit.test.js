@@ -228,8 +228,8 @@ test('только действующие администраторы чита�
   await pool.query("UPDATE workify.users SET role='CLIENT' WHERE id=$1", [app.admin.id]);
   assert.equal((await app.api(app.admin, '/admin/audit')).response.status, 403);
   await pool.query(
-    "UPDATE workify.users SET role='ADMIN',status='BLOCKED',blocked_by=id,blocked_at=now(),block_reason='test' WHERE id=$1",
-    [app.admin.id],
+    "UPDATE workify.users SET role='ADMIN',status='BLOCKED',blocked_by=$2,blocked_at=now(),block_reason='test' WHERE id=$1",
+    [app.admin.id, app.a.id],
   );
   assert.equal((await app.api(app.admin, '/admin/audit')).response.status, 403);
 
@@ -412,8 +412,8 @@ test('вход перепроверяет блокировку после ожи
 
     assert(waiting);
     await client.query(
-      "UPDATE workify.users SET status='BLOCKED',blocked_by=id,blocked_at=clock_timestamp(),block_reason='test' WHERE id=$1",
-      [app.a.id],
+      "UPDATE workify.users SET status='BLOCKED',blocked_by=$2,blocked_at=clock_timestamp(),block_reason='test' WHERE id=$1",
+      [app.a.id, app.admin.id],
     );
     await client.query('COMMIT');
     assert.equal((await pending).response.status, 403);

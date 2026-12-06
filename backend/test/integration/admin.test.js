@@ -123,8 +123,8 @@ test('маршруты администратора отклоняют гост�
   await pool.query("UPDATE workify.users SET role='CLIENT' WHERE id=$1", [app.admin.id]);
   assert.equal((await app.api(app.admin, '/admin/users')).response.status, 403);
   await pool.query(
-    "UPDATE workify.users SET role='ADMIN',status='BLOCKED',blocked_by=id,blocked_at=now(),block_reason='test' WHERE id=$1",
-    [app.admin.id],
+    "UPDATE workify.users SET role='ADMIN',status='BLOCKED',blocked_by=$2,blocked_at=now(),block_reason='test' WHERE id=$1",
+    [app.admin.id, app.a.id],
   );
   assert.equal((await app.api(app.admin, '/admin/complaints')).response.status, 403);
 });

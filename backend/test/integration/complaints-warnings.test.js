@@ -170,8 +170,8 @@ test('жалобы отклоняют активные заказы, госте�
   await pool.query("UPDATE workify.users SET role='ADMIN' WHERE id=$1", [app.a.id]);
   assert.equal((await app.complain(app.a, order)).response.status, 403);
   await pool.query(
-    "UPDATE workify.users SET role='CLIENT',status='BLOCKED',blocked_by=id,blocked_at=now(),block_reason='test' WHERE id=$1",
-    [app.a.id],
+    "UPDATE workify.users SET role='CLIENT',status='BLOCKED',blocked_by=$2,blocked_at=now(),block_reason='test' WHERE id=$1",
+    [app.a.id, app.b.id],
   );
   assert.equal((await app.complain(app.a, order)).response.status, 403);
   await pool.query(
