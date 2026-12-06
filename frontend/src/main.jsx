@@ -36,6 +36,7 @@ const ComplaintsPage = lazyPage(() => import('./Complaints.jsx'), 'ComplaintsPag
 const WarningsPage = lazyPage(() => import('./Complaints.jsx'), 'WarningsPage');
 const AdminPage = lazyPage(() => import('./AdminPage.jsx'), 'AdminPage');
 const AuditPage = lazyPage(() => import('./AuditPage.jsx'), 'AuditPage');
+const showLogoutNotice = false;
 
 function App() {
   const location = useLocation();
@@ -91,7 +92,7 @@ function App() {
 
     const handleSessionEnded = (event) => {
       setUser(null);
-      setNotice(event.detail ?? uiMessage('Вы вышли из аккаунта'));
+      setNotice(event.detail ?? (showLogoutNotice ? uiMessage('Вы вышли из аккаунта') : ''));
     };
 
     window.addEventListener('workify:session-ended', handleSessionEnded);
