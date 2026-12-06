@@ -29,8 +29,31 @@ function isInvalidEmailFormat(control) {
   );
 }
 
-function isControlValid(control) {
-  return control.validity.valid && !isWhitespaceEmpty(control) && !isInvalidEmailFormat(control);
+function getDataMaxLength(control) {
+  const raw = control.dataset?.maxLength;
+
+  if (!raw) {
+    return null;
+  }
+
+  const limit = Number(raw);
+
+  return Number.isInteger(limit) && limit > 0 ? limit : null;
+}
+
+function isExceedingDataMaxLength(control) {
+  const limit = getDataMaxLength(control);
+
+  return limit !== null && control.value.length > limit;
+}
+
+export function isControlValid(control) {
+  return (
+    control.validity.valid &&
+    !isWhitespaceEmpty(control) &&
+    !isInvalidEmailFormat(control) &&
+    !isExceedingDataMaxLength(control)
+  );
 }
 
 function defaultRequiredMessage(control) {
@@ -92,8 +115,14 @@ export function fieldValidationMessage(control, customPatternMessage) {
     return uiMessage('Минимум символов: {0}', [control.minLength]);
   }
 
-  if (validity.tooLong) {
-    return uiMessage('Максимум символов: {0}', [control.maxLength]);
+  if (validity.tooLong || isExceedingDataMaxLength(control)) {
+    if (control.dataset?.lengthMessage) {
+      return uiMessage(control.dataset.lengthMessage);
+    }
+
+    const limit = getDataMaxLength(control) ?? control.maxLength;
+
+    return uiMessage('Максимум символов: {0}', [limit]);
   }
 
   if (validity.patternMismatch) {

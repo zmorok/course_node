@@ -2,7 +2,7 @@ import { Link } from './Navigation.jsx';
 import { uiMessage, t, locale } from './i18n.js';
 import React, { useState } from 'react';
 import { ErrorMessage } from './Ui.jsx';
-import { fieldValidationMessage } from './formValidation.js';
+import { fieldValidationMessage, isControlValid } from './formValidation.js';
 
 const fields = (isRegister) => ({
   firstName: [t('Имя'), 'text', 'given-name', t('Введите имя')],
@@ -86,12 +86,14 @@ export function AuthPanel({ onAuthenticate, restoring, notice }) {
         control?.value?.trim() &&
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(control.value.trim());
 
-      if (control && control.willValidate && (!control.validity.valid || invalidEmail)) {
+      if (control && control.willValidate && (!isControlValid(control) || invalidEmail)) {
         const message = invalidEmail
           ? uiMessage('Введите корректный email')
           : name === 'username' && (control.validity.tooShort || control.validity.patternMismatch)
             ? uiMessage('3–40 символов: латиница, цифры и _')
-            : name === 'password' && isRegister && control.validity.tooShort
+            : name === 'password' &&
+                isRegister &&
+                (control.validity.tooShort || control.value.length > 128)
               ? uiMessage('От 12 до 128 символов. Пробелы учитываются.')
               : fieldValidationMessage(
                   control,
@@ -212,13 +214,14 @@ export function AuthPanel({ onAuthenticate, restoring, notice }) {
                         }
                         maxLength={
                           type === 'password'
-                            ? 128
+                            ? undefined
                             : name === 'email'
                               ? 254
                               : name === 'username'
                                 ? 40
                                 : 100
                         }
+                        data-max-length={type === 'password' ? 128 : undefined}
                         pattern={name === 'username' ? '[A-Za-z0-9_]{3,40}' : undefined}
                         aria-invalid={Boolean(issue || invalidByAuth)}
                         aria-describedby={issue ? `${name}-error` : undefined}

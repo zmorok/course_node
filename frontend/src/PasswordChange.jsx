@@ -75,7 +75,13 @@ export function PasswordChange() {
                 type={visible ? 'text' : 'password'}
                 required
                 minLength={key === 'currentPassword' ? 1 : 12}
-                maxLength={128}
+                maxLength={key === 'currentPassword' ? 128 : undefined}
+                data-max-length={key === 'currentPassword' ? undefined : '128'}
+                data-length-message={
+                  key === 'currentPassword'
+                    ? undefined
+                    : 'Пароль должен содержать от 12 до 128 символов'
+                }
                 autoComplete={key === 'currentPassword' ? 'current-password' : 'new-password'}
                 aria-invalid={key === 'repeat' && mismatch ? true : undefined}
                 value={draft[key]}

@@ -310,7 +310,7 @@ export function AdminAccountEditor({
                       autoComplete="new-password"
                       required={creating}
                       minLength={12}
-                      maxLength={128}
+                      data-max-length="128"
                       data-length-message="Пароль должен содержать от 12 до 128 символов"
                       value={draft[passwordKey]}
                       aria-invalid={Boolean(passwordIssue)}
