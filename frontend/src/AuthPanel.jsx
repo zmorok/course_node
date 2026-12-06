@@ -308,7 +308,12 @@ export function AccountPanel({ user, onLogout }) {
             </Link>
           </>
         )}
-        <button type="button" className="text-button" disabled={busy} onClick={() => run(onLogout)}>
+        <button
+          type="button"
+          className="text-button danger"
+          disabled={busy}
+          onClick={() => run(onLogout)}
+        >
           {t('Выйти из аккаунта')}
         </button>
       </div>
