@@ -5,6 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
 import { useRealtimeRefresh } from './realtime.js';
 import { Icon } from './Icon.jsx';
+import { clearFormErrors } from './formValidation.js';
 
 export function FreelancerPage() {
   const query = getLocation().search;
@@ -153,7 +154,11 @@ export function FreelancerPage() {
                 {t('Найти исполнителей ')}
                 <Icon name="magnifying-glass" />
               </button>
-              <Link className="filter-reset text-link" href="/freelancers">
+              <Link
+                className="filter-reset text-link"
+                href="/freelancers"
+                onClick={(event) => clearFormErrors(event.currentTarget.closest('form'))}
+              >
                 {t('Сбросить')}
               </Link>
             </div>

@@ -7,6 +7,7 @@ import { api } from './api.js';
 import { useRealtimeRefresh } from './realtime.js';
 import { uploadFile } from './files.js';
 import { FileLink } from './PortfolioPanel.jsx';
+import { markFormValidity, setControlError } from './formValidation.js';
 
 const formatDate = (value) =>
   value
@@ -294,12 +295,31 @@ export function OrderWorkPanel({
 
   function sendDeadline(event) {
     event.preventDefault();
+    setError(null);
+
+    const form = event.currentTarget;
+    const valid = markFormValidity(form);
+    const dateInput = form.querySelector('#order-new-deadline');
+
+    if (!valid) {
+      return;
+    }
 
     const proposed = new Date(deadlineDraft.date);
 
     if (!Number.isFinite(proposed.getTime())) {
-      setErrorArea('deadline');
-      setError({ message: uiMessage('Укажите дату и время нового срока.') });
+      setControlError(dateInput, uiMessage('Введите корректную дату и время'));
+      dateInput?.focus();
+
+      return;
+    }
+
+    if (
+      proposed.getTime() <= Date.now() ||
+      (order.deadlineAt && proposed.getTime() === new Date(order.deadlineAt).getTime())
+    ) {
+      setControlError(dateInput, uiMessage('Укажите будущий срок, отличный от текущего'));
+      dateInput?.focus();
 
       return;
     }
@@ -689,7 +709,12 @@ export function OrderWorkPanel({
       </div>
       <ErrorMessage error={errorArea === 'deadline' ? error : null} />
       {deadlineDraft && order.permissions.requestDeadline && (
-        <form noValidate className="order-work-form" onSubmit={sendDeadline}>
+        <form
+          noValidate
+          data-custom-validation="true"
+          className="order-work-form"
+          onSubmit={sendDeadline}
+        >
           <fieldset disabled={locked}>
             <legend>{t('Запрос изменения срока')}</legend>
             <div className="field">
@@ -699,11 +724,15 @@ export function OrderWorkPanel({
                 type="datetime-local"
                 required
                 value={deadlineDraft.date}
+                onInput={() => {
+                  if (errorArea === 'deadline') {
+                    setError(null);
+                  }
+                }}
                 onChange={(event) =>
                   setDeadlineDraft({ ...deadlineDraft, date: event.target.value })
                 }
               />
-              <small>{t('Будущая дата и время, отличные от текущего срока.')}</small>
             </div>
             <div className="field">
               <label htmlFor="order-deadline-reason">{t('Причина изменения срока')}</label>
@@ -714,9 +743,12 @@ export function OrderWorkPanel({
                 maxLength={1000}
                 rows={3}
                 value={deadlineDraft.reason}
-                onChange={(event) =>
-                  setDeadlineDraft({ ...deadlineDraft, reason: event.target.value })
-                }
+                onChange={(event) => {
+                  setDeadlineDraft({ ...deadlineDraft, reason: event.target.value });
+                  if (errorArea === 'deadline') {
+                    setError(null);
+                  }
+                }}
               />
             </div>
             <div className="proposal-actions">

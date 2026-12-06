@@ -10,6 +10,7 @@ import { FileLink } from './PortfolioPanel.jsx';
 import { ProjectProposals } from './ProposalPages.jsx';
 import { InvitationList } from './InvitationPages.jsx';
 import { Icon } from './Icon.jsx';
+import { clearFormErrors } from './formValidation.js';
 
 const getProjectStatusLabels = () => ({
   DRAFT: t('Черновик'),
@@ -268,7 +269,11 @@ export function ProjectListPage({ user, mine = false }) {
                   {t('Применить фильтры ')}
                   <Icon name="check" />
                 </button>
-                <Link className="filter-reset text-link" href={path}>
+                <Link
+                  className="filter-reset text-link"
+                  href={path}
+                  onClick={(event) => clearFormErrors(event.currentTarget.closest('form'))}
+                >
                   {t('Сбросить')}
                 </Link>
               </div>
@@ -367,7 +372,11 @@ export function ProjectListPage({ user, mine = false }) {
                   {t('Применить фильтры ')}
                   <Icon name="check" />
                 </button>
-                <Link className="filter-reset text-link" href={path}>
+                <Link
+                  className="filter-reset text-link"
+                  href={path}
+                  onClick={(event) => clearFormErrors(event.currentTarget.closest('form'))}
+                >
                   {t('Сбросить')}
                 </Link>
               </div>

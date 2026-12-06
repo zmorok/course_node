@@ -11,6 +11,7 @@ import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
 import { FileLink } from './PortfolioPanel.jsx';
 import { Icon } from './Icon.jsx';
+import { clearFormErrors } from './formValidation.js';
 
 const formatDate = (value) => (value ? new Date(value).toLocaleString(locale()) : '–');
 const statuses = () => ({
@@ -253,7 +254,11 @@ export function FilterForm({ path, fields, advancedFields = [] }) {
         )}
         <div className="admin-filter-actions">
           <button className="secondary">{t('Применить фильтры')}</button>
-          <Link className="text-link filter-reset" href={path}>
+          <Link
+            className="text-link filter-reset"
+            href={path}
+            onClick={(event) => clearFormErrors(event.currentTarget.closest('form'))}
+          >
             {t('Сбросить')}
           </Link>
         </div>

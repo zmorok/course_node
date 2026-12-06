@@ -52,6 +52,18 @@ function defaultRequiredMessage(control) {
 export function fieldValidationMessage(control, customPatternMessage) {
   const { validity } = control;
 
+  if (validity.badInput) {
+    if (['datetime-local', 'date', 'time'].includes(control.type)) {
+      return uiMessage('Введите корректную дату и время');
+    }
+
+    if (control.type === 'number') {
+      return uiMessage('Введите корректное число');
+    }
+
+    return uiMessage('Введите корректное значение');
+  }
+
   if (validity.valueMissing || isWhitespaceEmpty(control)) {
     return defaultRequiredMessage(control);
   }
@@ -146,6 +158,15 @@ function renderInlineError(control, message) {
   note.textContent = t(message);
 }
 
+export function setControlError(control, message) {
+  if (!control) {
+    return;
+  }
+
+  control.dataset.invalid = 'true';
+  renderInlineError(control, message);
+}
+
 export function clearControlError(control) {
   delete control.dataset.invalid;
   const note = findInlineError(control);
@@ -184,6 +205,20 @@ export function markFormValidity(form) {
   }
 
   return valid;
+}
+
+export function clearFormErrors(form) {
+  if (!form) {
+    return;
+  }
+
+  for (const control of form.querySelectorAll(CONTROL_SELECTOR)) {
+    clearControlError(control);
+  }
+
+  for (const note of form.querySelectorAll('small[data-validation-error="true"]')) {
+    note.remove();
+  }
 }
 
 export function clearValidControl(element) {
