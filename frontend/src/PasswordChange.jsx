@@ -11,6 +11,7 @@ export function PasswordChange() {
   const [error, setError] = useState(null);
   const [mismatch, setMismatch] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [visible, setVisible] = useState(false);
 
   async function commit() {
     setConfirming(false);
@@ -71,7 +72,7 @@ export function PasswordChange() {
               <label htmlFor={`password-${key}`}>{label}</label>
               <input
                 id={`password-${key}`}
-                type="password"
+                type={visible ? 'text' : 'password'}
                 required
                 minLength={key === 'currentPassword' ? 1 : 12}
                 maxLength={128}
@@ -90,6 +91,14 @@ export function PasswordChange() {
             </div>
           ))}
           <p className="profile-help">{t('От 12 до 128 символов.')}</p>
+          <label className="show-password">
+            <input
+              type="checkbox"
+              checked={visible}
+              onChange={(event) => setVisible(event.target.checked)}
+            />
+            {t('Показать пароли')}
+          </label>
           {confirming ? (
             <div className="inline-confirm" role="group" aria-label={t('Подтверждение')}>
               <span>{t('Действительно изменить пароль?')}</span>

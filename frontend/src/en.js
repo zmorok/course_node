@@ -713,6 +713,7 @@ export const english = {
   'Пока нет оценок': 'No ratings yet',
   'Показать все заказы': 'Show all orders',
   'Показать пароль': 'Show password',
+  'Показать пароли': 'Show passwords',
   'Пол': 'Gender',
   'Получатель вашего отзыва:': 'Your review recipient:',
   'Полученные': 'Received',
