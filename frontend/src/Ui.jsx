@@ -35,6 +35,15 @@ export function StatusBadge({ status, labels }) {
   );
 }
 
+export function CharCounter({ value, max }) {
+  const count = String(value ?? '').length;
+  return (
+    <small className={`char-counter${count > max ? ' is-over' : ''}`}>
+      {count} / {max}
+    </small>
+  );
+}
+
 export function Pagination({
   data,
   page = data.page,

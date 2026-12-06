@@ -1,7 +1,7 @@
 import { navigate, getLocation } from './navigation.js';
 import { Link } from './Navigation.jsx';
 import { uiMessage, t, locale, formatByn } from './i18n.js';
-import { Pagination, ErrorMessage, StatusBadge } from './Ui.jsx';
+import { Pagination, ErrorMessage, StatusBadge, CharCounter } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
 import { useRealtimeRefresh } from './realtime.js';
@@ -190,7 +190,7 @@ export function ProjectListPage({ user, mine = false }) {
         value={filters[key]}
         min={type === 'number' ? '0' : undefined}
         step={type === 'number' ? '0.01' : undefined}
-        maxLength={key === 'search' ? 100 : undefined}
+        data-max-length={key === 'search' ? 100 : undefined}
         onChange={(event) => setFilters({ ...filters, [key]: event.target.value })}
       />
     </div>
@@ -214,7 +214,7 @@ export function ProjectListPage({ user, mine = false }) {
 
   return (
     <>
-      <div className="profile-page-heading">
+      <div className="profile-page-heading project-detail-heading">
         <div>
           <h1>{mine ? t('Мои проекты') : t('Каталог проектов')}</h1>
         </div>
@@ -498,7 +498,7 @@ export function ProjectDetailsPage({ projectId, user }) {
 
   return (
     <>
-      <div className="profile-page-heading">
+      <div className="profile-page-heading project-detail-heading">
         <div>
           <h1 className="project-title">{t('Проект "{0}"', [project.title])}</h1>
           <div className="project-card-top">
@@ -633,11 +633,12 @@ export function ProjectDetailsPage({ projectId, user }) {
                     id="cancel-reason"
                     className="textarea-fixed"
                     required
-                    maxLength={1000}
+                    data-max-length={1000}
                     rows={3}
                     value={reason}
                     onChange={(event) => setReason(event.target.value)}
                   />
+                  <CharCounter value={reason} max={1000} />
                 </div>
                 <button type="submit">{t('Подтвердить отмену')}</button>
                 <button type="button" className="text-button" onClick={() => setAction(null)}>
@@ -889,10 +890,11 @@ export function ProjectEditorPage({ projectId, user }) {
                   <input
                     id="project-title"
                     required
-                    maxLength={200}
+                    data-max-length={200}
                     value={draft.title}
                     onChange={(event) => setDraft({ ...draft, title: event.target.value })}
                   />
+                  <CharCounter value={draft.title} max={200} />
                 </div>
                 <div className="field">
                   <label htmlFor="project-description">{t('Описание задачи')}</label>
@@ -900,10 +902,11 @@ export function ProjectEditorPage({ projectId, user }) {
                     id="project-description"
                     className="textarea-fixed"
                     rows={6}
-                    maxLength={10000}
+                    data-max-length={10000}
                     value={draft.description}
                     onChange={(event) => setDraft({ ...draft, description: event.target.value })}
                   />
+                  <CharCounter value={draft.description} max={10000} />
                   <small>{t('Опишите цель, ожидаемый результат и важные требования.')}</small>
                 </div>
                 <div className="project-editor-meta-row">
@@ -933,7 +936,6 @@ export function ProjectEditorPage({ projectId, user }) {
                       value={draft.budget}
                       onChange={(event) => setDraft({ ...draft, budget: event.target.value })}
                     />
-                    <small>{t('Можно оставить пустым и обсудить с исполнителем.')}</small>
                   </div>
                   <div className="field">
                     <label htmlFor="project-deadline">{t('Желаемый срок')}</label>
@@ -945,7 +947,6 @@ export function ProjectEditorPage({ projectId, user }) {
                         setDraft({ ...draft, desiredDeadlineAt: event.target.value })
                       }
                     />
-                    <small>{t('Время в вашем часовом поясе. Поле необязательное.')}</small>
                   </div>
                 </div>
               </div>

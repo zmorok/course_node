@@ -1,6 +1,6 @@
 import { uiMessage, t, locale } from './i18n.js';
 import { Icon } from './Icon.jsx';
-import { ErrorMessage } from './Ui.jsx';
+import { ErrorMessage, CharCounter } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
 import { useRealtimeRefresh } from './realtime.js';
@@ -182,11 +182,12 @@ export function OrderHistoryPanel({ order, onChange, section = 'all' }) {
                       id="order-cancel-reason"
                       className="textarea-fixed"
                       required
-                      maxLength={1000}
+                      data-max-length={1000}
                       rows={3}
                       value={reason}
                       onChange={(event) => setReason(event.target.value)}
                     />
+                    <CharCounter value={reason} max={1000} />
                   </div>
                   <div className="proposal-actions">
                     <button type="submit">

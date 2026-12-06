@@ -711,6 +711,22 @@ footer {
   color: var(--wf-status-danger);
 }
 
+.char-counter,
+.field .char-counter {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--wf-text-secondary);
+  text-align: right;
+}
+
+.char-counter.is-over,
+.field .char-counter.is-over {
+  color: var(--wf-status-danger);
+  font-weight: 600;
+}
+
 .show-password {
   display: flex;
   align-items: center;
@@ -930,6 +946,14 @@ footer {
 
 .profile-page-heading > div {
   min-width: 0;
+}
+
+.profile-page-heading > .text-link,
+.profile-page-heading > .text-button,
+.profile-page-heading > .button-link,
+.profile-page-heading > .button-secondary {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .profile-page-heading .profile-help {
@@ -1747,6 +1771,17 @@ summary {
   grid-template-columns: minmax(0, 1fr) 320px;
   align-items: start;
   gap: 24px;
+}
+
+.profile-page-heading.project-detail-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: 24px;
+}
+
+.profile-page-heading.project-detail-heading > .text-link {
+  justify-self: end;
 }
 
 /* Заказ: условия, действия, версии результата и история. */
@@ -3016,7 +3051,8 @@ pre.audit-details {
     gap: 24px;
   }
 
-  .project-detail-layout {
+  .project-detail-layout,
+  .profile-page-heading.project-detail-heading {
     grid-template-columns: minmax(0, 1fr) 280px;
   }
 
@@ -3073,6 +3109,7 @@ pre.audit-details {
   .app-layout-workspace .projects-layout.projects-layout-mine,
   .projects-layout.projects-layout-mine,
   .project-detail-layout,
+  .profile-page-heading.project-detail-heading,
   .project-editor-grid,
   .profile-layout,
   .public-profile-layout,

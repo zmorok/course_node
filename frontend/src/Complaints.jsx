@@ -3,7 +3,7 @@ import { Link } from './Navigation.jsx';
 import { uiMessage, t, locale } from './i18n.js';
 import { Icon } from './Icon.jsx';
 import { StatusBadge } from './Ui.jsx';
-import { Pagination, ErrorMessage } from './Ui.jsx';
+import { Pagination, ErrorMessage, CharCounter } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
 import { useRealtimeRefresh } from './realtime.js';
@@ -143,20 +143,22 @@ function ComplaintActions({ complaint, onSaved }) {
               {t('Причина')}
               <input
                 required
-                maxLength={80}
+                data-max-length={80}
                 value={draft.reason}
                 onChange={(event) => setDraft({ ...draft, reason: event.target.value })}
               />
+              <CharCounter value={draft.reason} max={80} />
             </label>
             <label>
               {t('Описание')}
               <textarea
                 className="textarea-fixed"
                 required
-                maxLength={5000}
+                data-max-length={5000}
                 value={draft.description}
                 onChange={(event) => setDraft({ ...draft, description: event.target.value })}
               />
+              <CharCounter value={draft.description} max={5000} />
             </label>
             {draft.files.map((file) => (
               <div className="attachment-row" key={file.id}>
@@ -476,10 +478,11 @@ export function OrderComplaint({ order }) {
               <input
                 id="complaint-reason"
                 required
-                maxLength={80}
+                data-max-length={80}
                 value={draft.reason}
                 onChange={(event) => setDraft({ ...draft, reason: event.target.value })}
               />
+              <CharCounter value={draft.reason} max={80} />
             </div>
             <div className="field">
               <label htmlFor="complaint-description">{t('Описание ситуации')}</label>
@@ -487,11 +490,12 @@ export function OrderComplaint({ order }) {
                 id="complaint-description"
                 className="textarea-fixed"
                 required
-                maxLength={5000}
+                data-max-length={5000}
                 rows={5}
                 value={draft.description}
                 onChange={(event) => setDraft({ ...draft, description: event.target.value })}
               />
+              <CharCounter value={draft.description} max={5000} />
             </div>
             <h3>
               {t('Доказательства · ')}

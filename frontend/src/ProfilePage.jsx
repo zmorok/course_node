@@ -8,6 +8,7 @@ import { AvatarEditor, PortfolioPanel } from './PortfolioPanel.jsx';
 import { PasswordChange } from './PasswordChange.jsx';
 import { PublicReviews } from './Reviews.jsx';
 import { clearFormErrors } from './formValidation.js';
+import { CharCounter } from './Ui.jsx';
 
 const fieldDefinitions = (isClient = true) => [
   ['firstName', t('Имя'), 100, 'text', 'given-name'],
@@ -373,7 +374,7 @@ export function ProfilePage({ user, onUserChange }) {
                             className="textarea-fixed"
                             name={name}
                             rows={5}
-                            maxLength={max}
+                            data-max-length={max}
                             value={draft[name]}
                             aria-invalid={fieldHasProblem(name)}
                             aria-describedby={
@@ -393,7 +394,7 @@ export function ProfilePage({ user, onUserChange }) {
                             type={type}
                             inputMode={name === 'phone' ? 'tel' : undefined}
                             placeholder={name === 'phone' ? '+375 (29) 123-45-67' : undefined}
-                            maxLength={max}
+                            data-max-length={max}
                             autoComplete={complete}
                             required={['firstName', 'lastName', 'username', 'email'].includes(name)}
                             minLength={name === 'username' ? 3 : undefined}
@@ -431,11 +432,8 @@ export function ProfilePage({ user, onUserChange }) {
                         {name === 'username' && (
                           <small>{t('3–40 символов: латиница, цифры и _')}</small>
                         )}
-                        {name === 'description' && (
-                          <small>
-                            {draft.description.length}
-                            {t(' / 5000 символов')}
-                          </small>
+                        {(name === 'headline' || name === 'description') && (
+                          <CharCounter value={draft[name]} max={max} />
                         )}
                         <FieldProblem problem={profileError} name={name} />
                       </div>

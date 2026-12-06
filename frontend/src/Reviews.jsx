@@ -2,7 +2,7 @@ import { getLocation } from './navigation.js';
 import { Link } from './Navigation.jsx';
 import { uiMessage, t, locale } from './i18n.js';
 import { Icon } from './Icon.jsx';
-import { Pagination as CommonPagination, ErrorMessage } from './Ui.jsx';
+import { Pagination as CommonPagination, ErrorMessage, CharCounter } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
 import { useRealtimeRefresh } from './realtime.js';
@@ -426,11 +426,12 @@ export function OrderReviews({ order }) {
                     id="review-text"
                     className="textarea-fixed"
                     required
-                    maxLength={5000}
+                    data-max-length={5000}
                     rows={4}
                     value={draft.text}
                     onChange={(event) => setDraft({ ...draft, text: event.target.value })}
                   />
+                  <CharCounter value={draft.text} max={5000} />
                 </div>
                 <ImageAttachments
                   files={draft.files}

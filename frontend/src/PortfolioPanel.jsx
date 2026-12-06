@@ -1,6 +1,6 @@
 import { Link } from './Navigation.jsx';
 import { uiMessage, t, locale } from './i18n.js';
-import { ErrorMessage } from './Ui.jsx';
+import { ErrorMessage, CharCounter } from './Ui.jsx';
 import { Icon } from './Icon.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
@@ -574,10 +574,11 @@ export function PortfolioPanel({ userId, editable = false }) {
                   <input
                     id="portfolio-title"
                     required
-                    maxLength={200}
+                    data-max-length={200}
                     value={draft.title}
                     onChange={(event) => setDraft({ ...draft, title: event.target.value })}
                   />
+                  <CharCounter value={draft.title} max={200} />
                 </div>
                 <div className="field">
                   <label htmlFor="portfolio-description">{t('Описание работы')}</label>
@@ -585,7 +586,7 @@ export function PortfolioPanel({ userId, editable = false }) {
                     id="portfolio-description"
                     className="textarea-fixed"
                     required
-                    maxLength={5000}
+                    data-max-length={5000}
                     rows={5}
                     value={draft.description}
                     onChange={(event) => {
@@ -593,6 +594,7 @@ export function PortfolioPanel({ userId, editable = false }) {
                       setConfirmSave(false);
                     }}
                   />
+                  <CharCounter value={draft.description} max={5000} />
                 </div>
                 <div className="field">
                   <label htmlFor="portfolio-experience">{t('Опыт и ваша роль в работе')}</label>
@@ -600,25 +602,27 @@ export function PortfolioPanel({ userId, editable = false }) {
                     id="portfolio-experience"
                     className="textarea-fixed"
                     rows={3}
-                    maxLength={5000}
+                    data-max-length={5000}
                     value={draft.experience ?? ''}
                     onChange={(event) => {
                       setDraft({ ...draft, experience: event.target.value });
                       setConfirmSave(false);
                     }}
                   />
+                  <CharCounter value={draft.experience} max={5000} />
                 </div>
                 <div className="field">
                   <label htmlFor="portfolio-skills">{t('Навыки этой работы через запятую')}</label>
                   <input
                     id="portfolio-skills"
-                    maxLength={5000}
+                    data-max-length={5000}
                     value={(draft.skills ?? []).join(',')}
                     onChange={(event) => {
                       setDraft({ ...draft, skills: event.target.value.split(',') });
                       setConfirmSave(false);
                     }}
                   />
+                  <CharCounter value={(draft.skills ?? []).join(',')} max={5000} />
                 </div>
                 <div className="field">
                   <label htmlFor="portfolio-links">{t('Ссылки на результат')}</label>

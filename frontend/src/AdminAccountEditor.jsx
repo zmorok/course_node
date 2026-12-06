@@ -2,7 +2,7 @@ import { navigate } from './navigation.js';
 import { t, locale } from './i18n.js';
 import React, { useState } from 'react';
 import { api } from './api.js';
-import { ErrorMessage } from './Ui.jsx';
+import { ErrorMessage, CharCounter } from './Ui.jsx';
 
 const fields = () => [
   ['firstName', t('Имя'), 100, 'text', t('Введите имя')],
@@ -170,7 +170,7 @@ export function AdminAccountEditor({
                 className="textarea-fixed"
                 rows={3}
                 required
-                maxLength={1000}
+                data-max-length={1000}
                 placeholder={t('Укажите причину удаления аккаунта')}
                 value={reason}
                 aria-invalid={Boolean(fieldIssue('reason'))}
@@ -180,6 +180,7 @@ export function AdminAccountEditor({
                   clearFieldIssue('reason');
                 }}
               />
+              <CharCounter value={reason} max={1000} />
               {fieldIssue('reason') && (
                 <small className="field-error" id="admin-delete-reason-error">
                   {t(fieldIssue('reason').message)}
@@ -212,7 +213,7 @@ export function AdminAccountEditor({
                       inputMode={key === 'phone' ? 'tel' : undefined}
                       placeholder={placeholder}
                       minLength={key === 'username' ? 3 : undefined}
-                      maxLength={max}
+                      data-max-length={max}
                       pattern={
                         key === 'username'
                           ? '[A-Za-z0-9_]{3,40}'

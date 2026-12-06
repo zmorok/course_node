@@ -1,6 +1,6 @@
 import { Link } from './Navigation.jsx';
 import { uiMessage, t, locale, formatByn } from './i18n.js';
-import { ErrorMessage } from './Ui.jsx';
+import { ErrorMessage, CharCounter } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
 import { useRealtimeRefresh } from './realtime.js';
@@ -241,10 +241,11 @@ function ProposalCard({ proposal, onChange, compact = false, titleMode = 'projec
                   id={`reject-${proposal.id}`}
                   className="textarea-fixed"
                   rows={3}
-                  maxLength={1000}
+                  data-max-length={1000}
                   value={reason}
                   onChange={(event) => setReason(event.target.value)}
                 />
+                <CharCounter value={reason} max={1000} />
               </div>
             )}
             <div className="proposal-actions">
@@ -647,11 +648,12 @@ export function ProjectProposals({ project, user, onProjectChange }) {
                   id="proposal-message"
                   className="textarea-fixed"
                   required
-                  maxLength={5000}
+                  data-max-length={5000}
                   rows={4}
                   value={draft.message}
                   onChange={(event) => setDraft({ ...draft, message: event.target.value })}
                 />
+                <CharCounter value={draft.message} max={5000} />
               </div>
               <div className="profile-fields">
                 <div className="field">

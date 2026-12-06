@@ -2,7 +2,7 @@ import { navigate, getLocation } from './navigation.js';
 import { Link } from './Navigation.jsx';
 import { uiMessage, t, locale, formatByn } from './i18n.js';
 import { StatusBadge } from './Ui.jsx';
-import { ErrorMessage, useRemote, RemoteState, Pages, listPage } from './Ui.jsx';
+import { ErrorMessage, useRemote, RemoteState, Pages, listPage, CharCounter } from './Ui.jsx';
 
 export { ErrorMessage, useRemote, RemoteState, Pages, listPage } from './Ui.jsx';
 
@@ -199,7 +199,7 @@ export function FilterForm({ path, fields, advancedFields = [] }) {
             type={type ?? 'text'}
             placeholder={placeholder}
             defaultValue={local}
-            maxLength={100}
+            data-max-length={100}
           />
         )}
       </div>
@@ -516,10 +516,11 @@ function SanctionFields({ value, onChange, allowNone = false, prefix, label = t(
               className="textarea-fixed"
               rows={3}
               required
-              maxLength={5000}
+              data-max-length={5000}
               value={value.reason}
               onChange={(event) => onChange({ ...value, reason: event.target.value })}
             />
+            <CharCounter value={value.reason} max={5000} />
           </div>
           {value.type !== 'PERMANENT_BLOCK' && (
             <div className="field">
@@ -847,10 +848,11 @@ function AdminUser({ id }) {
                               required
                               id="unblock-reason"
                               className="textarea-fixed"
-                              maxLength={5000}
+                              data-max-length={5000}
                               value={unblock}
                               onChange={(event) => setUnblock(event.target.value)}
                             />
+                            <CharCounter value={unblock} max={5000} />
                           </div>
                           <div className="proposal-actions">
                             <button>{t('Подтвердить разблокировку')}</button>
@@ -1325,11 +1327,12 @@ function AdminComplaint({ id, user }) {
                                 id="resolution-note"
                                 className="textarea-fixed"
                                 rows={4}
-                                maxLength={5000}
+                                data-max-length={5000}
                                 required
                                 value={note}
                                 onChange={(event) => setNote(event.target.value)}
                               />
+                              <CharCounter value={note} max={5000} />
                             </div>
                             {decision === 'resolve' && (
                               <div className="admin-action-grid">

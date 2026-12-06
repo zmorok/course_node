@@ -255,6 +255,12 @@ export function clearValidControl(element) {
     return;
   }
 
+  if (!element.closest('.auth-card') && isExceedingDataMaxLength(element)) {
+    setControlError(element, fieldValidationMessage(element));
+
+    return;
+  }
+
   if (element.dataset.invalid === 'true' && isControlValid(element)) {
     clearControlError(element);
   }

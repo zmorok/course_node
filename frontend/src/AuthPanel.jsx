@@ -212,16 +212,15 @@ export function AuthPanel({ onAuthenticate, restoring, notice }) {
                               ? 3
                               : undefined
                         }
-                        maxLength={
+                        data-max-length={
                           type === 'password'
-                            ? undefined
+                            ? 128
                             : name === 'email'
                               ? 254
                               : name === 'username'
                                 ? 40
                                 : 100
                         }
-                        data-max-length={type === 'password' ? 128 : undefined}
                         pattern={name === 'username' ? '[A-Za-z0-9_]{3,40}' : undefined}
                         aria-invalid={Boolean(issue || invalidByAuth)}
                         aria-describedby={issue ? `${name}-error` : undefined}

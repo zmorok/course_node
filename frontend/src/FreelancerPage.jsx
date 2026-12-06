@@ -115,7 +115,7 @@ export function FreelancerPage() {
               <input
                 id="freelancer-search"
                 type="search"
-                maxLength={100}
+                data-max-length={100}
                 value={filters.search}
                 onChange={(event) => setFilters({ ...filters, search: event.target.value })}
               />

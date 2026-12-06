@@ -1,7 +1,7 @@
 import { Link } from './Navigation.jsx';
 import { uiMessage, t, locale } from './i18n.js';
 import { Icon } from './Icon.jsx';
-import { Pagination as CommonPagination, ErrorMessage } from './Ui.jsx';
+import { Pagination as CommonPagination, ErrorMessage, CharCounter } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
 import { useRealtimeRefresh } from './realtime.js';
@@ -412,11 +412,12 @@ export function OrderWorkPanel({
                 id="submission-comment"
                 className="textarea-fixed"
                 required
-                maxLength={5000}
+                data-max-length={5000}
                 rows={4}
                 value={draft.comment}
                 onChange={(event) => setDraft({ ...draft, comment: event.target.value })}
               />
+              <CharCounter value={draft.comment} max={5000} />
             </div>
             <div className="field">
               <label htmlFor="submission-links">{t('Ссылки на результат')}</label>
@@ -651,13 +652,14 @@ export function OrderWorkPanel({
                                       id="submission-review"
                                       className="textarea-fixed"
                                       required={review.kind === 'revision'}
-                                      maxLength={5000}
+                                      data-max-length={5000}
                                       rows={3}
                                       value={review.comment}
                                       onChange={(event) =>
                                         setReview({ ...review, comment: event.target.value })
                                       }
                                     />
+                                    <CharCounter value={review.comment} max={5000} />
                                   </div>
                                   <div className="proposal-actions">
                                     <button type="submit">
@@ -740,7 +742,7 @@ export function OrderWorkPanel({
                 id="order-deadline-reason"
                 className="textarea-fixed"
                 required
-                maxLength={1000}
+                data-max-length={1000}
                 rows={3}
                 value={deadlineDraft.reason}
                 onChange={(event) => {
@@ -750,6 +752,7 @@ export function OrderWorkPanel({
                   }
                 }}
               />
+              <CharCounter value={deadlineDraft.reason} max={1000} />
             </div>
             <div className="proposal-actions">
               <button type="submit">{busy ? t('Отправляем…') : t('Отправить запрос срока')}</button>
@@ -916,7 +919,7 @@ export function OrderWorkPanel({
                                         id="deadline-decision-reason"
                                         className="textarea-fixed"
                                         required={deadlineDecision.kind === 'reject'}
-                                        maxLength={1000}
+                                        data-max-length={1000}
                                         rows={3}
                                         value={deadlineDecision.reason}
                                         onChange={(event) =>
@@ -926,6 +929,7 @@ export function OrderWorkPanel({
                                           })
                                         }
                                       />
+                                      <CharCounter value={deadlineDecision.reason} max={1000} />
                                     </div>
                                     <div className="proposal-actions">
                                       <button type="submit">
