@@ -1468,7 +1468,7 @@ Object.assign(english, {
   'Данные аккаунта изменены администратором. Войдите снова':
     'Account details were changed by an administrator. Sign in again',
   'Сессия завершена. Войдите снова': 'Session ended. Sign in again',
-  'Ваш отклик принят — создан заказ': 'Your proposal was accepted — an order was created',
+  'Ваш отклик принят, создан заказ': 'Your proposal was accepted, an order was created',
   'Проект больше не открыт для откликов': 'This project is no longer open for proposals',
   'Заказчик подтвердил ваше предложение. Дальнейшая работа, условия и файлы перенесены в карточку заказа.':
     'The client accepted your proposal. Further work, terms, and files have been moved to the order page.',

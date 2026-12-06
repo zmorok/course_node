@@ -214,13 +214,12 @@ export function ProjectListPage({ user, mine = false }) {
 
   return (
     <>
-      <div className="profile-page-heading project-detail-heading">
+      <div className="profile-page-heading">
         <div>
           <h1>{mine ? t('Мои проекты') : t('Каталог проектов')}</h1>
         </div>
         {user?.role === 'CLIENT' && (
           <Link className="button-link" href="/projects/new">
-            <Icon name="plus" />
             {t('Создать проект')}
           </Link>
         )}
@@ -266,8 +265,7 @@ export function ProjectListPage({ user, mine = false }) {
                   ['deadline_asc', t('Ближайший срок')],
                 ])}
                 <button type="submit" className="submit">
-                  {t('Применить фильтры ')}
-                  <Icon name="check" />
+                  {t('Применить фильтры')}
                 </button>
                 <Link
                   className="filter-reset text-link"
@@ -369,8 +367,7 @@ export function ProjectListPage({ user, mine = false }) {
                   ['deadline_asc', t('Ближайший срок')],
                 ])}
                 <button type="submit" className="submit">
-                  {t('Применить фильтры ')}
-                  <Icon name="check" />
+                  {t('Применить фильтры')}
                 </button>
                 <Link
                   className="filter-reset text-link"
@@ -498,7 +495,7 @@ export function ProjectDetailsPage({ projectId, user }) {
       <section className="profile-card">
         <h1>
           {created
-            ? t('Ваш отклик принят — создан заказ')
+            ? t('Ваш отклик принят, создан заказ')
             : t('Проект больше не открыт для откликов')}
         </h1>
         <p className="profile-help">
