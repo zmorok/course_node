@@ -2079,6 +2079,15 @@ summary {
   margin-top: 24px;
 }
 
+.profile-card > .proposal-card:first-child,
+.profile-card > .order-work-item:first-child,
+.profile-card > .review-card:first-child,
+.profile-card > .complaint-card:first-child {
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 0;
+}
+
 .proposal-list .proposal-card {
   margin-top: 0;
 }
