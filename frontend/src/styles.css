@@ -1339,6 +1339,7 @@ summary {
   color: var(--wf-text-muted);
 }
 
+/* Зарезервировано для будущей доработки (диплом): карточный стиль вложений (useAttachmentPreviewCards = true). */
 .attachment-preview-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -2611,6 +2612,10 @@ summary {
   margin: 12px 0;
 }
 
+.complaint-detail-files .attachment-list {
+  margin-top: 8px;
+}
+
 .complaint-detail-label {
   margin: 0 0 8px;
   color: var(--wf-text-muted);
@@ -3435,6 +3440,7 @@ pre.audit-details {
     flex-wrap: wrap;
   }
 
+  /* Зарезервировано для будущей доработки (диплом): карточный стиль вложений (useAttachmentPreviewCards = true). */
   .attachment-preview-list {
     grid-template-columns: 1fr;
   }

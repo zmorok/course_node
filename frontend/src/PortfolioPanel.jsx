@@ -168,6 +168,7 @@ export function FileLink({ file, privateFile = false, preview = false }) {
     }
   }
 
+  // Режим карточного предпросмотра сохранен для будущей доработки (диплом): включается через useAttachmentPreviewCards = true.
   if (preview) {
     return (
       <div className={`attachment-preview${isImage ? ' attachment-preview-image' : ''}`}>

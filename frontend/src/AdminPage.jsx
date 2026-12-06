@@ -14,6 +14,9 @@ import { Icon } from './Icon.jsx';
 import { clearFormErrors } from './formValidation.js';
 
 const formatDate = (value) => (value ? new Date(value).toLocaleString(locale()) : '–');
+// Зарезервировано для будущей доработки (диплом): карточный стиль вложений (attachment-preview-list + FileLink preview).
+// Переключите на true, чтобы вернуть интерактивные карточки вложений.
+const useAttachmentPreviewCards = false;
 const statuses = () => ({
   NEW: t('Новая'),
   IN_REVIEW: t('На рассмотрении'),
@@ -1040,9 +1043,20 @@ function ComplaintContext({ id, customer, freelancer }) {
                               </p>
                             ))}
                             {item.files.length > 0 && (
-                              <div className="attachment-preview-list">
+                              <div
+                                className={
+                                  useAttachmentPreviewCards
+                                    ? 'attachment-preview-list'
+                                    : 'attachment-list'
+                                }
+                              >
                                 {item.files.map((file) => (
-                                  <FileLink key={file.id} file={file} privateFile preview />
+                                  <FileLink
+                                    key={file.id}
+                                    file={file}
+                                    privateFile
+                                    preview={useAttachmentPreviewCards}
+                                  />
                                 ))}
                               </div>
                             )}
@@ -1265,9 +1279,18 @@ function AdminComplaint({ id, user }) {
                   {c.files.length > 0 && (
                     <div className="complaint-detail-files">
                       <p className="complaint-detail-label">{t('Доказательства:')}</p>
-                      <div className="attachment-preview-list">
+                      <div
+                        className={
+                          useAttachmentPreviewCards ? 'attachment-preview-list' : 'attachment-list'
+                        }
+                      >
                         {c.files.map((file) => (
-                          <FileLink key={file.id} file={file} privateFile preview />
+                          <FileLink
+                            key={file.id}
+                            file={file}
+                            privateFile
+                            preview={useAttachmentPreviewCards}
+                          />
                         ))}
                       </div>
                     </div>
@@ -1482,9 +1505,18 @@ function AdminComplaint({ id, user }) {
                   {data.order.files.length > 0 && (
                     <div className="complaint-detail-files">
                       <p className="complaint-detail-label">{t('Вложения заказа:')}</p>
-                      <div className="attachment-preview-list">
+                      <div
+                        className={
+                          useAttachmentPreviewCards ? 'attachment-preview-list' : 'attachment-list'
+                        }
+                      >
                         {data.order.files.map((file) => (
-                          <FileLink key={file.id} file={file} privateFile preview />
+                          <FileLink
+                            key={file.id}
+                            file={file}
+                            privateFile
+                            preview={useAttachmentPreviewCards}
+                          />
                         ))}
                       </div>
                     </div>
@@ -1560,9 +1592,20 @@ function AdminComplaint({ id, user }) {
                           </div>
                         </dl>
                         {data.project.files.length > 0 && (
-                          <div className="attachment-preview-list">
+                          <div
+                            className={
+                              useAttachmentPreviewCards
+                                ? 'attachment-preview-list'
+                                : 'attachment-list'
+                            }
+                          >
                             {data.project.files.map((file) => (
-                              <FileLink key={file.id} file={file} privateFile preview />
+                              <FileLink
+                                key={file.id}
+                                file={file}
+                                privateFile
+                                preview={useAttachmentPreviewCards}
+                              />
                             ))}
                           </div>
                         )}
