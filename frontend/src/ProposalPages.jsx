@@ -502,7 +502,6 @@ export function ProjectProposals({ project, user, onProjectChange }) {
   const [loading, setLoading] = useState(true);
   const [checked, setChecked] = useState(false);
   const [error, setError] = useState(null);
-  const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [draft, setDraft] = useState({ message: '', offeredPrice: '', offeredDeadlineAt: '' });
@@ -539,7 +538,7 @@ export function ProjectProposals({ project, user, onProjectChange }) {
     return () => {
       active = false;
     };
-  }, [project.id, user?.id, eligible, attempt]);
+  }, [project.id, user?.id, eligible]);
 
   useRealtimeRefresh(
     eligible ? ['proposals', 'projects'] : [],
@@ -687,11 +686,6 @@ export function ProjectProposals({ project, user, onProjectChange }) {
         )
       )}
       <ErrorMessage error={error} />
-      {error && !pending && (
-        <button className="text-button" onClick={() => setAttempt((value) => value + 1)}>
-          {t('Проверить состояние и продолжить')}
-        </button>
-      )}
       <p className="save-message" role="status">
         {t(message)}
       </p>
