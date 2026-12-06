@@ -1157,6 +1157,12 @@ footer {
   margin-bottom: 16px;
 }
 
+.project-description-scroll {
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
 .avatar-editor {
   border-top: 1px solid var(--wf-border-default);
   padding-top: 24px;

@@ -514,7 +514,7 @@ export function ProjectDetailsPage({ projectId, user }) {
         <div className="profile-editor">
           <section className="profile-card">
             <h2>{t('О задаче')}</h2>
-            <p className="public-description">
+            <p className="public-description project-description-scroll">
               {project.description || t('Описание пока не добавлено.')}
             </p>
             <Tags skills={project.skills} />
