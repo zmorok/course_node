@@ -187,7 +187,7 @@ test('конкурентное создание отзыва одним авто
     '2',
   );
 });
-test('только автор редактирует, скрывает и восстанавливает отзыв; скрытый дубль запрещен, рейтинги пересчитываются', async (context) => {
+test('только автор редактирует и удаляет отзыв с записью снимка в аудит и пересчетом рейтинга', async (context) => {
   const app = await setup(context);
   const order = await app.terminal();
   const created = await app.review(app.a, order);
@@ -201,7 +201,6 @@ test('только автор редактирует, скрывает и вос
       404,
     );
     assert.equal((await app.api(actor, `/reviews/${id}`, 'DELETE')).response.status, 404);
-    assert.equal((await app.api(actor, `/reviews/${id}/restore`, 'POST', {})).response.status, 404);
   }
 
   const updated = await app.api(app.a, `/reviews/${id}`, 'PUT', {
@@ -214,33 +213,45 @@ test('только автор редактирует, скрывает и вос
   assert.equal(updated.body.review.createdAt, created.body.review.createdAt);
   assert.equal((await app.api(null, `/users/${app.b.id}`)).body.profile.freelancerRating, '3.00');
 
-  const hidden = await app.api(app.a, `/reviews/${id}`, 'DELETE');
+  const removed = await app.api(app.a, `/reviews/${id}`, 'DELETE');
 
-  assert.equal(hidden.response.status, 200);
-  assert(hidden.body.review.deletedAt);
+  assert.equal(removed.response.status, 200);
+  assert.equal(removed.body.deleted, true);
+  assert.equal(removed.body.id, id);
+  assert.equal((await app.api(app.a, `/reviews/${id}`, 'DELETE')).response.status, 404);
   assert.equal(
-    (await app.api(app.a, `/reviews/${id}`, 'DELETE')).body.review.deletedAt,
-    hidden.body.review.deletedAt,
+    (await app.api(app.a, `/reviews/${id}`, 'PUT', { rating: 4, text: 'После удаления' })).response
+      .status,
+    404,
   );
-  assert.equal((await app.review(app.a, order)).response.status, 409);
+  assert.equal((await app.api(app.a, `/reviews/${id}/restore`, 'POST', {})).response.status, 404);
   assert.equal((await app.api(null, `/users/${app.b.id}/reviews`)).body.total, 0);
   assert.equal((await app.api(app.b, `/orders/${order.id}/reviews`)).body.items.length, 0);
-  assert.equal((await app.api(app.a, `/orders/${order.id}/reviews`)).body.ownReview.id, id);
+
+  const afterOrder = (await app.api(app.a, `/orders/${order.id}/reviews`)).body;
+
+  assert.equal(afterOrder.ownReview, null);
+  assert.equal(afterOrder.canReview, true);
   assert.equal((await app.api(null, `/users/${app.b.id}`)).body.profile.freelancerRating, null);
-  await app.api(app.a, `/reviews/${id}`, 'PUT', { rating: 4, text: 'Исправленный скрытый отзыв' });
-  assert.equal((await app.api(null, `/users/${app.b.id}/reviews`)).body.total, 0);
-  assert.equal((await app.api(app.a, `/reviews/${id}/restore`, 'POST', {})).body.review.id, id);
+
+  const auditRows = (
+    await pool.query(
+      "SELECT action, metadata, old_data FROM workify.audit_logs WHERE action='REVIEW_DELETED' AND entity_id=$1",
+      [id],
+    )
+  ).rows;
+
+  assert.equal(auditRows.length, 1);
+  assert.equal(auditRows[0].metadata.orderId, order.id);
+  assert.equal(auditRows[0].old_data.rating, 3);
+  assert.equal(auditRows[0].old_data.text, 'Уточнённый отзыв');
+  assert.equal(auditRows[0].old_data.authorId, app.a.id);
+  assert.equal(auditRows[0].old_data.recipientId, app.b.id);
+
+  const recreated = await app.review(app.a, order, 4);
+
+  assert.equal(recreated.response.status, 201);
   assert.equal((await app.api(null, `/users/${app.b.id}`)).body.profile.freelancerRating, '4.00');
-  await app.api(app.a, `/reviews/${id}/restore`, 'POST', {});
-  assert.equal(
-    (
-      await pool.query(
-        "SELECT count(*) FROM workify.audit_logs WHERE action='REVIEW_RESTORED' AND entity_id=$1",
-        [id],
-      )
-    ).rows[0].count,
-    '1',
-  );
 });
 test('режимы полученных и оставленных отзывов используют участие клиента, а средний рейтинг совпадает с поиском исполнителей', async (context) => {
   const app = await setup(context);
@@ -383,7 +394,7 @@ test('новое назначение по проекту не меняет ад
   assert.equal((await app.api(c, `/orders/${order.id}/reviews`)).response.status, 404);
   assert.equal((await app.review(app.a, next)).response.status, 409);
 });
-test('сбой аудита отзыва откатывает создание, правку, скрытие и восстановление без изменения публичного рейтинга', async (context) => {
+test('сбой аудита отзыва откатывает создание, правку и удаление без изменения публичного рейтинга', async (context) => {
   let failure = 'REVIEW_CREATED';
   const app = await setup(context, { failReviewAudit: (action) => action === failure });
   const order = await app.terminal();
@@ -400,14 +411,14 @@ test('сбой аудита отзыва откатывает создание, 
     500,
   );
   assert.equal((await app.api(null, `/users/${app.b.id}`)).body.profile.freelancerRating, '5.00');
-  failure = 'REVIEW_HIDDEN';
+  failure = 'REVIEW_DELETED';
   assert.equal((await app.api(app.a, `/reviews/${id}`, 'DELETE')).response.status, 500);
   assert.equal((await app.api(null, `/users/${app.b.id}/reviews`)).body.total, 1);
+  assert.equal((await app.api(null, `/users/${app.b.id}`)).body.profile.freelancerRating, '5.00');
   failure = null;
-  await app.api(app.a, `/reviews/${id}`, 'DELETE');
-  failure = 'REVIEW_RESTORED';
-  assert.equal((await app.api(app.a, `/reviews/${id}/restore`, 'POST', {})).response.status, 500);
+  assert.equal((await app.api(app.a, `/reviews/${id}`, 'DELETE')).response.status, 200);
   assert.equal((await app.api(null, `/users/${app.b.id}/reviews`)).body.total, 0);
+  assert.equal((await app.api(null, `/users/${app.b.id}`)).body.profile.freelancerRating, null);
 });
 test('создание отзыва перепроверяет роль внутри транзакции после ожидания лока участника', async (context) => {
   const app = await setup(context);

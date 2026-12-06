@@ -1082,8 +1082,8 @@ Object.assign(english, {
   'Email или имя пользователя уже заняты': 'Email or username is already taken',
   'Аккаунт заблокирован': 'Account is blocked',
   'Активный отклик или заказ уже существует': 'An active proposal or order already exists',
-  'Ваш отзыв по этому заказу уже существует. Измените или восстановите его':
-    'You already reviewed this order. Edit or restore your review',
+  'Ваш отзыв по этому заказу уже существует. Измените или удалите его':
+    'Your review for this order already exists. Edit or delete it',
   'Ваша жалоба по этому заказу уже подана': 'You already filed a complaint about this order',
   'Версия результата или ожидающий запрос уже существует':
     'A result version or pending request already exists',
@@ -1475,4 +1475,9 @@ Object.assign(english, {
   'Заказчик уже выбрал исполнителя или отменил проект. Проверить статус своих откликов можно в личном кабинете.':
     'The client has already chosen a freelancer or cancelled the project. You can check your proposal status in your account.',
   'Открыть заказ': 'Open order',
+  'Удалить отзыв': 'Delete review',
+  'Отзыв удален.': 'Review deleted.',
+  'Удаление отзыва': 'Review deleted',
+  'Удален автором': 'Deleted by author',
+  'Дата удаления:': 'Deleted:',
 });

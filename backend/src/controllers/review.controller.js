@@ -38,14 +38,9 @@ export function createReviewController(service) {
           ),
         }),
 
-    hide: async (request, response) =>
+    remove: async (request, response) =>
       response
         .set('Cache-Control', 'no-store')
-        .json({ review: await service.hide(request.user, request.validated.params.reviewId) }),
-
-    restore: async (request, response) =>
-      response
-        .set('Cache-Control', 'no-store')
-        .json({ review: await service.restore(request.user, request.validated.params.reviewId) }),
+        .json(await service.remove(request.user, request.validated.params.reviewId)),
   };
 }

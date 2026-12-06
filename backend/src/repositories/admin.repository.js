@@ -302,21 +302,54 @@ export function createAdminRepository(database) {
         : undefined;
     },
 
-    // метод получения отзывов по заказу для административного просмотра
-    reviews: (id, query) =>
-      page(database, 'reviews', query, {
-        where: { order_id: id },
-        select: {
-          id: true,
-          author_id: true,
-          recipient_id: true,
-          rating: true,
-          text: true,
-          deleted_at: true,
-          created_at: true,
-        },
-        orderBy: oldest,
-      }),
+    // метод получения действующих и удаленных (из журнала аудита) отзывов по заказу для администратора
+    async reviews(id, query) {
+      const [activeRows, deletedRows] = await Promise.all([
+        database.reviews.findMany({
+          where: { order_id: id },
+          select: {
+            id: true,
+            author_id: true,
+            recipient_id: true,
+            rating: true,
+            text: true,
+            deleted_at: true,
+            created_at: true,
+          },
+          orderBy: oldest,
+        }),
+        database.$queryRaw`
+          SELECT id, entity_id, actor_id, old_data, created_at
+          FROM workify.audit_logs
+          WHERE entity_type = 'review'
+            AND action = 'REVIEW_DELETED'
+            AND metadata->>'orderId' = ${id}
+          ORDER BY created_at ASC, id ASC
+        `,
+      ]);
+
+      const archived = deletedRows
+        .filter((row) => row.old_data && typeof row.old_data === 'object')
+        .map((row) => ({
+          id: row.entity_id ?? row.id,
+          author_id: row.old_data.authorId ?? row.actor_id,
+          recipient_id: row.old_data.recipientId ?? null,
+          rating: row.old_data.rating,
+          text: row.old_data.text ?? '',
+          deleted_at: row.created_at,
+          created_at: row.old_data.createdAt ?? row.created_at,
+        }));
+
+      const combined = [...activeRows.map(plain), ...archived].sort((a, b) => {
+        const diff = new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+
+        return diff !== 0 ? diff : String(a.id).localeCompare(String(b.id));
+      });
+
+      const offset = (query.page - 1) * query.pageSize;
+
+      return { items: combined.slice(offset, offset + query.pageSize), total: combined.length };
+    },
 
     // метод назначения администратора на жалобу и перевода ее на рассмотрение
     async claim(id, actorId) {

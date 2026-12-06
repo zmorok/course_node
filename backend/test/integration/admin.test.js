@@ -247,7 +247,12 @@ test('доступ к доказательствам сохраняется по
     (await app.api(app.admin, `${path}/deadline-requests`)).body.items[0].status,
     'EXPIRED',
   );
-  assert((await app.api(app.admin, `${path}/reviews`)).body.items[0].deleted_at);
+  const complaintReviews = (await app.api(app.admin, `${path}/reviews`)).body;
+
+  assert.equal(complaintReviews.total, 1);
+  assert(complaintReviews.items[0].deleted_at);
+  assert.equal(complaintReviews.items[0].rating, 2);
+  assert.equal(complaintReviews.items[0].text, 'Скрытая оценка');
   for (const file of [proof, result]) {
     assert.equal((await app.api(app.admin, `/files/${file.id}`)).response.status, 200);
     assert.equal((await app.api(next, `/files/${file.id}`)).response.status, 404);

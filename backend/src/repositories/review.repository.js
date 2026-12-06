@@ -168,17 +168,9 @@ export function createReviewRepository(database) {
       });
     },
 
-    // метод пометки отзыва как скрытого с сохранением записи в базе
-    async hide(id) {
-      await database.reviews.updateMany({
-        where: { id },
-        data: { deleted_at: await databaseNow(database) },
-      });
-    },
-
-    // метод снятия отметки о скрытии отзыва
-    async restore(id) {
-      await database.reviews.updateMany({ where: { id }, data: { deleted_at: null } });
+    // метод физического удаления отзыва из базы данных
+    async remove(id) {
+      await database.reviews.deleteMany({ where: { id } });
     },
   };
 }

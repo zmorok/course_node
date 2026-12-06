@@ -84,15 +84,13 @@ function ReviewCard({ review, compact = false, publicProfile = false, showRecipi
       </dl>
       {(review.files ?? []).map((file) => (
         <div key={file.id}>
-          {!review.deletedAt && (
-            <img
-              className="review-image"
-              src={`/api/files/${file.id}`}
-              alt={file.originalName}
-              loading="lazy"
-            />
-          )}
-          <FileLink file={file} privateFile={Boolean(review.deletedAt)} />
+          <img
+            className="review-image"
+            src={`/api/files/${file.id}`}
+            alt={file.originalName}
+            loading="lazy"
+          />
+          <FileLink file={file} />
         </div>
       ))}
     </>
@@ -112,9 +110,6 @@ function ReviewCard({ review, compact = false, publicProfile = false, showRecipi
             >
               {review.rating} / 5
             </strong>
-            {review.deletedAt && (
-              <span className="project-status audit-item-badge">{t('Скрыт вами')}</span>
-            )}
           </span>
           <span className="audit-item-meta">
             <span className="audit-item-date">{formatDate(review.createdAt)}</span>
@@ -135,7 +130,6 @@ function ReviewCard({ review, compact = false, publicProfile = false, showRecipi
         <span className="order-mode">
           {review.recipientMode === 'customer' ? t('Отзыв о заказчике') : t('Отзыв об исполнителе')}
         </span>
-        {review.deletedAt && <span className="project-status">{t('Скрыт вами')}</span>}
       </div>
       {body}
     </article>
@@ -156,7 +150,7 @@ export function OrderReviews({ order }) {
   const [loadError, setLoadError] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [draft, setDraft] = useState(null);
-  const [confirmHide, setConfirmHide] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [message, setMessage] = useState('');
@@ -226,7 +220,7 @@ export function OrderReviews({ order }) {
       await api(url, { method, body });
       saved = true;
       setDraft(null);
-      setConfirmHide(false);
+      setConfirmDelete(false);
       setData(await api(path));
       setMessage(success);
     } catch (problem) {
@@ -290,16 +284,6 @@ export function OrderReviews({ order }) {
           {!data.items.length && (
             <p className="portfolio-empty">{t('Публичных отзывов по этому заказу пока нет.')}</p>
           )}
-          {data.ownReview?.deletedAt && (
-            <>
-              <p className="profile-help">
-                {t(
-                  'Ваш отзыв скрыт. Он не виден другим и не влияет на рейтинг. Восстановление вернет ту же запись.',
-                )}
-              </p>
-              <ReviewCard review={data.ownReview} />
-            </>
-          )}
           {!draft && data.canReview && (
             <div className="proposal-actions">
               <button
@@ -324,40 +308,23 @@ export function OrderReviews({ order }) {
                     text: data.ownReview.text,
                     files: data.ownReview.files ?? [],
                   });
-                  setConfirmHide(false);
+                  setConfirmDelete(false);
                   setError(null);
                 }}
               >
                 {t('Изменить отзыв')}
               </button>
-              {data.ownReview.deletedAt ? (
+              {!confirmDelete ? (
                 <button
-                  className="secondary"
+                  className="text-button danger"
                   disabled={locked}
-                  onClick={() =>
-                    change(
-                      `/reviews/${data.ownReview.id}/restore`,
-                      'POST',
-                      {},
-                      t('Отзыв восстановлен и снова учитывается в рейтинге.'),
-                    )
-                  }
+                  onClick={() => setConfirmDelete(true)}
                 >
-                  {t('Восстановить отзыв')}
-                </button>
-              ) : !confirmHide ? (
-                <button
-                  className="text-button"
-                  disabled={locked}
-                  onClick={() => setConfirmHide(true)}
-                >
-                  {t('Скрыть отзыв')}
+                  {t('Удалить отзыв')}
                 </button>
               ) : (
                 <>
-                  <span className="profile-help">
-                    {t('Скрыть публичный отзыв? Его можно восстановить.')}
-                  </span>
+                  <span className="profile-help">{t('Подтвердить удаление')}</span>
                   <button
                     className="secondary"
                     disabled={locked}
@@ -366,18 +333,18 @@ export function OrderReviews({ order }) {
                         `/reviews/${data.ownReview.id}`,
                         'DELETE',
                         undefined,
-                        t('Отзыв скрыт. Его можно восстановить.'),
+                        t('Отзыв удален.'),
                       )
                     }
                   >
-                    {t('Подтвердить скрытие')}
+                    {t('Да, удалить')}
                   </button>
                   <button
                     className="text-button"
                     disabled={locked}
-                    onClick={() => setConfirmHide(false)}
+                    onClick={() => setConfirmDelete(false)}
                   >
-                    {t('Оставить видимым')}
+                    {t('Отмена')}
                   </button>
                 </>
               )}
@@ -439,11 +406,6 @@ export function OrderReviews({ order }) {
                   disabled={busy}
                   onBusy={setUploading}
                 />
-                {data.ownReview?.deletedAt && (
-                  <p className="profile-help">
-                    {t('После редактирования отзыв останется скрытым до восстановления.')}
-                  </p>
-                )}
                 <div className="proposal-actions">
                   <button type="submit">
                     {busy

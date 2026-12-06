@@ -980,7 +980,7 @@ function ComplaintContext({ id, customer, freelancer }) {
                               </span>
                               {item.deleted_at && (
                                 <span className="project-status audit-item-badge">
-                                  {t('Скрыт автором')}
+                                  {t('Удален автором')}
                                 </span>
                               )}
                             </>
@@ -1078,6 +1078,12 @@ function ComplaintContext({ id, customer, freelancer }) {
                               <dt>{t('Дата:')}</dt>
                               <dd>{formatDate(item.created_at)}</dd>
                             </div>
+                            {item.deleted_at && (
+                              <div>
+                                <dt>{t('Дата удаления:')}</dt>
+                                <dd>{formatDate(item.deleted_at)}</dd>
+                              </div>
+                            )}
                             <div>
                               <dt>{t('Кем выполнено:')}</dt>
                               <dd>
@@ -1116,6 +1122,12 @@ function ComplaintContext({ id, customer, freelancer }) {
                               <dt>{t('Дата:')}</dt>
                               <dd>{formatDate(item.created_at)}</dd>
                             </div>
+                            {item.deleted_at && (
+                              <div>
+                                <dt>{t('Дата удаления:')}</dt>
+                                <dd>{formatDate(item.deleted_at)}</dd>
+                              </div>
+                            )}
                             <div>
                               <dt>{t('Автор:')}</dt>
                               <dd>

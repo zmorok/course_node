@@ -103,7 +103,7 @@ export function createReviewService({ repository, transaction, realtime = null }
         throw new AppError(
           409,
           'REVIEW_ALREADY_EXISTS',
-          'Ваш отзыв по этому заказу уже существует. Измените или восстановите его',
+          'Ваш отзыв по этому заказу уже существует. Измените или удалите его',
         );
       }
 
@@ -111,8 +111,8 @@ export function createReviewService({ repository, transaction, realtime = null }
     }
   }
 
-  // изменение, скрытие или восстановление собственного отзыва с записью аудита
-  async function changeReview(actor, id, kind, input) {
+  // изменение собственного отзыва с проверкой вложений и записью аудита
+  async function updateReview(actor, id, input) {
     requireFileActor(actor);
 
     const context = await repository.context(id);
@@ -131,28 +131,12 @@ export function createReviewService({ repository, transaction, realtime = null }
           throw missingReview();
         }
 
-        if (kind === 'update') {
-          await replaceReviewAttachments(transactionRepository, actor, id, input.fileIds);
-          await transactionRepository.update(id, input);
-          await transactionRepository.audit(actor.id, 'REVIEW_UPDATED', 'review', id, {
-            orderId: order.id,
-            rating: input.rating,
-          });
-        }
-
-        if (kind === 'hide' && !row.deleted_at) {
-          await transactionRepository.hide(id);
-          await transactionRepository.audit(actor.id, 'REVIEW_HIDDEN', 'review', id, {
-            orderId: order.id,
-          });
-        }
-
-        if (kind === 'restore' && row.deleted_at) {
-          await transactionRepository.restore(id);
-          await transactionRepository.audit(actor.id, 'REVIEW_RESTORED', 'review', id, {
-            orderId: order.id,
-          });
-        }
+        await replaceReviewAttachments(transactionRepository, actor, id, input.fileIds);
+        await transactionRepository.update(id, input);
+        await transactionRepository.audit(actor.id, 'REVIEW_UPDATED', 'review', id, {
+          orderId: order.id,
+          rating: input.rating,
+        });
 
         return toReviewDto(await transactionRepository.find(id));
       },
@@ -169,6 +153,72 @@ export function createReviewService({ repository, transaction, realtime = null }
     realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'] });
 
     return result;
+  }
+
+  // физическое удаление собственного отзыва с сохранением снимка в журнале аудита
+  async function removeReview(actor, id) {
+    requireFileActor(actor);
+
+    const context = await repository.context(id);
+
+    if (!context || context.author_id !== actor.id) {
+      throw missingReview();
+    }
+
+    const result = await runReviewOperation(
+      actor,
+      context,
+      async (transactionRepository, order) => {
+        const row = await transactionRepository.lockOwn(order.id, actor.id);
+
+        if (!row || row.id !== id) {
+          throw missingReview();
+        }
+
+        const before = await transactionRepository.find(id);
+        const fileIds = (before?.files ?? []).map((file) => file.id);
+
+        await transactionRepository.remove(id);
+        await transactionRepository.files.markUnusedDeleted(fileIds);
+        await transactionRepository.audit(
+          actor.id,
+          'REVIEW_DELETED',
+          'review',
+          id,
+          { orderId: order.id },
+          {
+            oldData: {
+              orderId: order.id,
+              authorId: before.author_id,
+              recipientId: before.recipient_id,
+              rating: before.rating,
+              text: before.text,
+              createdAt: before.created_at,
+            },
+          },
+        );
+
+        return {
+          deleted: true,
+          id,
+          orderId: order.id,
+          authorId: before.author_id,
+          recipientId: before.recipient_id,
+        };
+      },
+    );
+
+    realtime?.emitToUsers([result.authorId, result.recipientId], 'data.changed', {
+      scopes: ['reviews', 'orders'],
+      orderId: result.orderId,
+    });
+    realtime?.emitToAll('data.changed', {
+      scopes: ['public-reviews', 'public-profile', 'freelancers'],
+      userId: result.recipientId,
+    });
+    realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'] });
+
+    return { deleted: true, id: result.id };
   }
 
   return {
@@ -283,12 +333,9 @@ export function createReviewService({ repository, transaction, realtime = null }
     },
 
     // метод изменения оценки, текста и изображений собственного отзыва
-    update: (actor, id, input) => changeReview(actor, id, 'update', input),
+    update: (actor, id, input) => updateReview(actor, id, input),
 
-    // метод скрытия собственного отзыва из публичного просмотра
-    hide: (actor, id) => changeReview(actor, id, 'hide'),
-
-    // метод восстановления ранее скрытого собственного отзыва
-    restore: (actor, id) => changeReview(actor, id, 'restore'),
+    // метод физического удаления собственного отзыва с сохранением снимка в аудите
+    remove: (actor, id) => removeReview(actor, id),
   };
 }

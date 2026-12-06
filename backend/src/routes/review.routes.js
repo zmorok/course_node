@@ -74,17 +74,7 @@ export function createReviewRouter(service, authService) {
     validate(reviewParams, 'params'),
     validate(orderDetailQuery, 'query'),
     validate(emptyCommand),
-    asyncHandler(controller.hide),
-  );
-
-  router.post(
-    '/reviews/:reviewId/restore',
-    ...clientMiddleware,
-    writeRateLimit,
-    validate(reviewParams, 'params'),
-    validate(orderDetailQuery, 'query'),
-    validate(emptyCommand),
-    asyncHandler(controller.restore),
+    asyncHandler(controller.remove),
   );
 
   return router;

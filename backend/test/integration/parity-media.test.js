@@ -70,10 +70,6 @@ test('изображения отзыва публикуются только в
   assert.equal(review.files[0].id, uploaded.id);
   assert.equal((await app.request(`/api/files/${uploaded.id}`)).response.status, 200);
   expect(await app.api(a, `/files/${uploaded.id}`, 'DELETE'), 409);
-  expect(await app.api(a, `/reviews/${review.id}`, 'DELETE'), 200);
-  assert.equal((await app.request(`/api/files/${uploaded.id}`)).response.status, 404);
-  expect(await app.api(a, `/reviews/${review.id}/restore`, 'POST', {}), 200);
-  assert.equal((await app.request(`/api/files/${uploaded.id}`)).response.status, 200);
 
   const updated = expect(
     await app.api(a, `/reviews/${review.id}`, 'PUT', {
@@ -86,4 +82,19 @@ test('изображения отзыва публикуются только в
 
   assert.deepEqual(updated.files, []);
   assert.equal((await app.request(`/api/files/${uploaded.id}`)).response.status, 404);
+
+  const reuploaded = await app.upload(a, png, 'next.png', 'image/png');
+
+  expect(
+    await app.api(a, `/reviews/${review.id}`, 'PUT', {
+      rating: 4,
+      text: 'С новой картинкой',
+      fileIds: [reuploaded.id],
+    }),
+    200,
+  );
+  assert.equal((await app.request(`/api/files/${reuploaded.id}`)).response.status, 200);
+  expect(await app.api(a, `/reviews/${review.id}`, 'DELETE'), 200);
+  assert.equal((await app.request(`/api/files/${reuploaded.id}`)).response.status, 404);
+  expect(await app.api(a, `/reviews/${review.id}/restore`, 'POST', {}), 404);
 });

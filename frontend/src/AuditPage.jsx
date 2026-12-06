@@ -54,6 +54,7 @@ const labels = () => ({
   COMPLAINT_REJECTED: t('Отклонение жалобы'),
   REVIEW_CREATED: t('Создание отзыва'),
   REVIEW_UPDATED: t('Изменение отзыва'),
+  REVIEW_DELETED: t('Удаление отзыва'),
   REVIEW_HIDDEN: t('Скрытие отзыва'),
   REVIEW_RESTORED: t('Восстановление отзыва'),
   PORTFOLIO_CREATED: t('Добавление работы в портфолио'),
