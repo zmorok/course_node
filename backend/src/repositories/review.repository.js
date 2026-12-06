@@ -7,7 +7,6 @@ import {
   plain,
   page,
   newest,
-  oldest,
   replaceLinks,
   fileInclude,
   fileData,
@@ -132,10 +131,10 @@ export function createReviewRepository(database) {
       return row ? flatten(row) : undefined;
     },
 
-    // метод получения всех отзывов по заказу, включая скрытые записи
+    // метод получения всех отзывов по заказу (сначала новые)
     async forOrder(orderId) {
       return (
-        await database.reviews.findMany({ where: { order_id: orderId }, include, orderBy: oldest })
+        await database.reviews.findMany({ where: { order_id: orderId }, include, orderBy: newest })
       ).map(flatten);
     },
 

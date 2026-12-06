@@ -316,7 +316,7 @@ export function createAdminRepository(database) {
             deleted_at: true,
             created_at: true,
           },
-          orderBy: oldest,
+          orderBy: newest,
         }),
         database.$queryRaw`
           SELECT id, entity_id, actor_id, old_data, created_at
@@ -324,7 +324,7 @@ export function createAdminRepository(database) {
           WHERE entity_type = 'review'
             AND action = 'REVIEW_DELETED'
             AND metadata->>'orderId' = ${id}
-          ORDER BY created_at ASC, id ASC
+          ORDER BY created_at DESC, id DESC
         `,
       ]);
 
@@ -341,9 +341,9 @@ export function createAdminRepository(database) {
         }));
 
       const combined = [...activeRows.map(plain), ...archived].sort((a, b) => {
-        const diff = new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+        const diff = new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
 
-        return diff !== 0 ? diff : String(a.id).localeCompare(String(b.id));
+        return diff !== 0 ? diff : String(b.id).localeCompare(String(a.id));
       });
 
       const offset = (query.page - 1) * query.pageSize;
