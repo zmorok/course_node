@@ -228,7 +228,9 @@ test('потоковое подключение SSE обновляет исте�
 
   assert.equal(response.status, 200);
   assert.equal(app.calls.length, 3);
+  assert.equal(app.calls[0].options.cache, 'no-store');
   assert.equal(app.calls[1].url, '/api/auth/refresh');
+  assert.equal(app.calls[2].options.cache, 'no-store');
   assert.equal(app.calls[2].options.headers.Authorization, 'Bearer fresh-access-token');
   assert.equal(app.events.length, 0);
 });

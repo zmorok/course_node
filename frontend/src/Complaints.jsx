@@ -368,17 +368,21 @@ export function OrderComplaint({ order }) {
     };
   }, [path, order.status, attempt]);
 
-  useRealtimeRefresh(['complaints', 'orders'], () => {
-    api(path)
-      .then((value) => {
-        setData(value);
+  useRealtimeRefresh(
+    ['complaints', 'orders'],
+    () => {
+      api(path)
+        .then((value) => {
+          setData(value);
 
-        if (value.complaint) {
-          setDraft(null);
-        }
-      })
-      .catch(() => {});
-  });
+          if (value.complaint) {
+            setDraft(null);
+          }
+        })
+        .catch(() => {});
+    },
+    { match: (detail) => !detail.orderId || detail.orderId === order.id },
+  );
 
   async function open() {
     setDraft({ reason: '', description: '', files: [] });

@@ -171,6 +171,7 @@ export async function openEventStream(path, { signal } = {}) {
       return await fetch(`/api${path}`, {
         method: 'GET',
         credentials: 'same-origin',
+        cache: 'no-store',
         signal,
         headers: {
           Accept: 'text/event-stream',

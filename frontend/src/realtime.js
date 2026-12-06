@@ -78,14 +78,20 @@ function formatRevokedMessage(payload) {
   return uiMessage('Сессия завершена. Войдите снова');
 }
 
-export function startRealtime() {
+export function startRealtime(userId) {
   const controller = new AbortController();
   const delays = [1000, 2000, 5000, 10000];
   let attempt = 0;
   let stopped = false;
   let retryWakeup = null;
+  const nextStreamPath = () =>
+    `/events?stream=${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  const channel =
+    typeof BroadcastChannel !== 'undefined' && userId
+      ? new BroadcastChannel('workify-realtime')
+      : null;
 
-  function handleEvent(event, data) {
+  function handleEvent(event, data, { relay = true } = {}) {
     if (event === 'connected') {
       attempt = 0;
 
@@ -108,6 +114,10 @@ export function startRealtime() {
         }),
       );
 
+      if (relay && channel) {
+        channel.postMessage({ type: 'sse', userId, event, data });
+      }
+
       return true;
     }
 
@@ -119,9 +129,25 @@ export function startRealtime() {
       window.dispatchEvent(
         new CustomEvent('workify:realtime', { detail: { event: 'data.changed', ...(data ?? {}) } }),
       );
+
+      if (relay && channel) {
+        channel.postMessage({ type: 'sse', userId, event, data });
+      }
     }
 
     return true;
+  }
+
+  if (channel) {
+    channel.onmessage = (message) => {
+      if (stopped || controller.signal.aborted) {
+        return;
+      }
+
+      if (message.data?.type === 'sse' && message.data.userId === userId) {
+        handleEvent(message.data.event, message.data.data, { relay: false });
+      }
+    };
   }
 
   const waitReconnect = (ms) =>
@@ -149,10 +175,10 @@ export function startRealtime() {
 
   window.addEventListener('online', handleOnline);
 
-  (async () => {
+  async function runStreamLoop() {
     while (!stopped && !controller.signal.aborted) {
       try {
-        const response = await openEventStream('/events', { signal: controller.signal });
+        const response = await openEventStream(nextStreamPath(), { signal: controller.signal });
 
         if (!response.body) {
           throw new Error('Empty event stream');
@@ -204,11 +230,35 @@ export function startRealtime() {
       attempt += 1;
       await waitReconnect(delay);
     }
-  })();
+  }
+
+  if (channel && typeof navigator !== 'undefined' && navigator.locks?.request) {
+    navigator.locks
+      .request(`workify-realtime:${userId}`, { signal: controller.signal }, async () => {
+        if (stopped || controller.signal.aborted) {
+          return;
+        }
+
+        await runStreamLoop();
+      })
+      .catch((error) => {
+        if (error?.name !== 'AbortError' && !stopped && !controller.signal.aborted) {
+          runStreamLoop();
+        }
+      });
+  } else {
+    runStreamLoop();
+  }
 
   return () => {
     stopped = true;
     window.removeEventListener('online', handleOnline);
+
+    if (channel) {
+      channel.onmessage = null;
+      channel.close();
+    }
+
     controller.abort();
   };
 }
@@ -249,8 +299,10 @@ export function useRealtimeRefresh(scopes, callback, { match } = {}) {
         ? {
             ...pendingDetail,
             ...detail,
+            scopes: [...new Set([...(pendingDetail.scopes ?? []), ...(detail.scopes ?? [])])],
             orderId: detail.orderId ?? pendingDetail.orderId,
             projectId: detail.projectId ?? pendingDetail.projectId,
+            userId: detail.userId ?? pendingDetail.userId,
           }
         : detail;
 

@@ -108,7 +108,7 @@ function App() {
       return undefined;
     }
 
-    return startRealtime();
+    return startRealtime(user.id);
   }, [user?.id]);
 
   useRealtimeRefresh(user?.id ? ['profile'] : [], () => {

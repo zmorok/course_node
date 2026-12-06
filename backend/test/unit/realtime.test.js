@@ -45,7 +45,7 @@ test('SSE-сервис устанавливает заголовки поток�
 
   assert.equal(response.statusCode, 200);
   assert.equal(response.headers['Content-Type'], 'text/event-stream; charset=utf-8');
-  assert.equal(response.headers['Cache-Control'], 'no-cache, no-transform');
+  assert.equal(response.headers['Cache-Control'], 'no-cache, no-store, no-transform');
   assert.equal(response.headers['X-Accel-Buffering'], 'no');
   assert.equal(response.chunks[0], 'event: connected\ndata: {"ok":true}\n\n');
   assert.deepEqual(realtime.stats(), { connections: 1, users: 1 });
