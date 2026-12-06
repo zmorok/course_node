@@ -568,7 +568,9 @@ export function OrderDetailsPage({ orderId, user }) {
                 <>
                   <section className="profile-card order-brief">
                     <h2>{t('Согласованное задание')}</h2>
-                    <p className="public-description">{order.description}</p>
+                    <p className="public-description project-description-scroll">
+                      {order.description}
+                    </p>
                     <h3>{t('Файлы задания')}</h3>
                     {order.files.length ? (
                       <div className="attachment-list">
