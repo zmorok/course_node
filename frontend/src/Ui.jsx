@@ -2,12 +2,30 @@ import { navigate, getLocation } from './navigation.js';
 import { Link } from './Navigation.jsx';
 import { t, locale } from './i18n.js';
 import { Icon } from './Icon.jsx';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
 import { useRealtimeRefresh } from './realtime.js';
 
-export function ErrorMessage({ error }) {
-  if (!error) {
+export function ErrorMessage({ error, autoHideMs = 6000, dismissible = true, onDismiss }) {
+  const [dismissed, setDismissed] = useState(null);
+  const onDismissRef = useRef(onDismiss);
+
+  onDismissRef.current = onDismiss;
+
+  useEffect(() => {
+    if (!error || autoHideMs <= 0) {
+      return undefined;
+    }
+
+    const timer = window.setTimeout(() => {
+      setDismissed(error);
+      onDismissRef.current?.();
+    }, autoHideMs);
+
+    return () => window.clearTimeout(timer);
+  }, [error, autoHideMs]);
+
+  if (!error || dismissed === error) {
     return null;
   }
 
@@ -15,13 +33,28 @@ export function ErrorMessage({ error }) {
 
   return (
     <div className="form-error" role="alert">
-      <strong>{t(error.message)}</strong>
-      {details.length > 0 && (
-        <ul>
-          {details.map((message) => (
-            <li key={message}>{t(message)}</li>
-          ))}
-        </ul>
+      <div className="form-error-body">
+        <strong>{t(error.message)}</strong>
+        {details.length > 0 && (
+          <ul>
+            {details.map((message) => (
+              <li key={message}>{t(message)}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {dismissible && (
+        <button
+          type="button"
+          className="icon-button form-error-close"
+          aria-label={t('Закрыть уведомление')}
+          onClick={() => {
+            setDismissed(error);
+            onDismissRef.current?.();
+          }}
+        >
+          <Icon name="x-mark" />
+        </button>
       )}
     </div>
   );
@@ -170,7 +203,7 @@ export function RemoteState({ remote, children }) {
     </section>
   ) : remote.error ? (
     <section className="profile-card">
-      <ErrorMessage error={remote.error} />
+      <ErrorMessage error={remote.error} autoHideMs={0} dismissible={false} />
       <button className="secondary" onClick={() => remote.reload().catch(() => {})}>
         {t('Повторить загрузку')}
       </button>

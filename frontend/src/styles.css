@@ -779,6 +779,38 @@ footer {
   margin-bottom: 0;
 }
 
+.form-error {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.form-error-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.form-error-body > :last-child {
+  margin-bottom: 0;
+}
+
+.form-error-close {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  margin: -4px -6px -4px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.form-error-close:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
 .form-error ul {
   padding-left: 20px;
   margin: 8px 0 0;
