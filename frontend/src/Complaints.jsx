@@ -30,11 +30,14 @@ function ComplaintActions({ complaint, onSaved }) {
   const [draft, setDraft] = useState(null);
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState(null);
 
   if (!complaint.canEdit) {
     return null;
   }
+
+  const locked = busy || uploading;
 
   async function save(event) {
     event.preventDefault();
@@ -87,17 +90,17 @@ function ComplaintActions({ complaint, onSaved }) {
       return;
     }
 
-    setBusy(true);
+    setUploading(true);
     setError(null);
 
     try {
       const saved = await uploadFile(file);
 
-      setDraft({ ...draft, files: [...draft.files, saved] });
+      setDraft((previous) => ({ ...previous, files: [...previous.files, saved] }));
     } catch (problem) {
       setError(problem);
     } finally {
-      setBusy(false);
+      setUploading(false);
     }
   }
 
@@ -136,35 +139,45 @@ function ComplaintActions({ complaint, onSaved }) {
         </div>
       )}
       {draft && (
-        <form noValidate onSubmit={save}>
-          <fieldset disabled={busy}>
+        <form noValidate className="order-work-form" onSubmit={save}>
+          <fieldset disabled={locked}>
             <legend>{t('Изменение новой жалобы')}</legend>
-            <label>
-              {t('Причина')}
+            <div className="field">
+              <label htmlFor={`complaint-edit-reason-${complaint.id}`}>{t('Причина жалобы')}</label>
               <input
+                id={`complaint-edit-reason-${complaint.id}`}
                 required
                 data-max-length={80}
                 value={draft.reason}
                 onChange={(event) => setDraft({ ...draft, reason: event.target.value })}
               />
               <CharCounter value={draft.reason} max={80} />
-            </label>
-            <label>
-              {t('Описание')}
+            </div>
+            <div className="field">
+              <label htmlFor={`complaint-edit-description-${complaint.id}`}>
+                {t('Описание ситуации')}
+              </label>
               <textarea
+                id={`complaint-edit-description-${complaint.id}`}
                 className="textarea-fixed"
                 required
                 data-max-length={5000}
+                rows={5}
                 value={draft.description}
                 onChange={(event) => setDraft({ ...draft, description: event.target.value })}
               />
               <CharCounter value={draft.description} max={5000} />
-            </label>
+            </div>
+            <h3>
+              {t('Доказательства: ')}
+              {draft.files.length}/8
+            </h3>
             {draft.files.map((file) => (
               <div className="attachment-row" key={file.id}>
                 <FileLink file={file} privateFile />
                 <button
                   type="button"
+                  className="text-button danger"
                   onClick={() =>
                     setDraft({ ...draft, files: draft.files.filter((item) => item.id !== file.id) })
                   }
@@ -173,18 +186,26 @@ function ComplaintActions({ complaint, onSaved }) {
                 </button>
               </div>
             ))}
-            <label>
-              {t('Добавить доказательство')}
+            <label className="upload-label">
+              {uploading ? t('Загружаем…') : t('+ Загрузить доказательство')}
               <input
                 type="file"
                 accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,.pdf,.txt,.docx,.zip,.mp4"
-                disabled={draft.files.length >= 8}
+                disabled={locked || draft.files.length >= 8}
                 onChange={upload}
               />
             </label>
+            <p className="profile-help">{t('До 8 необязательных файлов по 10 МБ.')}</p>
             <div className="proposal-actions">
-              <button>{t('Сохранить жалобу')}</button>
-              <button type="button" onClick={() => setDraft(null)}>
+              <button type="submit">{busy ? t('Сохраняем…') : t('Сохранить жалобу')}</button>
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => {
+                  setDraft(null);
+                  setError(null);
+                }}
+              >
                 {t('Отмена')}
               </button>
             </div>
