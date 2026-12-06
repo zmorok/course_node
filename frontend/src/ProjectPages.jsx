@@ -537,35 +537,39 @@ export function ProjectDetailsPage({ projectId, user }) {
               <p className="public-description">{project.cancellationReason}</p>
             </section>
           )}
-          <ProjectProposals
-            key={`${project.id}-${user?.id ?? 'guest'}`}
-            project={project}
-            user={user}
-            onProjectChange={() =>
-              api(`/projects/${projectId}`)
-                .then((data) => {
-                  setProject(data.project);
-                  setAction(null);
-                })
-                .catch(setError)
-            }
-          />
-          {project.isOwn && user?.role === 'CLIENT' && (
-            <section className="profile-card">
-              <div className="portfolio-heading">
-                <h2>{t('Приглашения на проект')}</h2>
-                <Link className="text-link" href="/freelancers">
-                  {t('Найти исполнителя ↗')}
-                </Link>
-              </div>
-              <InvitationList
-                key={`${project.id}-${user.id}`}
-                path={`/projects/${project.id}/invitations`}
-                revision={project.status}
-                compact
-                titleMode="freelancer"
+          {project.status !== 'DRAFT' && (
+            <>
+              <ProjectProposals
+                key={`${project.id}-${user?.id ?? 'guest'}`}
+                project={project}
+                user={user}
+                onProjectChange={() =>
+                  api(`/projects/${projectId}`)
+                    .then((data) => {
+                      setProject(data.project);
+                      setAction(null);
+                    })
+                    .catch(setError)
+                }
               />
-            </section>
+              {project.isOwn && user?.role === 'CLIENT' && (
+                <section className="profile-card">
+                  <div className="portfolio-heading">
+                    <h2>{t('Приглашения на проект')}</h2>
+                    <Link className="text-link" href="/freelancers">
+                      {t('Найти исполнителя ↗')}
+                    </Link>
+                  </div>
+                  <InvitationList
+                    key={`${project.id}-${user.id}`}
+                    path={`/projects/${project.id}/invitations`}
+                    revision={project.status}
+                    compact
+                    titleMode="freelancer"
+                  />
+                </section>
+              )}
+            </>
           )}
         </div>
         <aside className="profile-card project-summary">
