@@ -87,7 +87,7 @@ export async function inspectFile(file) {
   }
 
   if (file.buffer.length > MAX_FILE_BYTES) {
-    throw new AppError(413, 'FILE_TOO_LARGE', 'Максимальный размер файла – 10 МБ');
+    throw new AppError(413, 'FILE_TOO_LARGE', 'Максимальный размер файла 10 МБ');
   }
 
   validateFileHeader(file);

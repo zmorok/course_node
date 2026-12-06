@@ -143,7 +143,7 @@ function ComplaintActions({ complaint, onSaved }) {
               {t('Причина')}
               <input
                 required
-                maxLength={200}
+                maxLength={80}
                 value={draft.reason}
                 onChange={(event) => setDraft({ ...draft, reason: event.target.value })}
               />
@@ -153,7 +153,7 @@ function ComplaintActions({ complaint, onSaved }) {
               <textarea
                 className="textarea-fixed"
                 required
-                maxLength={10000}
+                maxLength={5000}
                 value={draft.description}
                 onChange={(event) => setDraft({ ...draft, description: event.target.value })}
               />

@@ -192,7 +192,7 @@ test('не-JSON ответ 413 и загрузка слишком большог
   await assert.rejects(app.api('/files', { method: 'POST', body: new FormData() }), {
     status: 413,
     code: 'FILE_TOO_LARGE',
-    message: 'Максимальный размер файла – 10 МБ',
+    message: 'Максимальный размер файла 10 МБ',
   });
 
   const files = await import(`../src/files.js?test=${randomUUID()}`);
@@ -200,7 +200,7 @@ test('не-JSON ответ 413 и загрузка слишком большог
   await assert.rejects(files.uploadFile({ name: 'huge.png', size: files.MAX_FILE_BYTES + 1 }), {
     status: 413,
     code: 'FILE_TOO_LARGE',
-    message: 'Максимальный размер файла – 10 МБ',
+    message: 'Максимальный размер файла 10 МБ',
   });
   await assert.rejects(
     files.uploadImage({ name: 'document.pdf', type: 'application/pdf', size: 1024 }),

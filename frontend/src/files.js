@@ -30,7 +30,7 @@ const unsupportedImageError = () =>
 export async function uploadFile(file) {
   if (file && file.size > MAX_FILE_BYTES) {
     throw new ApiError(413, {
-      error: { code: 'FILE_TOO_LARGE', message: 'Максимальный размер файла – 10 МБ' },
+      error: { code: 'FILE_TOO_LARGE', message: 'Максимальный размер файла 10 МБ' },
     });
   }
 
@@ -44,7 +44,7 @@ export async function uploadFile(file) {
 export async function uploadImage(file) {
   if (file && file.size > MAX_FILE_BYTES) {
     throw new ApiError(413, {
-      error: { code: 'FILE_TOO_LARGE', message: 'Максимальный размер файла – 10 МБ' },
+      error: { code: 'FILE_TOO_LARGE', message: 'Максимальный размер файла 10 МБ' },
     });
   }
 
