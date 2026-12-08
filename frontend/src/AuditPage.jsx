@@ -162,7 +162,7 @@ function AuditList() {
     <>
       <div className="profile-page-heading">
         <div>
-          <h1>{t('Журнал аудита')}</h1>
+          <h1>{showArchive ? t('Импортированный архив') : t('Журнал аудита')}</h1>
         </div>
         <button
           className="text-button"

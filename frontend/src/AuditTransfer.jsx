@@ -91,7 +91,7 @@ export function ImportedAudit({ search }) {
 
   return (
     <section className="profile-card">
-      <h2>{t('Импортированный архив')}</h2>
+      {search === undefined && <h2>{t('Импортированный архив')}</h2>}
       <RemoteState remote={remote}>
         {remote.data && (
           <>
