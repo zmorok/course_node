@@ -105,8 +105,10 @@ export function createOrderWorkRepository(database) {
       });
     },
 
-    // метод отмены заказа и ожидающего проверки результата с повторным открытием проекта
-    async cancelOrder(order, actorId, reason) {
+    // метод отмены заказа и ожидающего проверки результата с повторным открытием или закрытием проекта
+    async cancelOrder(order, actorId, reason, { reopenProject = true } = {}) {
+      const now = await databaseNow(database);
+
       await database.order_submissions.updateMany({
         where: { order_id: order.id, status: 'SUBMITTED' },
         data: { status: 'CANCELLED' },
@@ -116,13 +118,19 @@ export function createOrderWorkRepository(database) {
         data: {
           status: 'CANCELLED',
           cancelled_by: actorId,
-          cancelled_at: await databaseNow(database),
+          cancelled_at: now,
           cancellation_reason: reason,
         },
       });
       await database.projects.updateMany({
         where: { id: order.project_id },
-        data: { status: 'OPEN' },
+        data: reopenProject
+          ? { status: 'OPEN' }
+          : {
+              status: 'CANCELLED',
+              cancelled_at: now,
+              cancellation_reason: 'Заказ отменен при недоступности заказчика',
+            },
       });
     },
 

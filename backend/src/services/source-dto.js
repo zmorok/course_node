@@ -1,6 +1,7 @@
-// проверка роли клиента и доступности аккаунта с учетом срока блокировки
+// проверка роли клиента и доступности аккаунта с учетом срока блокировки и удаления
 export const activeClient = (user) =>
   user?.role === 'CLIENT' &&
+  !user.deleted_at &&
   (user.status === 'ACTIVE' ||
     (user.blocked_until && new Date(user.blocked_until).getTime() <= Date.now()));
 

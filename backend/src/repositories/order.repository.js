@@ -26,6 +26,13 @@ export function orderData(
     deadline = deadlines[0];
   const future = Boolean(deadline && deadline.proposed_deadline_at > now),
     matches = Boolean(deadline && +deadline.previous_deadline_at === +row.deadline_at);
+  const isPublic = (user) =>
+    Boolean(
+      user &&
+      user.role === 'CLIENT' &&
+      !user.deleted_at &&
+      (user.status === 'ACTIVE' || (user.blocked_until && user.blocked_until <= now)),
+    );
 
   return {
     ...plain(row),
@@ -34,9 +41,11 @@ export function orderData(
     customer_username: customer.username,
     customer_first_name: customer.profile.first_name,
     customer_last_name: customer.profile.last_name,
+    customer_public: isPublic(customer),
     freelancer_username: freelancer.username,
     freelancer_first_name: freelancer.profile.first_name,
     freelancer_last_name: freelancer.profile.last_name,
+    freelancer_public: isPublic(freelancer),
     is_overdue: row.deadline_at < now && activeStatuses.includes(row.status),
     files: files.map((link) => fileData(link)),
     last_submission_id: submission?.id ?? null,

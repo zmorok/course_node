@@ -7,7 +7,7 @@ import { api } from './api.js';
 import { useRealtimeRefresh } from './realtime.js';
 import { Agreement } from './ProposalPages.jsx';
 import { Icon } from './Icon.jsx';
-import { normalizeMoneyInput } from './formValidation.js';
+import { normalizeMoneyInput, setControlError, clearControlError } from './formValidation.js';
 
 const getInvitationStatusLabels = () => ({
   PENDING: t('Ожидает ответа'),
@@ -130,6 +130,9 @@ export function InvitationComposer({ profile, user }) {
   async function send(event) {
     event.preventDefault();
 
+    const form = event.currentTarget;
+    const expiresInput = form.querySelector('#invitation-expires');
+
     if (
       !Number.isFinite(new Date(draft.offeredDeadlineAt).getTime()) ||
       (draft.expiresAt && !Number.isFinite(new Date(draft.expiresAt).getTime()))
@@ -137,6 +140,26 @@ export function InvitationComposer({ profile, user }) {
       setError({ message: uiMessage('Укажите корректные дату и время.') });
 
       return;
+    }
+
+    if (
+      draft.expiresAt &&
+      new Date(draft.expiresAt).getTime() > new Date(draft.offeredDeadlineAt).getTime()
+    ) {
+      const message = uiMessage('Срок действия приглашения не может быть позже срока выполнения');
+
+      if (expiresInput) {
+        setControlError(expiresInput, message);
+        expiresInput.focus({ preventScroll: false });
+      } else {
+        setError({ message });
+      }
+
+      return;
+    }
+
+    if (expiresInput) {
+      clearControlError(expiresInput);
     }
 
     setBusy(true);
@@ -268,9 +291,21 @@ export function InvitationComposer({ profile, user }) {
                   max="9999-12-31T23:59"
                   required
                   value={draft.offeredDeadlineAt}
-                  onChange={(event) =>
-                    setDraft({ ...draft, offeredDeadlineAt: event.target.value })
-                  }
+                  onChange={(event) => {
+                    const nextDeadline = event.target.value;
+                    const expiresInput =
+                      event.currentTarget.form?.querySelector('#invitation-expires');
+
+                    if (
+                      expiresInput &&
+                      (!draft.expiresAt ||
+                        new Date(draft.expiresAt).getTime() <= new Date(nextDeadline).getTime())
+                    ) {
+                      clearControlError(expiresInput);
+                    }
+
+                    setDraft({ ...draft, offeredDeadlineAt: nextDeadline });
+                  }}
                 />
               </div>
               <div className="field">
@@ -280,7 +315,19 @@ export function InvitationComposer({ profile, user }) {
                   type="datetime-local"
                   max="9999-12-31T23:59"
                   value={draft.expiresAt}
-                  onChange={(event) => setDraft({ ...draft, expiresAt: event.target.value })}
+                  onChange={(event) => {
+                    const nextExpires = event.target.value;
+
+                    if (
+                      !nextExpires ||
+                      !draft.offeredDeadlineAt ||
+                      new Date(nextExpires).getTime() <= new Date(draft.offeredDeadlineAt).getTime()
+                    ) {
+                      clearControlError(event.currentTarget);
+                    }
+
+                    setDraft({ ...draft, expiresAt: nextExpires });
+                  }}
                 />
                 <small>{t('Оставьте пустым, чтобы не ограничивать время ответа отдельно.')}</small>
               </div>

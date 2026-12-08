@@ -387,3 +387,78 @@ test('история событий приватна, неизменна, пос
   );
   assert.equal((await app.api(null, `/projects/${order.project.id}`)).response.status, 404);
 });
+
+test('отмена заказа при заблокированном заказчике не переоткрывает проект в каталог, а приглашение проверяет срок ответа', async (context) => {
+  const app = await setup(context);
+  const admin = await app.register();
+
+  await pool.query("UPDATE workify.users SET role='ADMIN' WHERE id=$1", [admin.id]);
+
+  const draftProject = await app.project(app.customer);
+
+  assert.equal(
+    (
+      await app.invite(app.customer, draftProject, app.freelancer, {
+        offeredDeadlineAt: future(5),
+        expiresAt: future(10),
+      })
+    ).response.status,
+    422,
+  );
+
+  const proposal = await app.proposal(app.freelancer, draftProject);
+  const invitation = await app.invitation(app.customer, draftProject, app.freelancer, {
+    offeredDeadlineAt: future(10),
+    expiresAt: future(5),
+  });
+  const race = await Promise.all([
+    app.api(app.customer, `/proposals/${proposal.id}/accept`, 'POST', {}),
+    app.act(app.freelancer, invitation, 'accept'),
+  ]);
+
+  assert.deepEqual(race.map((r) => r.response.status).sort(), [200, 409]);
+
+  const orderId = (
+    await pool.query('SELECT id FROM workify.orders WHERE project_id=$1', [draftProject.id])
+  ).rows[0].id;
+
+  assert.equal(
+    (await app.api(app.freelancer, `/orders/${orderId}/submissions`, 'POST', result)).response
+      .status,
+    201,
+  );
+  assert.equal(
+    (
+      await app.api(admin, `/admin/users/${app.customer.id}/block`, 'POST', {
+        type: 'PERMANENT_BLOCK',
+        reason: 'Нарушение правил',
+        expiresAt: null,
+      })
+    ).response.status,
+    200,
+  );
+
+  const cancelled = await app.cancel({ id: orderId }, app.freelancer, {
+    reason: 'Заказчик заблокирован',
+  });
+
+  assert.equal(cancelled.response.status, 200);
+
+  const detail = await app.api(app.freelancer, `/orders/${orderId}`);
+
+  assert.equal(detail.response.status, 200);
+  assert.equal(detail.body.order.status, 'CANCELLED');
+  assert.equal(detail.body.order.project.status, 'CANCELLED');
+  assert.equal(detail.body.order.customer.isPublic, false);
+  assert.equal((await app.api(null, `/projects/${draftProject.id}`)).response.status, 404);
+
+  assert.equal(
+    (
+      await app.api(admin, `/admin/users/${app.customer.id}/unblock`, 'POST', {
+        reason: 'Разбан для проверки проекта',
+      })
+    ).response.status,
+    200,
+  );
+  assert.equal((await app.api(null, `/projects/${draftProject.id}`)).response.status, 404);
+});

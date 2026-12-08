@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { createProjectRepository } from '../../src/repositories/project.repository.js';
 import {
   projectCreate,
   projectPatch,
@@ -89,4 +90,22 @@ test('запрос каталога валидирует пагинацию, б�
 test('отмена проекта допускает многострочную причину и отклоняет управляющие символы', () => {
   assert.equal(projectCancel({ reason: 'Причина\nв две строки' }).reason, 'Причина\nв две строки');
   assert.throws(() => projectCancel({ reason: 'Причина\0скрыта' }));
+});
+
+test('квота проектов считает только активные проекты без завершенных и отмененных', async () => {
+  let receivedWhere = null;
+  const repo = createProjectRepository({
+    projects: {
+      count: async ({ where }) => {
+        receivedWhere = where;
+        return 3;
+      },
+    },
+  });
+
+  assert.equal(await repo.countOwn('user-1'), 3);
+  assert.deepEqual(receivedWhere, {
+    customer_id: 'user-1',
+    status: { in: ['DRAFT', 'OPEN', 'IN_PROGRESS'] },
+  });
 });

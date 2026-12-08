@@ -285,7 +285,7 @@ export function createProjectService({ repository, transaction, fileService, rea
         requireFutureDeadline(input.desiredDeadlineAt);
 
         if ((await transactionRepository.countOwn(actor.id)) >= 100) {
-          throw new AppError(409, 'PROJECT_QUOTA', 'Можно создать не более 100 проектов');
+          throw new AppError(409, 'PROJECT_QUOTA', 'Можно иметь не более 100 активных проектов');
         }
 
         await validateReferences(transactionRepository, input);

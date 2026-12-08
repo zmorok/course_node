@@ -1479,5 +1479,10 @@ Object.assign(english, {
     'Each skill must be 1 to 100 characters long',
   'Каждая ссылка должна быть не длиннее 2048 символов':
     'Each link must be at most 2048 characters long',
+  'Можно иметь не более 100 активных проектов': 'You can have up to 100 active projects',
+  'Срок действия приглашения не может быть позже срока выполнения':
+    'Invitation response deadline cannot be later than the work deadline',
+  'Заказ отменен с указанием причины. Проект закрыт':
+    'Order cancelled with reason. The project has been closed',
   'Ожидается UUID': 'Expected a valid UUID',
 });

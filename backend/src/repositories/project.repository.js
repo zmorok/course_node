@@ -123,8 +123,11 @@ export function createProjectRepository(database) {
       return plain(await database.projects.findFirst({ where: { id, customer_id: actorId } }));
     },
 
-    // метод подсчета всех проектов текущего заказчика
-    countOwn: (actorId) => database.projects.count({ where: { customer_id: actorId } }),
+    // метод подсчета активных проектов (черновиков, открытых и в работе) текущего заказчика
+    countOwn: (actorId) =>
+      database.projects.count({
+        where: { customer_id: actorId, status: { in: ['DRAFT', 'OPEN', 'IN_PROGRESS'] } },
+      }),
 
     // метод проверки категории и навыков с блокировкой записей справочников
     async validReferences(categoryId, skillIds) {

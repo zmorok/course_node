@@ -25,12 +25,14 @@ function toOrderSummary(row, actor) {
       username: row.customer_username,
       firstName: row.customer_first_name,
       lastName: row.customer_last_name,
+      isPublic: Boolean(row.customer_public ?? true),
     },
     freelancer: {
       id: row.freelancer_id,
       username: row.freelancer_username,
       firstName: row.freelancer_first_name,
       lastName: row.freelancer_last_name,
+      isPublic: Boolean(row.freelancer_public ?? true),
     },
   };
 }

@@ -248,6 +248,17 @@ export function createInvitationService({
             }
           }
 
+          if (
+            input.expiresAt &&
+            input.offeredDeadlineAt &&
+            new Date(input.expiresAt).getTime() > new Date(input.offeredDeadlineAt).getTime()
+          ) {
+            issues.push({
+              field: 'body.expiresAt',
+              message: 'Срок действия приглашения не может быть позже срока выполнения',
+            });
+          }
+
           if (issues.length) {
             throw new ValidationError(issues);
           }

@@ -58,6 +58,20 @@ function OrderBadges({ order }) {
   );
 }
 
+function ParticipantName({ user }) {
+  const label = `${user.firstName} ${user.lastName}`;
+
+  if (user.isPublic === false) {
+    return <span>{label}</span>;
+  }
+
+  return (
+    <Link className="text-link" href={`/users/${user.id}`}>
+      {label}
+    </Link>
+  );
+}
+
 function OrderCard({ order }) {
   const counterpart = order.participantMode === 'customer' ? order.freelancer : order.customer;
 
@@ -82,9 +96,7 @@ function OrderCard({ order }) {
           <div>
             <dt>{order.participantMode === 'customer' ? t('Исполнитель:') : t('Заказчик:')}</dt>
             <dd>
-              <Link className="text-link" href={`/users/${counterpart.id}`}>
-                {counterpart.firstName} {counterpart.lastName}
-              </Link>
+              <ParticipantName user={counterpart} />
             </dd>
           </div>
           <div>
@@ -514,15 +526,11 @@ export function OrderDetailsPage({ orderId, user }) {
                 <dd>{formatDate(order.initialDeadlineAt)}</dd>
                 <dt>{t('Заказчик')}</dt>
                 <dd>
-                  <Link className="text-link" href={`/users/${order.customer.id}`}>
-                    {order.customer.firstName} {order.customer.lastName}
-                  </Link>
+                  <ParticipantName user={order.customer} />
                 </dd>
                 <dt>{t('Исполнитель')}</dt>
                 <dd>
-                  <Link className="text-link" href={`/users/${order.freelancer.id}`}>
-                    {order.freelancer.firstName} {order.freelancer.lastName}
-                  </Link>
+                  <ParticipantName user={order.freelancer} />
                 </dd>
                 <dt>{t('Создан')}</dt>
                 <dd>{formatDate(order.createdAt)}</dd>

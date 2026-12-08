@@ -1,6 +1,7 @@
 import { AppError, ValidationError } from '../utils/app-error.js';
 import { requireFileActor } from './file.service.js';
 import { orderMode, requireOrderAction } from './order-policy.js';
+import { activeClient } from './source-dto.js';
 
 const missing = () => new AppError(404, 'ORDER_NOT_FOUND', 'Заказ не найден');
 const conflict = () =>
@@ -19,7 +20,7 @@ async function recordOrderEvent(
   order,
   actorId,
   type,
-  { submission = null, request = null, reason = null } = {},
+  { submission = null, request = null, reason = null, reopenProject = true } = {},
 ) {
   const metadata = {
     ...(submission ? { submissionId: submission.id, version: submission.version } : {}),
@@ -50,7 +51,9 @@ async function recordOrderEvent(
     SUBMISSION_CREATED: 'Исполнитель сдал новую версию результата',
     REVISION_REQUESTED: 'Заказчик запросил доработку результата',
     ORDER_COMPLETED: 'Заказчик принял результат. Заказ завершен',
-    ORDER_CANCELLED: 'Заказ отменен с указанием причины. Проект снова открыт',
+    ORDER_CANCELLED: reopenProject
+      ? 'Заказ отменен с указанием причины. Проект снова открыт'
+      : 'Заказ отменен с указанием причины. Проект закрыт',
     DEADLINE_REQUESTED: 'Исполнитель предложил изменить срок',
     DEADLINE_APPROVED: 'Заказчик одобрил новый срок',
     DEADLINE_REJECTED: 'Заказчик отклонил изменение срока',
@@ -160,6 +163,7 @@ export function createOrderWorkService({
             current,
             row,
             project,
+            users,
           );
         },
       );
@@ -183,7 +187,7 @@ export function createOrderWorkService({
         orderId: id,
         ...(notifyProjects ? { projectId: context.project_id } : {}),
       });
-      if (broadcastProject) {
+      if (typeof broadcastProject === 'function' ? broadcastProject(result) : broadcastProject) {
         realtime?.emitToAll('data.changed', {
           scopes: ['projects'],
           projectId: context.project_id,
@@ -376,8 +380,10 @@ export function createOrderWorkService({
       };
     },
 
-    // метод отмены активного заказа с указанием причины и повторным открытием проекта
+    // метод отмены активного заказа с указанием причины и повторным открытием или закрытием проекта
     async cancel(actor, id, input) {
+      let shouldBroadcast = false;
+
       return runOrderOperation(
         actor,
         id,
@@ -388,18 +394,26 @@ export function createOrderWorkService({
           current,
           order,
           project,
+          users,
         ) => {
           requireOrderAction(current, order, 'cancel');
           requireActiveProject(project);
+
+          const customerActive = activeClient(users.find((user) => user.id === order.customer_id));
+
+          shouldBroadcast = customerActive;
           await closePendingDeadline(transactionRepository, order, 'ORDER_CANCELLED');
-          await transactionRepository.cancelOrder(order, current.id, input.reason);
+          await transactionRepository.cancelOrder(order, current.id, input.reason, {
+            reopenProject: customerActive,
+          });
           await recordOrderEvent(transactionRepository, order, current.id, 'ORDER_CANCELLED', {
             reason: input.reason,
+            reopenProject: customerActive,
           });
 
           return { orderId: id };
         },
-        { notifyProjects: true, broadcastProject: true },
+        { notifyProjects: true, broadcastProject: () => shouldBroadcast },
       );
     },
 
