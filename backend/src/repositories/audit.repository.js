@@ -86,7 +86,7 @@ export function createAuditRepository(database) {
         });
 
       const pageNumber = query.page ?? 1;
-      const pageSize = query.pageSize ?? 12;
+      const pageSize = query.pageSize ?? 14;
 
       return {
         total: rows.length,

@@ -14,7 +14,7 @@ const input = object(
     createdTo: optional(deadline),
     sort: optional(oneOf(['newest', 'oldest']), 'newest'),
     page: optional(integer({ min: 1, max: 10000, coerce: true }), 1),
-    pageSize: optional(integer({ min: 1, max: 24, coerce: true }), 12),
+    pageSize: optional(integer({ min: 1, max: 24, coerce: true }), 14),
   },
   { field: 'query' },
 );

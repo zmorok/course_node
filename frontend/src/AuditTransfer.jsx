@@ -84,7 +84,7 @@ export function ImportedAudit({ search }) {
   const path =
     search !== undefined
       ? `/admin/audit/imported?${search}`
-      : `/admin/audit/imported?page=${page}&pageSize=24`;
+      : `/admin/audit/imported?page=${page}&pageSize=14`;
   const remote = useRemote(path);
   const labels = auditLabels();
   const entities = auditEntities();

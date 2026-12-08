@@ -135,7 +135,7 @@ function AuditList() {
   apiParams.delete('archive');
 
   if (!apiParams.has('pageSize')) {
-    apiParams.set('pageSize', '24');
+    apiParams.set('pageSize', '14');
   }
 
   const query = apiParams.toString();
