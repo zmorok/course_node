@@ -1489,5 +1489,9 @@ Object.assign(english, {
     'Unblock the account before granting administrator role',
   'Нельзя одновременно назначить временную и постоянную блокировку одному участнику':
     'Cannot assign both temporary and permanent blocks to the same participant',
+  'Жалоба уже взята на рассмотрение или закрыта. Редактирование недоступно.':
+    'This complaint is already under review or closed. Editing is no longer available.',
+  'Состояние заказа изменилось. Форма проверки закрыта.':
+    'Order status changed. The review form has been closed.',
   'Ожидается UUID': 'Expected a valid UUID',
 });

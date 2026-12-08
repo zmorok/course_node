@@ -49,6 +49,7 @@ export async function marketplace(
   pool,
   config,
   {
+    realtime = null,
     failEvent = () => false,
     failWorkEvent = () => false,
     failReviewAudit = () => false,
@@ -101,6 +102,7 @@ export async function marketplace(
     repository: createAuthRepository(prisma),
     accessTokens: createAccessTokens(config.auth),
     sessionTtlDays: 30,
+    realtime,
     transaction: (op) =>
       withTransaction(prisma, (c) => op(audited(createAuthRepository, c, failAuthAudit))),
   });
@@ -108,11 +110,13 @@ export async function marketplace(
   const fileService = createFileService({
     repository: createFileRepository(prisma),
     storage: createLocalStorage(directory),
+    realtime,
     transaction: (op) => withTransaction(prisma, (c) => op(createFileRepository(c))),
   });
 
   const profileService = createProfileService({
     repository: createProfileRepository(prisma),
+    realtime,
     transaction: (op) =>
       withTransaction(prisma, (c) => op(audited(createProfileRepository, c, failProfileAudit))),
   });
@@ -271,6 +275,7 @@ export async function marketplace(
       adminService,
       auditService,
       notificationService,
+      realtimeService: realtime,
       healthService: { check: async () => ({ status: 'ok' }) },
     }),
   );

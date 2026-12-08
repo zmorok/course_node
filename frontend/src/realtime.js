@@ -75,10 +75,14 @@ function formatRevokedMessage(payload) {
     return uiMessage('Данные аккаунта изменены администратором. Войдите снова');
   }
 
+  if (payload?.code === 'PASSWORD_CHANGED') {
+    return uiMessage('Пароль изменен. Войдите с новым паролем.');
+  }
+
   return uiMessage('Сессия завершена. Войдите снова');
 }
 
-export function startRealtime(userId) {
+export function startRealtime(userId, { replacedDelayMs = 60000 } = {}) {
   const controller = new AbortController();
   const delays = [1000, 2000, 5000, 10000];
   let attempt = 0;
@@ -177,6 +181,8 @@ export function startRealtime(userId) {
 
   async function runStreamLoop() {
     while (!stopped && !controller.signal.aborted) {
+      let replaced = false;
+
       try {
         const response = await openEventStream(nextStreamPath(), { signal: controller.signal });
 
@@ -203,9 +209,18 @@ export function startRealtime(userId) {
             buffer = parsed.rest;
 
             for (const entry of parsed.events) {
+              if (entry.event === 'stream.replaced') {
+                replaced = true;
+                break;
+              }
+
               if (!handleEvent(entry.event, entry.data)) {
                 return;
               }
+            }
+
+            if (replaced) {
+              break;
             }
           }
         } finally {
@@ -225,9 +240,12 @@ export function startRealtime(userId) {
         break;
       }
 
-      const delay = delays[Math.min(attempt, delays.length - 1)];
+      const delay = replaced ? replacedDelayMs : delays[Math.min(attempt, delays.length - 1)];
 
-      attempt += 1;
+      if (!replaced) {
+        attempt += 1;
+      }
+
       await waitReconnect(delay);
     }
   }

@@ -255,3 +255,76 @@ test('единое SSE-подключение с Web Lock ретранслиру
   stopTab2();
   stopTab2 = null;
 });
+
+test('событие stream.replaced откладывает переподключение вместо немедленного цикла пинг-понга', async (context) => {
+  const original = Object.fromEntries(
+    ['window', 'navigator', 'BroadcastChannel', 'fetch'].map((key) => [
+      key,
+      Object.getOwnPropertyDescriptor(globalThis, key),
+    ]),
+  );
+  const calls = [];
+  const streams = [];
+  const encoder = new TextEncoder();
+
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: new EventTarget() });
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: {} });
+  Object.defineProperty(globalThis, 'BroadcastChannel', { configurable: true, value: undefined });
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url, options });
+
+    let streamController;
+    const body = new ReadableStream({
+      start(controller) {
+        streamController = controller;
+      },
+    });
+
+    options?.signal?.addEventListener(
+      'abort',
+      () => {
+        try {
+          streamController?.error(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+        } catch {}
+      },
+      { once: true },
+    );
+    streams.push(streamController);
+
+    return new Response(body, {
+      status: 200,
+      headers: { 'Content-Type': 'text/event-stream; charset=utf-8' },
+    });
+  };
+
+  let stop = null;
+
+  context.after(() => {
+    stop?.();
+
+    for (const [key, descriptor] of Object.entries(original)) {
+      if (descriptor) {
+        Object.defineProperty(globalThis, key, descriptor);
+      } else {
+        delete globalThis[key];
+      }
+    }
+  });
+
+  const { startRealtime } = await import(`../src/realtime.js?test=${randomUUID()}`);
+
+  stop = startRealtime('user-1', { replacedDelayMs: 60000 });
+
+  for (let index = 0; index < 30 && !streams[0]; index += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+
+  assert.equal(calls.length, 1);
+  streams[0].enqueue(
+    encoder.encode('event: stream.replaced\ndata: {"reason":"MAX_CONNECTIONS"}\n\n'),
+  );
+  await new Promise((resolve) => setTimeout(resolve, 1200));
+  assert.equal(calls.length, 1);
+  stop();
+  stop = null;
+});

@@ -213,13 +213,20 @@ export async function createAuthService({
 
       await repository.touchPresence(user.id);
 
-      return toPublicUser(user);
+      const publicUser = toPublicUser(user);
+
+      Object.defineProperty(publicUser, 'sessionId', {
+        value: identity.sessionId,
+        enumerable: false,
+      });
+
+      return publicUser;
     },
 
     // метод выхода из аккаунта с отзывом сессии по токену обновления
     async logout(token) {
       if (isRefreshToken(token)) {
-        let loggedOut = false;
+        let loggedOut = null;
 
         await transaction(async (transactionRepository) => {
           const user = await transactionRepository.findRefreshForUpdate(hashRefreshToken(token));
@@ -227,11 +234,15 @@ export async function createAuthService({
           if (user && !user.revoked_at) {
             await transactionRepository.revokeSession(user.session_id);
             await transactionRepository.audit(user.id, 'AUTH_LOGOUT', 'user', user.id);
-            loggedOut = true;
+            loggedOut = { userId: user.id, sessionId: user.session_id };
           }
         });
 
         if (loggedOut) {
+          realtime?.emitSessionRevokedBySession?.(loggedOut.userId, loggedOut.sessionId, {
+            code: 'SESSION_LOGGED_OUT',
+            message: 'Сессия завершена. Войдите снова',
+          });
           realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'] });
         }
       }

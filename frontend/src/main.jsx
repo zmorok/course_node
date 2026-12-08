@@ -95,11 +95,21 @@ function App() {
       setNotice(event.detail ?? (showLogoutNotice ? uiMessage('Вы вышли из аккаунта') : ''));
     };
 
+    const handleSessionChanged = (event) => {
+      if (event.detail) {
+        setUser(event.detail);
+        setNotice('');
+        setRestoreFailed(false);
+      }
+    };
+
     window.addEventListener('workify:session-ended', handleSessionEnded);
+    window.addEventListener('workify:session-changed', handleSessionChanged);
 
     return () => {
       active = false;
       window.removeEventListener('workify:session-ended', handleSessionEnded);
+      window.removeEventListener('workify:session-changed', handleSessionChanged);
     };
   }, []);
 

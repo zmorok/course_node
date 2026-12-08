@@ -33,10 +33,26 @@ function ComplaintActions({ complaint, onSaved }) {
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState(null);
   const [error, setError] = useState(null);
+  const [lockNotice, setLockNotice] = useState('');
   const pendingUploads = usePendingUploads();
 
+  useEffect(() => {
+    if (!complaint.canEdit && (draft || confirm)) {
+      pendingUploads.discard();
+      setDraft(null);
+      setConfirm(false);
+      setLockNotice(
+        uiMessage('Жалоба уже взята на рассмотрение или закрыта. Редактирование недоступно.'),
+      );
+    }
+  }, [complaint.canEdit, draft, confirm, pendingUploads]);
+
   if (!complaint.canEdit) {
-    return null;
+    return lockNotice ? (
+      <p role="status" className="profile-help">
+        {t(lockNotice)}
+      </p>
+    ) : null;
   }
 
   const locked = busy || uploading;
@@ -101,7 +117,9 @@ function ComplaintActions({ complaint, onSaved }) {
       const saved = await uploadFile(file);
 
       pendingUploads.track(saved.id);
-      setDraft((previous) => ({ ...previous, files: [...previous.files, saved] }));
+      setDraft((previous) =>
+        previous ? { ...previous, files: [...previous.files, saved] } : previous,
+      );
     } catch (problem) {
       setUploadError(problem);
     } finally {

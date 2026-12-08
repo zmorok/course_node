@@ -102,26 +102,41 @@ test('SSE-сервис ограничивает число подключени�
   const second = createMockResponse();
   const third = createMockResponse();
 
-  realtime.subscribe({ userId: 'user-1', role: 'CLIENT', response: first });
-  realtime.subscribe({ userId: 'user-1', role: 'CLIENT', response: second });
-  realtime.subscribe({ userId: 'user-1', role: 'CLIENT', response: third });
+  realtime.subscribe({ userId: 'user-1', role: 'CLIENT', sessionId: 's-1', response: first });
+  realtime.subscribe({ userId: 'user-1', role: 'CLIENT', sessionId: 's-2', response: second });
+  realtime.subscribe({ userId: 'user-1', role: 'CLIENT', sessionId: 's-3', response: third });
 
   assert.equal(first.writableEnded, true);
+  assert.equal(
+    first.chunks.at(-1),
+    'event: stream.replaced\ndata: {"reason":"MAX_CONNECTIONS"}\n\n',
+  );
   assert.equal(second.writableEnded, false);
   assert.equal(third.writableEnded, false);
   assert.deepEqual(realtime.stats(), { connections: 2, users: 1 });
+
+  const revokedOne = realtime.emitSessionRevokedBySession('user-1', 's-2', {
+    code: 'SESSION_LOGGED_OUT',
+  });
+
+  assert.equal(revokedOne, 1);
+  assert.equal(
+    second.chunks.at(-1),
+    'event: session.revoked\ndata: {"code":"SESSION_LOGGED_OUT"}\n\n',
+  );
+  assert.equal(second.writableEnded, true);
+  assert.equal(third.writableEnded, false);
 
   const revoked = realtime.emitSessionRevoked('user-1', {
     code: 'ACCOUNT_BLOCKED',
     blockedUntil: null,
   });
 
-  assert.equal(revoked, 2);
+  assert.equal(revoked, 1);
   assert.equal(
-    second.chunks.at(-1),
+    third.chunks.at(-1),
     'event: session.revoked\ndata: {"code":"ACCOUNT_BLOCKED","blockedUntil":null}\n\n',
   );
-  assert.equal(second.writableEnded, true);
   assert.equal(third.writableEnded, true);
   assert.deepEqual(realtime.stats(), { connections: 0, users: 0 });
   realtime.closeAll();

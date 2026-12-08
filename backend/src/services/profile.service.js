@@ -177,6 +177,10 @@ export function createProfileService({ repository, transaction, realtime = null 
         return { reauthenticate: true };
       });
 
+      realtime?.emitSessionRevoked(actor.id, {
+        code: 'PASSWORD_CHANGED',
+        message: 'Пароль изменен. Войдите снова',
+      });
       realtime?.emitToAdmins('data.changed', { scopes: ['admin-audit'], userId: actor.id });
 
       return result;

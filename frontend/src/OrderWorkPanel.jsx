@@ -8,7 +8,7 @@ import {
   AutoScrollList,
   usePendingUploads,
 } from './Ui.jsx';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
 import { useRealtimeRefresh } from './realtime.js';
 import { uploadFile } from './files.js';
@@ -84,12 +84,18 @@ export function OrderWorkPanel({
   const [uploadError, setUploadError] = useState(null);
   const [deadlineDraft, setDeadlineDraft] = useState(null);
   const [review, setReview] = useState(null);
+  const [statusNotice, setStatusNotice] = useState('');
   const [deadlineDecision, setDeadlineDecision] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [errorArea, setErrorArea] = useState(null);
   const [needsRefresh, setNeedsRefresh] = useState(false);
   const pendingUploads = usePendingUploads();
+  const reviewRef = useRef(review);
+  const busyRef = useRef(busy);
+
+  reviewRef.current = review;
+  busyRef.current = busy;
 
   useEffect(() => {
     let mounted = true;
@@ -147,8 +153,12 @@ export function OrderWorkPanel({
   );
 
   useEffect(() => {
+    if (reviewRef.current && !busyRef.current && !order.permissions.acceptSubmission) {
+      setStatusNotice(uiMessage('Состояние заказа изменилось. Форма проверки закрыта.'));
+    }
+
     setReview(null);
-  }, [order.lastSubmission?.id, order.status]);
+  }, [order.lastSubmission?.id, order.status, order.permissions.acceptSubmission]);
   useEffect(() => {
     setDeadlineDecision(null);
   }, [order.pendingDeadlineRequest?.id, order.status]);
@@ -434,6 +444,11 @@ export function OrderWorkPanel({
         </button>
       </div>
       <ErrorMessage error={errorArea === 'submission' ? error : null} />
+      {statusNotice && (
+        <p role="status" className="profile-help">
+          {t(statusNotice)}
+        </p>
+      )}
       {draft && order.permissions.submit && (
         <form noValidate className="order-work-form" onSubmit={submit}>
           <fieldset disabled={locked}>
@@ -664,6 +679,7 @@ export function OrderWorkPanel({
                               <button
                                 disabled={locked}
                                 onClick={() => {
+                                  setStatusNotice('');
                                   setReview({ kind: 'accept', id: item.id, comment: '' });
                                   setError(null);
                                 }}
@@ -674,6 +690,7 @@ export function OrderWorkPanel({
                                 className="secondary"
                                 disabled={locked}
                                 onClick={() => {
+                                  setStatusNotice('');
                                   setReview({ kind: 'revision', id: item.id, comment: '' });
                                   setError(null);
                                 }}

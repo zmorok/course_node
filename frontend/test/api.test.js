@@ -245,3 +245,77 @@ test('потоковое подключение SSE завершает лока�
   assert.equal(app.events.length, 2);
   assert.equal(app.events[1], 'Аккаунт заблокирован навсегда');
 });
+
+test('смена пользователя в другой вкладке синхронизирует accessToken и React-состояние через BroadcastChannel', async (context) => {
+  const original = Object.fromEntries(
+    ['window', 'navigator', 'BroadcastChannel', 'fetch'].map((key) => [
+      key,
+      Object.getOwnPropertyDescriptor(globalThis, key),
+    ]),
+  );
+  const channels = new Set();
+
+  class MockBroadcastChannel {
+    constructor() {
+      this.onmessage = null;
+      channels.add(this);
+    }
+    postMessage(data) {
+      for (const peer of channels) {
+        if (peer !== this) {
+          queueMicrotask(() => peer.onmessage?.({ data }));
+        }
+      }
+    }
+    close() {
+      channels.delete(this);
+    }
+  }
+
+  const target = new EventTarget();
+  const changedUsers = [];
+  const responses = [
+    { status: 200, body: { user: { id: 'user-a' }, accessToken: 'token-a' } },
+    { status: 200, body: { user: { id: 'user-b' }, accessToken: 'token-b' } },
+  ];
+  const calls = [];
+
+  target.addEventListener('workify:session-changed', (event) => changedUsers.push(event.detail));
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: target });
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: {} });
+  Object.defineProperty(globalThis, 'BroadcastChannel', {
+    configurable: true,
+    value: MockBroadcastChannel,
+  });
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url, options });
+    const next = responses.shift();
+
+    return new Response(JSON.stringify(next.body), {
+      status: next.status,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  };
+  context.after(() => {
+    for (const [key, descriptor] of Object.entries(original)) {
+      if (descriptor) {
+        Object.defineProperty(globalThis, key, descriptor);
+      } else {
+        delete globalThis[key];
+      }
+    }
+  });
+
+  const app = await import(`../src/api.js?test=${randomUUID()}`);
+
+  await app.restoreSession();
+  assert.deepEqual(changedUsers, [{ id: 'user-a' }]);
+
+  const secondTabChannel = new MockBroadcastChannel();
+
+  secondTabChannel.postMessage({ type: 'login', userId: 'user-b' });
+  await new Promise((resolve) => setTimeout(resolve, 30));
+
+  assert.deepEqual(changedUsers, [{ id: 'user-a' }, { id: 'user-b' }]);
+  assert.equal(calls.length, 2);
+});

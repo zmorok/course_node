@@ -21,6 +21,7 @@ export function createRealtimeService({ heartbeatMs = 25000, maxConnectionsPerUs
         break;
       }
 
+      sendChunk(oldest, formatEvent('stream.replaced', { reason: 'MAX_CONNECTIONS' }));
       oldest.close();
     }
 
@@ -72,7 +73,7 @@ export function createRealtimeService({ heartbeatMs = 25000, maxConnectionsPerUs
 
   return {
     // регистрация нового SSE-подключения авторизованного пользователя
-    subscribe({ userId, role, response }) {
+    subscribe({ userId, role, sessionId = null, response }) {
       response.statusCode = 200;
       response.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
       response.setHeader('Cache-Control', 'no-cache, no-store, no-transform');
@@ -84,6 +85,7 @@ export function createRealtimeService({ heartbeatMs = 25000, maxConnectionsPerUs
       const client = {
         userId,
         role,
+        sessionId,
         response,
         closed: false,
         close() {
@@ -204,6 +206,34 @@ export function createRealtimeService({ heartbeatMs = 25000, maxConnectionsPerUs
         }
 
         client.close();
+      }
+
+      return delivered;
+    },
+
+    // закрытие SSE-потоков только конкретной завершенной сессии пользователя
+    emitSessionRevokedBySession(userId, sessionId, payload) {
+      if (!userId || !sessionId) {
+        return 0;
+      }
+
+      const set = clientsByUser.get(userId);
+
+      if (!set?.size) {
+        return 0;
+      }
+
+      const chunk = formatEvent('session.revoked', payload);
+      let delivered = 0;
+
+      for (const client of [...set]) {
+        if (client.sessionId === sessionId) {
+          if (sendChunk(client, chunk)) {
+            delivered += 1;
+          }
+
+          client.close();
+        }
       }
 
       return delivered;

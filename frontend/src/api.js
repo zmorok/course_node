@@ -2,6 +2,7 @@ import { t, locale, errorText } from './i18n.js';
 
 let accessToken;
 let refreshPromise;
+let currentUserId = null;
 const channel =
   typeof window !== 'undefined' && typeof BroadcastChannel !== 'undefined'
     ? new BroadcastChannel('workify-auth')
@@ -9,7 +10,21 @@ const channel =
 
 function forgetSession(message) {
   accessToken = undefined;
+  currentUserId = null;
   window.dispatchEvent(new CustomEvent('workify:session-ended', { detail: message }));
+}
+
+function syncSessionUser(user, { broadcast = false } = {}) {
+  const nextId = user?.id ?? null;
+
+  if (nextId && currentUserId !== nextId) {
+    currentUserId = nextId;
+    window.dispatchEvent(new CustomEvent('workify:session-changed', { detail: user }));
+  }
+
+  if (broadcast && nextId) {
+    channel?.postMessage({ type: 'login', userId: nextId });
+  }
 }
 
 export function endSession(message) {
@@ -27,6 +42,13 @@ if (channel) {
       forgetSession();
     } else if (event.data?.type === 'logout') {
       forgetSession(event.data.message);
+    } else if (
+      event.data?.type === 'login' &&
+      event.data.userId &&
+      event.data.userId !== currentUserId
+    ) {
+      accessToken = undefined;
+      restoreSession().catch(() => {});
     }
   };
 }
@@ -105,6 +127,7 @@ export function restoreSession() {
       const result = await send('/auth/refresh', { method: 'POST' });
 
       accessToken = result.accessToken;
+      syncSessionUser(result.user);
 
       return result.user;
     }).finally(() => {
@@ -120,6 +143,7 @@ export async function authenticate(mode, body) {
     const result = await send(`/auth/${mode}`, { method: 'POST', body });
 
     accessToken = result.accessToken;
+    syncSessionUser(result.user, { broadcast: true });
 
     return result.user;
   });
