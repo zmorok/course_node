@@ -450,6 +450,7 @@ export function PortfolioPanel({ userId, editable = false }) {
     setMessage('');
     setConfirmId(null);
     setConfirmSave(false);
+    document.getElementById('portfolio-heading')?.scrollIntoView({ block: 'start' });
   }
 
   async function commitSave() {
@@ -715,7 +716,9 @@ export function PortfolioPanel({ userId, editable = false }) {
                     aria-describedby="portfolio-links-help"
                   />
                   <small id="portfolio-links-help">
-                    {t('До 5 ссылок http:// или https://, каждая с новой строки.')}
+                    {t(
+                      'До 5 ссылок http:// или https://, каждая с новой строки, до 2048 символов.',
+                    )}
                   </small>
                 </div>
                 <div className="portfolio-attachments">
@@ -825,7 +828,7 @@ export function PortfolioPanel({ userId, editable = false }) {
               </fieldset>
             </form>
           )}
-          {items.length > 0 && (
+          {!draft && items.length > 0 && (
             <div
               className={editable ? 'portfolio-items' : 'portfolio-items portfolio-items-scroll'}
             >

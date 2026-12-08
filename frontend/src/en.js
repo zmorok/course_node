@@ -198,10 +198,10 @@ export const english = {
   'Для работы, у которой есть результат.': 'For work that delivers results.',
   'До 10 МБ на файл. Вложения черновика видны только вам, опубликованного проекта – всем.':
     'Up to 10 MB per file. Draft attachments are private; published project attachments are public.',
-  'До 5 полных ссылок http:// или https://, каждая с новой строки.':
-    'Up to 5 complete http:// or https:// links, one per line.',
-  'До 5 ссылок http:// или https://, каждая с новой строки.':
-    'Up to 5 http:// or https:// links, one per line.',
+  'До 5 полных ссылок http:// или https://, каждая с новой строки, до 2048 символов.':
+    'Up to 5 complete http:// or https:// links, one per line, up to 2048 characters each.',
+  'До 5 ссылок http:// или https://, каждая с новой строки, до 2048 символов.':
+    'Up to 5 http:// or https:// links, one per line, up to 2048 characters each.',
   'До 8 необязательных файлов по 10 МБ. Доказательства доступны вам и администратору. Укажите факты, которые помогут разобраться в ситуации.':
     'Up to 8 optional files of 10 MB each. Evidence is available to you and administrators. Provide facts that help explain the issue.',
   'До изменения': 'Before change',
