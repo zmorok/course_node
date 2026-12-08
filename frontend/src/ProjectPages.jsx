@@ -632,6 +632,8 @@ export function ProjectDetailsPage({ projectId, user }) {
           <p className="eyebrow">{t('Стоимость проекта')}</p>
           <p className="project-budget">{formatMoney(project.budget)}</p>
           <dl>
+            <dt>{t('Категория')}</dt>
+            <dd>{t(project.category?.name) ?? t('Категория не выбрана')}</dd>
             <dt>{t('Желаемый срок')}</dt>
             <dd>{formatDate(project.desiredDeadlineAt)}</dd>
             <dt>{t('Заказчик')}</dt>
