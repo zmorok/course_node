@@ -2,7 +2,7 @@ import multer from 'multer';
 import { MAX_FILE_BYTES, validateFileHeader } from '../services/file-policy.js';
 import { AppError } from '../utils/app-error.js';
 
-// Bounded memory: at most four 10 MiB file buffers per API process.
+// ограничение памяти: не более четырех буферов по 10 MB на один процесс API
 export function createUploadMiddleware() {
   let active = 0;
 

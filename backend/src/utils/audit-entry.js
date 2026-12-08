@@ -4,7 +4,7 @@ import { currentAuditContext } from './audit-context.js';
 // подготовка записи аудита с контекстом запроса и удалением чувствительных данных
 export function auditEntry(actorId, action, entityType, entityId, metadata = {}, snapshots = {}) {
   if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
-    throw new TypeError('Audit metadata must be an object');
+    throw new TypeError('Метаданные аудита должны быть объектом');
   }
 
   const context = currentAuditContext();

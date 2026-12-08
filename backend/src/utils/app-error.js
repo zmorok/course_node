@@ -10,7 +10,7 @@ export class AppError extends Error {
       typeof message !== 'string' ||
       !Array.isArray(details)
     ) {
-      throw new TypeError('Invalid application error definition');
+      throw new TypeError('Некорректное описание ошибки приложения');
     }
 
     this.name = 'AppError';

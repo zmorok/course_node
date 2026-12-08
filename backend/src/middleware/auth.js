@@ -37,7 +37,7 @@ export const roleMiddleware =
     next();
   };
 
-// A custom header requires a CORS preflight; cross-origin access is not enabled.
+// пользовательский заголовок требует CORS preflight, а кросс-доменный доступ отключен
 export function authCsrf(request, _response, next) {
   if (
     request.get('X-Workify-Client') !== 'browser' ||

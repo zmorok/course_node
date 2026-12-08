@@ -287,8 +287,8 @@ try {
     });
   };
 
-  process.once('SIGTERM', shutdown); // Docker - SIGTERM
-  process.once('SIGINT', shutdown); // User Ctrl+C - SIGINT
+  process.once('SIGTERM', shutdown); // остановка контейнера Docker - SIGTERM
+  process.once('SIGINT', shutdown); // прерывание пользователем (Ctrl+C) - SIGINT
 } catch (error) {
   console.error(
     error instanceof ConfigurationError

@@ -25,7 +25,7 @@ export function object(shape, { field = 'body' } = {}) {
 
     for (const [key, rule] of Object.entries(shape)) {
       if (forbiddenKeys.has(key)) {
-        throw new TypeError('Reserved validation field');
+        throw new TypeError('Зарезервированное поле валидации');
       }
 
       const value = rule(

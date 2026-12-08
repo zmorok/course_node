@@ -26,7 +26,7 @@ export async function databaseNow(database) {
 }
 
 export async function lockRows(database, table, ids, shared = false) {
-  if (!lockTables.has(table)) throw new TypeError('Unknown lock table');
+  if (!lockTables.has(table)) throw new TypeError('Неизвестная таблица для блокировки');
 
   if (!ids.length) return [];
 

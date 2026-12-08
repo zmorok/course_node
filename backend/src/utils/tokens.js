@@ -37,7 +37,7 @@ export function createAccessTokens({ secret, accessTtlSeconds }) {
       });
 
       if (!uuid.test(payload.sub) || typeof payload.sid !== 'string' || !uuid.test(payload.sid)) {
-        throw new Error('Invalid identity');
+        throw new Error('Некорректные данные пользователя');
       }
 
       return { userId: payload.sub, sessionId: payload.sid };

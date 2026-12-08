@@ -77,7 +77,7 @@ export function setLanguage(value) {
 
   try {
     if (!globalThis.localStorage) {
-      throw new Error('Storage unavailable');
+      throw new Error('Хранилище недоступно');
     }
 
     globalThis.localStorage.setItem('workify-language', value);
@@ -96,7 +96,7 @@ export function setTheme(value) {
 
   try {
     if (!globalThis.localStorage) {
-      throw new Error('Storage unavailable');
+      throw new Error('Хранилище недоступно');
     }
 
     globalThis.localStorage.setItem('workify-theme', value);

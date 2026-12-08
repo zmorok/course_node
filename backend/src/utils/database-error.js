@@ -21,5 +21,5 @@ export function databaseError(error) {
     return error;
   }
 
-  return Object.assign(new Error('Database operation failed', { cause: error }), { code });
+  return Object.assign(new Error('Сбой операции с базой данных', { cause: error }), { code });
 }

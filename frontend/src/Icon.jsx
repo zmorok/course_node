@@ -1,6 +1,6 @@
 import React from 'react';
 
-// Designer-curated Heroicons SVGs; inline rendering preserves currentColor in both themes.
+// подобранные SVG-иконки Heroicons; встроенный рендеринг сохраняет currentColor в обеих темах
 const sources = import.meta.glob('./assets/icons/*.svg', {
   query: '?raw',
   import: 'default',

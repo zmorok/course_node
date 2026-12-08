@@ -181,7 +181,7 @@ export function startRealtime(userId) {
         const response = await openEventStream(nextStreamPath(), { signal: controller.signal });
 
         if (!response.body) {
-          throw new Error('Empty event stream');
+          throw new Error('Пустой поток событий');
         }
 
         const reader = response.body.getReader();

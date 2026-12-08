@@ -48,13 +48,13 @@ try {
   });
 
   if (!user) {
-    throw new Error('Account not found');
+    throw new Error('Аккаунт не найден');
   }
 
-  console.log('Administrator role granted to the existing account.');
+  console.log('Роль администратора назначена существующему аккаунту.');
 } catch {
   console.error(
-    'Could not grant administrator role. Pass the email of an existing registered account and check the database connection.',
+    'Не удалось назначить роль администратора. Передайте email существующего зарегистрированного аккаунта и проверьте подключение к базе данных.',
   );
   process.exitCode = 1;
 } finally {

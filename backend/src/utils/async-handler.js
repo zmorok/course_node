@@ -6,7 +6,7 @@ export function asyncHandler(handler) {
         next(
           error instanceof Error
             ? error
-            : new Error('Async handler rejected without an Error', { cause: error }),
+            : new Error('Асинхронный обработчик отклонен без объекта Error', { cause: error }),
         ),
       );
 }

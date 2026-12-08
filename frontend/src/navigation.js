@@ -59,7 +59,7 @@ export function shouldNavigate(event, { href, target, download } = {}) {
 
 export function navigate(href, { replace = false } = {}) {
   if (!isAppUrl(href)) {
-    throw new TypeError('Expected an application URL');
+    throw new TypeError('Ожидался URL приложения');
   }
 
   const url = new URL(href, window.location.href);

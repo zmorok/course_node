@@ -11,13 +11,13 @@ export function createLocalStorage(directory) {
       !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,199}$/.test(key) ||
       key.includes('..')
     ) {
-      throw new Error('Invalid storage key');
+      throw new Error('Некорректный ключ хранилища');
     }
 
     const path = resolve(root, key);
 
     if (dirname(path) !== root) {
-      throw new Error('Invalid storage path');
+      throw new Error('Некорректный путь хранилища');
     }
 
     return path;
@@ -43,7 +43,7 @@ export function createLocalStorage(directory) {
       const path = pathFor(key);
 
       if ((await lstat(path)).isSymbolicLink()) {
-        throw new Error('Storage object is a symbolic link');
+        throw new Error('Объект хранилища является символической ссылкой');
       }
 
       const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW);
@@ -52,7 +52,7 @@ export function createLocalStorage(directory) {
         const stat = await file.stat();
 
         if (!stat.isFile()) {
-          throw new Error('Storage object is not a regular file');
+          throw new Error('Объект хранилища не является обычным файлом');
         }
 
         return { stream: file.createReadStream(), size: stat.size };
