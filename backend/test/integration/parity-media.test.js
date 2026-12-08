@@ -88,7 +88,18 @@ test('изображения отзыва публикуются только в
     '0',
   );
 
-  const reuploaded = await app.upload(a, png, 'next.png', 'image/png');
+  const nextForm = new FormData();
+
+  nextForm.append('file', new Blob([png], { type: 'image/png' }), 'next.png');
+
+  const reuploaded = expect(
+    await app.request('/api/files', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${a.token}` },
+      body: nextForm,
+    }),
+    201,
+  ).file;
 
   expect(
     await app.api(a, `/reviews/${review.id}`, 'PUT', {

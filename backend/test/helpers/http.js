@@ -17,10 +17,13 @@ export async function startApp(context, apiRouter, options = {}) {
 
   context.after(() => new Promise((resolve) => server.close(resolve)));
 
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+
   return {
+    baseUrl,
     logs,
     async request(path, options) {
-      const response = await fetch(`http://127.0.0.1:${server.address().port}${path}`, {
+      const response = await fetch(`${baseUrl}${path}`, {
         ...options,
         signal: AbortSignal.timeout(5000),
       });
