@@ -296,8 +296,18 @@ export function AdminAccountEditor({
                   }}
                 >
                   <option value="CLIENT">{t('Клиент')}</option>
-                  <option value="ADMIN">{t('Администратор')}</option>
+                  <option
+                    value="ADMIN"
+                    disabled={!creating && user?.status === 'BLOCKED' && user?.role !== 'ADMIN'}
+                  >
+                    {t('Администратор')}
+                  </option>
                 </select>
+                {!creating && user?.status === 'BLOCKED' && user?.role !== 'ADMIN' && (
+                  <small>
+                    {t('Сначала снимите блокировку, прежде чем назначить администратором')}
+                  </small>
+                )}
                 {fieldIssue('role') && (
                   <small className="field-error">{t(fieldIssue('role').message)}</small>
                 )}

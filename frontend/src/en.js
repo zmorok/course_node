@@ -1500,4 +1500,8 @@ Object.assign(english, {
   'Введите корректную дату и время (максимальный год: {0})':
     'Enter a valid date and time (maximum year: {0})',
   'Ожидается UUID': 'Expected a valid UUID',
+  'Аккаунт уже заблокирован навсегда': 'Account is already permanently blocked',
+  'Аккаунт уже заблокирован навсегда. Чтобы изменить блокировку, сначала снимите её.':
+    'Account is already permanently blocked. Unblock it first to change the restriction.',
+  Действует: 'Active',
 });

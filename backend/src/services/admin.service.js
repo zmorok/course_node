@@ -149,6 +149,14 @@ export function createAdminService({
         )
       ).actionId;
     } else {
+      const current =
+        target.status === 'BLOCKED' &&
+        (!target.blocked_until || new Date(target.blocked_until).getTime() > Date.now());
+
+      if (current && !target.blocked_until) {
+        throw new AppError(409, 'ALREADY_PERMANENTLY_BLOCKED', 'Аккаунт уже заблокирован навсегда');
+      }
+
       id = await transactionRepository.action(
         adminId,
         target.id,
@@ -158,10 +166,6 @@ export function createAdminService({
         complaintId,
       );
       await transactionRepository.revokeSessions(target.id);
-
-      const current =
-        target.status === 'BLOCKED' &&
-        (!target.blocked_until || new Date(target.blocked_until).getTime() > Date.now());
 
       const stronger =
         current &&

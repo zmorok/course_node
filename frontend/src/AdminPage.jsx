@@ -555,7 +555,14 @@ function AdminList({ kind }) {
   );
 }
 
-function SanctionFields({ value, onChange, allowNone = false, prefix, label = t('Мера') }) {
+function SanctionFields({
+  value,
+  onChange,
+  allowNone = false,
+  permanentlyBlocked = false,
+  prefix,
+  label = t('Мера'),
+}) {
   return (
     <>
       <div className="field">
@@ -567,13 +574,22 @@ function SanctionFields({ value, onChange, allowNone = false, prefix, label = t(
         >
           {allowNone && <option value="">{t('Без санкции')}</option>}
           {Object.entries(actionNames())
-            .filter(([key]) => key !== 'REJECT')
+            .filter(
+              ([key]) =>
+                key !== 'REJECT' &&
+                (!permanentlyBlocked || (key !== 'TEMPORARY_BLOCK' && key !== 'PERMANENT_BLOCK')),
+            )
             .map(([key, label]) => (
               <option key={key} value={key}>
                 {label}
               </option>
             ))}
         </select>
+        {permanentlyBlocked && (
+          <small>
+            {t('Аккаунт уже заблокирован навсегда. Чтобы изменить блокировку, сначала снимите её.')}
+          </small>
+        )}
       </div>
       {value.type && (
         <>
@@ -646,7 +662,11 @@ function SanctionsHistory({ userId }) {
                         <span className="audit-item-title">{actionNames()[item.action_type]}</span>
                         {(item.action_type !== 'WARNING' || item.expires_at) && (
                           <span className="project-status audit-item-badge">
-                            {item.current ? t('Срок не истек') : t('Не действует')}
+                            {item.current
+                              ? item.action_type === 'PERMANENT_BLOCK'
+                                ? t('Действует')
+                                : t('Срок не истек')
+                              : t('Не действует')}
                           </span>
                         )}
                       </span>
@@ -877,6 +897,7 @@ function AdminUser({ id, currentAdminId }) {
                             prefix="user-sanction"
                             label={t('Наказание')}
                             value={draft}
+                            permanentlyBlocked={user.status === 'BLOCKED' && !user.blockedUntil}
                             onChange={setDraft}
                           />
                           <div className="proposal-actions">
@@ -1452,6 +1473,9 @@ function AdminComplaint({ id, user }) {
                                     }
                                     label={t('Наказание')}
                                     value={targetIsCustomer ? customerAction : freelancerAction}
+                                    permanentlyBlocked={Boolean(
+                                      targetUser?.status === 'BLOCKED' && !targetUser?.blockedUntil,
+                                    )}
                                     onChange={
                                       targetIsCustomer ? setCustomerAction : setFreelancerAction
                                     }
@@ -1471,6 +1495,10 @@ function AdminComplaint({ id, user }) {
                                     }
                                     label={t('Наказание')}
                                     value={targetIsCustomer ? freelancerAction : customerAction}
+                                    permanentlyBlocked={Boolean(
+                                      reporterUser?.status === 'BLOCKED' &&
+                                      !reporterUser?.blockedUntil,
+                                    )}
                                     onChange={
                                       targetIsCustomer ? setFreelancerAction : setCustomerAction
                                     }

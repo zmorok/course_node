@@ -442,8 +442,17 @@ test('блокировка сохраняет более строгий лими
   await block('TEMPORARY_BLOCK', future(1));
   assert.equal((await app.api(app.admin, path)).body.user.blockedUntil, seven);
   await block('PERMANENT_BLOCK');
-  await block('TEMPORARY_BLOCK', future(20));
+
+  const countAfterPermanent = (await app.api(app.admin, `${path}/sanctions`)).body.total;
+  const repeatPermanent = await block('PERMANENT_BLOCK');
+  const tempOverPermanent = await block('TEMPORARY_BLOCK', future(20));
+
+  assert.equal(repeatPermanent.response.status, 409);
+  assert.equal(repeatPermanent.body.error.code, 'ALREADY_PERMANENTLY_BLOCKED');
+  assert.equal(tempOverPermanent.response.status, 409);
+  assert.equal(tempOverPermanent.body.error.code, 'ALREADY_PERMANENTLY_BLOCKED');
   assert.equal((await app.api(app.admin, path)).body.user.blockedUntil, null);
+  assert.equal((await app.api(app.admin, `${path}/sanctions`)).body.total, countAfterPermanent);
   assert.equal(
     (await app.api(app.admin, `${path}/unblock`, 'POST', { reason: 'Причина устранена' })).body.user
       .status,
