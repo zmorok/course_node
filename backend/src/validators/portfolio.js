@@ -1,8 +1,8 @@
 import { object } from './object.js';
 import { text, uuid, optional } from './fields.js';
 
-function content(max, multiline = false, min = 1) {
-  const parse = text({ max, min });
+function content(max, multiline = false, min = 1, lengthMessage) {
+  const parse = text({ max, min, lengthMessage });
 
   return (input, field, issues) => {
     const value = parse(input, field, issues);
@@ -34,7 +34,16 @@ export const portfolioInput = object({
     }
 
     return [
-      ...new Set(value.map((item, index) => content(100)(item, `${field}.${index}`, issues))),
+      ...new Set(
+        value.map((item, index) =>
+          content(
+            100,
+            false,
+            1,
+            'Каждый навык должен содержать от 1 до 100 символов',
+          )(item, `${field}.${index}`, issues),
+        ),
+      ),
     ];
   }, []),
   title: content(200),
@@ -47,7 +56,10 @@ export const portfolioInput = object({
     }
 
     return input.map((link, index) => {
-      const value = text({ max: 2048 })(link, `${field}.${index}`, issues);
+      const value = text({
+        max: 2048,
+        lengthMessage: 'Каждая ссылка должна быть не длиннее 2048 символов',
+      })(link, `${field}.${index}`, issues);
 
       try {
         const url = new URL(value);

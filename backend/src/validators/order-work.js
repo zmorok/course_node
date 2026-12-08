@@ -13,7 +13,11 @@ const links = (input, field, issues) => {
 
   return input.map((item, index) => {
     const key = `${field}.${index}`;
-    const value = content(2048)(item, key, issues);
+    const value = content(2048, 'Каждая ссылка должна быть не длиннее 2048 символов')(
+      item,
+      key,
+      issues,
+    );
 
     try {
       const url = new URL(value);

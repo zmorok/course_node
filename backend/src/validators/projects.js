@@ -125,7 +125,7 @@ export const projectFileParams = object({ projectId: uuid(), fileId: uuid() }, {
 
 export const projectFileInput = object({ fileId: uuid() });
 
-export const projectCancel = object({ reason: safeText(1000) });
+export const projectCancel = object({ reason: safeText(1000, 1, true) });
 
 const parseEmpty = object({});
 

@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import {
   projectCreate,
   projectPatch,
+  projectCancel,
   projectQuery,
   ownProjectQuery,
 } from '../../src/validators/projects.js';
@@ -84,4 +85,8 @@ test('запрос каталога валидирует пагинацию, б�
   ]) {
     assert.throws(() => projectQuery(input));
   }
+});
+test('отмена проекта допускает многострочную причину и отклоняет управляющие символы', () => {
+  assert.equal(projectCancel({ reason: 'Причина\nв две строки' }).reason, 'Причина\nв две строки');
+  assert.throws(() => projectCancel({ reason: 'Причина\0скрыта' }));
 });
