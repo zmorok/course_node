@@ -71,7 +71,7 @@ test('сбой BEGIN или rollback отбрасывает неисправно
   const begin = fakePool({ failAt: 'BEGIN' });
 
   await assert.rejects(
-    withTransaction(begin.pool, () => assert.fail('Must not enter operation')),
+    withTransaction(begin.pool, () => assert.fail('Операция транзакции не должна запускаться')),
     (error) => error === begin.failure,
   );
   assert.deepEqual(begin.calls, ['BEGIN']);

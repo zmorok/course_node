@@ -237,7 +237,7 @@ test('middleware ошибок делегирует ошибку, если заг
 
   createErrorHandler({
     error() {
-      assert.fail('Must not write another response');
+      assert.fail('Нельзя отправлять повторный ответ');
     },
   })(error, {}, { headersSent: true }, (value) => {
     forwarded = value;

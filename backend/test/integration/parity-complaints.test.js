@@ -5,7 +5,7 @@ import { createDatabasePool } from '../../src/config/database.js';
 import { marketplace } from '../helpers/marketplace.js';
 
 if (process.env.WORKIFY_DB_TESTS !== '1') {
-  throw new Error('Use disposable infrastructure');
+  throw new Error('Используйте временную тестовую инфраструктуру');
 }
 
 const config = loadConfig({ ...process.env, NODE_ENV: 'test' });

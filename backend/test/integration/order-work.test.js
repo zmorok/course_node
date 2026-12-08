@@ -6,7 +6,7 @@ import { createDatabasePool } from '../../src/config/database.js';
 import { marketplace, future } from '../helpers/marketplace.js';
 
 if (process.env.WORKIFY_DB_TESTS !== '1') {
-  throw new Error('Use the disposable infrastructure database');
+  throw new Error('Используйте временную базу данных тестовой инфраструктуры');
 }
 
 const config = loadConfig({ ...process.env, NODE_ENV: 'test' });
@@ -551,7 +551,7 @@ test('смена роли или блокировка во время ожида
       await new Promise((resolve) => setTimeout(resolve, 10));
     }
 
-    assert(waiting, 'Command must reach the locked user before changing role');
+    assert(waiting, 'Команда должна дойти до заблокированного пользователя до смены роли');
     await client.query("UPDATE workify.users SET role='ADMIN' WHERE id=$1", [app.freelancer.id]);
     await client.query('COMMIT');
     assert.equal((await command).response.status, 403);

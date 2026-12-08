@@ -74,7 +74,7 @@ test('валидаторы uuid, enum, целых чисел и необреза
   assert.equal(parse(value).id, value.id.toLowerCase());
   assert.equal(parse(value).token, value.token);
   assert.equal(parse(value).label, 'ok');
-  assert.equal(parse(value).label, 'ok', 'Stateful regex flags must not affect later requests');
+  assert.equal(parse(value).label, 'ok', 'Флаги регулярного выражения не должны влиять на последующие запросы');
   for (const [field, bad] of [
     ['id', 'not-uuid'],
     ['mode', 'admin'],

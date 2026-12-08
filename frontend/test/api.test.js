@@ -23,7 +23,7 @@ async function client(context, responses) {
 
     const next = responses.shift();
 
-    assert(next, 'Unexpected extra HTTP request');
+    assert(next, 'Неожиданный лишний HTTP-запрос');
 
     if (next.rawBody !== undefined) {
       return new Response(next.rawBody, {

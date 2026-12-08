@@ -8,7 +8,7 @@ import { createWarningRepository } from '../../src/repositories/warning.reposito
 import { marketplace, future } from '../helpers/marketplace.js';
 
 if (process.env.WORKIFY_DB_TESTS !== '1') {
-  throw new Error('Use the disposable infrastructure database');
+  throw new Error('Используйте временную базу данных тестовой инфраструктуры');
 }
 
 const pool = createDatabasePool(loadConfig({ ...process.env, NODE_ENV: 'test' }).database);
@@ -413,7 +413,7 @@ test('история предупреждений сохраняет связь 
   await app.api(admin, `/admin/users/${app.a.id}/warnings`, 'POST', {
     message: 'Отдельное предупреждение',
   });
-  // Seed an already resolved administrative decision; its command/UI belongs to stage 16.
+  // добавление уже закрытого решения администратора; его команда и интерфейс относятся к этапу 16
   await pool.query(
     "UPDATE workify.complaints SET status='RESOLVED',assigned_admin_id=$2,claimed_at=clock_timestamp(),resolved_at=clock_timestamp(),resolution_note='Подтверждено' WHERE id=$1",
     [complaint.id, admin.id],

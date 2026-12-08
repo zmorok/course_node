@@ -25,11 +25,11 @@ import { createApiRouter } from '../../src/routes/index.js';
 import { startApp } from '../helpers/http.js';
 
 if (process.env.WORKIFY_DB_TESTS !== '1') {
-  throw new Error('Use the disposable infrastructure database');
+  throw new Error('Используйте временную базу данных тестовой инфраструктуры');
 }
 
 const config = loadConfig({ ...process.env, NODE_ENV: 'test' });
-// Immutable audit/order events deliberately survive until the disposable volume is removed.
+// неизменяемые события аудита и заказов намеренно сохраняются до удаления временного тома
 const pool = createDatabasePool(config.database);
 const prisma = createPrismaClient(pool);
 

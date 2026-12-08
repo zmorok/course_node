@@ -20,7 +20,7 @@ import { createApiRouter } from '../../src/routes/index.js';
 import { startApp } from '../helpers/http.js';
 
 if (process.env.WORKIFY_DB_TESTS !== '1') {
-  throw new Error('Use the disposable infrastructure test database');
+  throw new Error('Используйте временную тестовую базу данных инфраструктуры');
 }
 
 const config = loadConfig({ ...process.env, NODE_ENV: 'test' });
@@ -32,7 +32,7 @@ const png = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6x2kAAAAASUVORK5CYII=',
   'base64',
 );
-// Immutable audit keeps its actors until the disposable database is removed.
+// неизменяемый журнал аудита хранит ссылки на пользователей до удаления временной базы
 after(async () => {
   await prisma.$disconnect();
   await pool.end();

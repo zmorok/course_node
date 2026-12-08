@@ -12,7 +12,7 @@ function captureValidation(fn) {
     return error;
   }
 
-  assert.fail('Expected ValidationError');
+  assert.fail('Ожидалась ошибка ValidationError');
 }
 
 test('портфолио валидирует навыки и ссылки и отклоняет превышение лимитов с понятным сообщением', () => {

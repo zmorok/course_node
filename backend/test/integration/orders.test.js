@@ -6,7 +6,7 @@ import { createDatabasePool } from '../../src/config/database.js';
 import { marketplace } from '../helpers/marketplace.js';
 
 if (process.env.WORKIFY_DB_TESTS !== '1') {
-  throw new Error('Use the disposable infrastructure database');
+  throw new Error('Используйте временную базу данных тестовой инфраструктуры');
 }
 
 const config = loadConfig({ ...process.env, NODE_ENV: 'test' });
@@ -38,8 +38,8 @@ async function createOrder(
 
   return { ...accepted.body[type].order, project, source, type, customer, freelancer };
 }
-// Later lifecycle commands belong to stages 12/13. These isolated SQL fixtures
-// exercise every existing schema state without exposing arbitrary-status API.
+// дальнейшие команды жизненного цикла относятся к этапам 12/13; изолированные SQL-фикстуры
+// проверяют все состояния схемы без открытия API для произвольной смены статусов
 async function state(order, status) {
   if (['SUBMITTED', 'REVISION_REQUESTED', 'COMPLETED'].includes(status)) {
     await pool.query(

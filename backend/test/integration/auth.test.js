@@ -12,14 +12,14 @@ import { createApiRouter } from '../../src/routes/index.js';
 import { startApp } from '../helpers/http.js';
 
 if (process.env.WORKIFY_DB_TESTS !== '1') {
-  throw new Error('Use the disposable database in scripts/test-infrastructure.mjs');
+  throw new Error('Используйте временную базу данных из scripts/test-infrastructure.mjs');
 }
 
 const config = loadConfig({ ...process.env, NODE_ENV: 'test' });
 const pool = createDatabasePool(config.database);
 const prisma = createPrismaClient(pool);
 const owned = [];
-// Immutable audit keeps its actors until the disposable database is removed.
+// неизменяемый журнал аудита хранит ссылки на пользователей до удаления временной базы
 after(async () => {
   await prisma.$disconnect();
   await pool.end();

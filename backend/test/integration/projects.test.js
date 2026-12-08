@@ -20,11 +20,11 @@ import { createApiRouter } from '../../src/routes/index.js';
 import { startApp } from '../helpers/http.js';
 
 if (process.env.WORKIFY_DB_TESTS !== '1') {
-  throw new Error('Use the disposable infrastructure test database');
+  throw new Error('Используйте временную тестовую базу данных инфраструктуры');
 }
 
 const config = loadConfig({ ...process.env, NODE_ENV: 'test' });
-// Immutable audit keeps its actors until the disposable database is removed.
+// неизменяемый журнал аудита хранит ссылки на пользователей до удаления временной базы
 const pool = createDatabasePool(config.database);
 const prisma = createPrismaClient(pool);
 const owned = [];

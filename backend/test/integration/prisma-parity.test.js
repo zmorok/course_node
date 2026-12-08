@@ -10,7 +10,7 @@ import { createProjectRepository } from '../../src/repositories/project.reposito
 import { createAuditRepository } from '../../src/repositories/audit.repository.js';
 
 if (process.env.WORKIFY_DB_TESTS !== '1') {
-  throw new Error('Use the disposable database in scripts/test-infrastructure.mjs');
+  throw new Error('Используйте временную базу данных из scripts/test-infrastructure.mjs');
 }
 
 const pool = createDatabasePool(loadConfig({ ...process.env, NODE_ENV: 'test' }).database);
@@ -29,7 +29,7 @@ async function isolated(operation) {
       await operation(database);
       throw rollback;
     });
-    assert.fail('comparison fixtures must be rolled back');
+    assert.fail('Тестовые данные сравнения должны быть откатаны');
   } catch (error) {
     if (error !== rollback) throw error;
   }

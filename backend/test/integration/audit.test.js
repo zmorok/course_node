@@ -8,7 +8,7 @@ import { createAuditRepository } from '../../src/repositories/audit.repository.j
 import { marketplace, future } from '../helpers/marketplace.js';
 
 if (process.env.WORKIFY_DB_TESTS !== '1') {
-  throw new Error('Use the disposable infrastructure database');
+  throw new Error('Используйте временную базу данных тестовой инфраструктуры');
 }
 
 const config = loadConfig({ ...process.env, NODE_ENV: 'test' });
@@ -128,7 +128,7 @@ test('центральный аудит покрывает вход, профи�
     'COMPLAINT_RESOLVED',
     'MODERATION_ACTION_CREATED',
   ]) {
-    assert(actions.has(action), `Missing audit ${action}`);
+    assert(actions.has(action), `Отсутствует запись аудита ${action}`);
   }
   assert.equal(
     (

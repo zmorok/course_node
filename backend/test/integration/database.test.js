@@ -9,7 +9,7 @@ import { withTransaction } from '../helpers/pg-transaction.js';
 
 if (process.env.WORKIFY_DB_TESTS !== '1') {
   throw new Error(
-    'Run integration tests through scripts/test-infrastructure.mjs in its disposable database',
+    'Запускайте интеграционные тесты через scripts/test-infrastructure.mjs в его временной базе данных',
   );
 }
 
