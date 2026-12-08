@@ -149,7 +149,9 @@ function App() {
   );
   const orderMatch = /^\/orders\/([^/]+)\/?$/.exec(location.pathname);
   const newProject = /^\/projects\/new\/?$/.test(location.pathname);
-  const projectMatch = !newProject && /^\/projects\/([^/]+)(\/edit)?\/?$/.exec(location.pathname);
+  const rawProjectMatch =
+    !newProject && /^\/projects\/([^/]+)(\/edit)?\/?$/.exec(location.pathname);
+  const projectMatch = rawProjectMatch && rawProjectMatch[1] !== 'new' ? rawProjectMatch : null;
   const projectView = Boolean(
     catalog ||
     freelancers ||

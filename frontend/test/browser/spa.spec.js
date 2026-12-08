@@ -141,7 +141,12 @@ async function workspace(page, { authenticated = false } = {}) {
   return { documents, refreshes, errors };
 }
 
-for (const path of ['/missing-page', '/admin/missing-page']) {
+for (const path of [
+  '/missing-page',
+  '/admin/missing-page',
+  '/projects/new/edit',
+  '/unknown/v1.0',
+]) {
   test(`неизвестный маршрут ${path} показывает переведенную страницу 404 и возвращает в каталог`, async ({
     page,
   }) => {
@@ -363,5 +368,28 @@ test('редактирование и удаление жалобы обновл
   );
   await expect(page.getByText(/Жалоб в этом разделе пока нет/)).toBeVisible();
   expect(app.documents).toHaveLength(1);
+  expect(app.errors).toEqual([]);
+});
+
+test('ошибка формы ErrorMessage не исчезает автоматически через 6 секунд и закрывается вручную', async ({
+  page,
+}) => {
+  await page.clock.install();
+
+  const app = await workspace(page, { authenticated: true });
+
+  await page.goto('/me/profile');
+  await page.getByRole('button', { name: 'Безопасность', exact: true }).click();
+  await page.locator('#password-currentPassword').fill('Current-password-123');
+  await page.locator('#password-newPassword').fill('Another-password-456');
+  await page.locator('#password-repeat').fill('Different-password-789');
+  await page.getByRole('button', { name: 'Изменить пароль', exact: true }).click();
+  await expect(page.getByRole('alert')).toHaveText('Новые пароли не совпадают');
+
+  await page.clock.fastForward(7000);
+  await expect(page.getByRole('alert')).toHaveText('Новые пароли не совпадают');
+
+  await page.getByRole('button', { name: 'Закрыть уведомление', exact: true }).click();
+  await expect(page.getByRole('alert')).toHaveCount(0);
   expect(app.errors).toEqual([]);
 });

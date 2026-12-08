@@ -7,7 +7,7 @@ import { api } from './api.js';
 import { deleteUnusedFile } from './files.js';
 import { useRealtimeRefresh } from './realtime.js';
 
-export function ErrorMessage({ error, autoHideMs = 6000, dismissible = true, onDismiss }) {
+export function ErrorMessage({ error, autoHideMs = 0, dismissible = true, onDismiss }) {
   const [dismissed, setDismissed] = useState(null);
   const onDismissRef = useRef(onDismiss);
 
