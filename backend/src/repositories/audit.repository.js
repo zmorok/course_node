@@ -2,6 +2,12 @@ import { Prisma } from '@prisma/client';
 import { auditEntry } from '../utils/audit-entry.js';
 import { databaseNow, lockRows, page, newest, oldest, date } from './database-tools.js';
 
+function importedEventTime(row) {
+  const parsed = Date.parse(row.original_data?.createdAt ?? row.original_data?.changed_at);
+
+  return Number.isFinite(parsed) ? parsed : new Date(row.imported_at).getTime();
+}
+
 export function createAuditRepository(database) {
   return {
     // метод блокировки строки аккаунта перед повторной проверкой прав администратора
@@ -25,11 +31,68 @@ export function createAuditRepository(database) {
       ).count;
     },
 
-    // метод получения страницы импортированных событий аудита
-    imported: (query) =>
-      page(database, 'audit_imported_entries', query, {
-        orderBy: [{ imported_at: 'desc' }, { id: 'desc' }],
-      }),
+    // метод получения страницы импортированных событий аудита с сортировкой по дате события и фильтрами
+    async imported(query) {
+      const from = query.createdFrom ? date(query.createdFrom).getTime() : null;
+      const to = query.createdTo ? date(query.createdTo).getTime() : null;
+      const search = query.search ? query.search.toLowerCase() : null;
+      const order = query.sort === 'oldest' ? 1 : -1;
+
+      const rows = (await database.audit_imported_entries.findMany())
+        .filter((row) => {
+          const data = row.original_data ?? {};
+          const eventTime = importedEventTime(row);
+          const entityType = data.entityType ?? data.table_name ?? null;
+          const actorId = data.actor?.id ?? data.actorId ?? null;
+
+          if (query.action && data.action !== query.action) return false;
+          if (query.entityType && entityType !== query.entityType) return false;
+          if (query.entityId && data.entityId !== query.entityId) return false;
+          if (query.actorId && actorId !== query.actorId) return false;
+          if (from !== null && eventTime < from) return false;
+          if (to !== null && eventTime > to) return false;
+
+          if (search) {
+            const haystack = [
+              data.actor?.username,
+              data.actor?.firstName,
+              data.actor?.lastName,
+              data.action,
+              data.entityType,
+              data.table_name,
+              data.entityId,
+              data.proc_name,
+            ]
+              .filter(Boolean)
+              .join(' ')
+              .toLowerCase();
+
+            if (!haystack.includes(search)) return false;
+          }
+
+          return true;
+        })
+        .sort((left, right) => {
+          const diff = importedEventTime(left) - importedEventTime(right);
+
+          if (diff !== 0) return diff * order;
+
+          const importedDiff =
+            new Date(left.imported_at).getTime() - new Date(right.imported_at).getTime();
+
+          if (importedDiff !== 0) return importedDiff * order;
+
+          return String(left.id).localeCompare(String(right.id)) * order;
+        });
+
+      const pageNumber = query.page ?? 1;
+      const pageSize = query.pageSize ?? 12;
+
+      return {
+        total: rows.length,
+        items: rows.slice((pageNumber - 1) * pageSize, pageNumber * pageSize),
+      };
+    },
 
     // метод сохранения события аудита с контекстом запроса и очищенными снимками данных
     async audit(...args) {
