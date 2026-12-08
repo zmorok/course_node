@@ -1,13 +1,13 @@
--- Initialize a new PostgreSQL database once through docker-entrypoint-initdb.d.
--- Existing database volumes are left unchanged on later starts.
+-- однократная инициализация новой базы PostgreSQL через docker-entrypoint-initdb.d
+-- существующие тома базы данных при повторных запусках не изменяются
 \set ON_ERROR_STOP on
 \getenv runtime_password APP_DB_PASSWORD
 
 BEGIN;
 CREATE SCHEMA workify;
 
--- Core tables and triggers.
--- Workflow authorization and cross-entity status transitions belong to services.
+-- основные таблицы и триггеры
+-- проверка прав и переходы статусов между сущностями выполняются в сервисах
 
 CREATE FUNCTION workify.touch_updated_at() RETURNS trigger
 LANGUAGE plpgsql AS $$
@@ -20,7 +20,7 @@ $$;
 CREATE FUNCTION workify.reject_history_mutation() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
-    RAISE EXCEPTION '% is append-only', TG_TABLE_NAME USING ERRCODE = '23514';
+    RAISE EXCEPTION 'Таблица % поддерживает только добавление записей', TG_TABLE_NAME USING ERRCODE = '23514';
 END;
 $$;
 
@@ -482,7 +482,7 @@ CREATE TABLE workify.complaint_files (
     PRIMARY KEY (complaint_id, file_id)
 );
 
--- Mechanical timestamps only; no hidden workflow changes in triggers.
+-- в триггерах только обновление временных меток без скрытой бизнес-логики
 DO $$
 DECLARE
     relation_name text;
@@ -500,8 +500,8 @@ BEGIN
 END;
 $$;
 
--- Indexes and views.
--- Secondary indexes support the planned repository queries and FK lookups.
+-- индексы и представления
+-- вторичные индексы ускоряют запросы репозиториев и проверки внешних ключей
 CREATE INDEX users_status_created_idx ON workify.users (status, created_at DESC, id);
 CREATE INDEX user_skills_skill_idx ON workify.user_skills (skill_id, user_id);
 CREATE INDEX portfolio_user_created_idx ON workify.portfolio_items (user_id, created_at DESC, id);
@@ -595,8 +595,8 @@ FROM workify.moderation_actions a
 LEFT JOIN workify.warnings w ON w.moderation_action_id = a.id
 WHERE a.action_type IN ('WARNING', 'TEMPORARY_BLOCK', 'PERMANENT_BLOCK');
 
--- Authentication sessions.
--- Refresh credentials are random tokens; only their SHA-256 digests are stored.
+-- сессии аутентификации
+-- токены обновления генерируются случайно, в базе хранятся только их SHA-256 хеши
 CREATE TABLE workify.auth_sessions (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id uuid NOT NULL REFERENCES workify.users(id) ON DELETE CASCADE,
@@ -616,21 +616,21 @@ CREATE TABLE workify.auth_refresh_tokens (
 );
 CREATE INDEX auth_refresh_tokens_session_idx ON workify.auth_refresh_tokens (session_id);
 
--- File lifecycle.
--- A deletion tombstone is durable until the volume object has been removed.
--- Older metadata can have an unknown digest; every new upload supplies SHA-256.
+-- жизненный цикл файлов
+-- метка удаления сохраняется до фактического удаления файла из тома
+-- у старых метаданных хеш может отсутствовать, каждая новая загрузка передает SHA-256
 ALTER TABLE workify.stored_files
     ADD COLUMN sha256 varchar(64) CHECK (sha256 ~ '^[a-f0-9]{64}$'),
     ADD COLUMN deleted_at timestamptz;
 CREATE INDEX stored_files_pending_delete_idx ON workify.stored_files (deleted_at)
     WHERE deleted_at IS NOT NULL;
 
--- Profile fields.
+-- дополнительные поля профиля
 ALTER TABLE workify.profiles
     ADD COLUMN middle_name varchar(100),
     ADD COLUMN gender varchar(10) CHECK (gender IN ('Male', 'Female', 'Other'));
 
--- Account deletion.
+-- удаление аккаунта
 ALTER TABLE workify.users
     ADD COLUMN deleted_at timestamptz,
     ADD CONSTRAINT users_deleted_at_ck CHECK (deleted_at IS NULL OR deleted_at >= created_at);
@@ -649,7 +649,7 @@ WHERE u.role = 'CLIENT'
     AND u.deleted_at IS NULL
     AND (u.status = 'ACTIVE' OR (u.blocked_until IS NOT NULL AND u.blocked_until <= now()));
 
--- Portfolio and review media.
+-- медиафайлы портфолио и отзывов
 ALTER TABLE workify.portfolio_items
     ADD COLUMN experience text NOT NULL DEFAULT '' CHECK (length(experience) <= 5000),
     ADD COLUMN skills text[] NOT NULL DEFAULT '{}' CHECK (cardinality(skills) <= 50 AND array_position(skills,NULL) IS NULL);
@@ -660,7 +660,7 @@ CREATE TABLE workify.review_files (
 );
 CREATE INDEX review_files_file_idx ON workify.review_files(file_id);
 
--- Imported audit entries.
+-- импортированные записи аудита
 CREATE TABLE workify.audit_imported_entries (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  digest varchar(64) NOT NULL UNIQUE CHECK (digest ~ '^[a-f0-9]{64}$'),
@@ -673,8 +673,8 @@ CREATE TRIGGER audit_imported_append_only BEFORE UPDATE OR DELETE ON workify.aud
 CREATE TRIGGER audit_imported_append_only_truncate BEFORE TRUNCATE ON workify.audit_imported_entries
  FOR EACH STATEMENT EXECUTE FUNCTION workify.reject_history_mutation();
 
--- Reference categories and skills.
--- Reference data only: no accounts, passwords, uploads or fabricated orders.
+-- справочные категории и навыки
+-- только справочные данные: без аккаунтов, паролей, файлов и тестовых заказов
 INSERT INTO workify.categories (slug, name) VALUES
     ('web-development', 'Веб-разработка'),
     ('mobile-development', 'Мобильная разработка'),
@@ -698,7 +698,7 @@ INSERT INTO workify.skills (slug, name) VALUES
     ('automated-testing', 'Автоматизированное тестирование'), ('api-design', 'Проектирование API')
 ON CONFLICT (slug) DO NOTHING;
 
--- The API uses a separate account without schema or history management rights.
+-- для API используется отдельная учетная запись без прав на изменение схемы и истории
 CREATE ROLE workify_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
     NOREPLICATION NOBYPASSRLS NOINHERIT;
 SELECT format('ALTER ROLE workify_runtime PASSWORD %L', :'runtime_password') \gexec
@@ -707,7 +707,7 @@ GRANT USAGE ON SCHEMA workify TO workify_runtime;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA workify TO workify_runtime;
 REVOKE UPDATE, DELETE ON workify.audit_logs, workify.order_events,
     workify.moderation_actions, workify.audit_imported_entries FROM workify_runtime;
--- Reference validation uses FOR SHARE locks, which require UPDATE permission.
+-- проверка справочников использует блокировки FOR SHARE, для которых требуется право UPDATE
 REVOKE INSERT, UPDATE, DELETE ON workify.categories, workify.skills FROM workify_runtime;
 GRANT UPDATE (name) ON workify.categories, workify.skills TO workify_runtime;
 

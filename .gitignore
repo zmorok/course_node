@@ -1,4 +1,4 @@
-# Dependencies and generated output
+# зависимости и сгенерированные файлы
 node_modules/
 dist/
 /proxy/bundle/
@@ -8,10 +8,10 @@ coverage/
 *.log
 *.pid
 
-# Documentation is deferred until the final project stage
+# документация отложена до финального этапа проекта
 /docs/
 
-# Local configuration and secrets; safe templates may be versioned
+# локальные конфиги и секреты; безопасные шаблоны можно хранить в репозитории
 .env
 .env.*
 !.env.example
@@ -22,13 +22,13 @@ secrets/
 *.p12
 *.pfx
 
-# Runtime files and database volumes
+# рабочие файлы и тома базы данных
 uploads/
 postgres-data/
 /runtime/
 /compose-test.yaml
 
-# Local editor and operating system files
+# служебные файлы редактора и операционной системы
 .idea/
 .DS_Store
 Thumbs.db

@@ -11,11 +11,11 @@ const content = template.replace('POSTGRES_PASSWORD=replace-with-your-local-pass
 
 try {
   await writeFile(target, content, { flag: 'wx', mode: 0o600 });
-  console.log('Created local .env with generated database and JWT secrets.');
+  console.log('Создан локальный .env со сгенерированными секретами базы данных и JWT.');
 } catch (error) {
   if (error.code !== 'EEXIST') throw error;
   const existing = await readFile(target, 'utf8');
   const missing = ['AUTH_JWT_SECRET', 'APP_DB_PASSWORD'].filter(key => !new RegExp(`^${key}=`, 'm').test(existing));
   if (missing.length) await appendFile(target, `\n${missing.map(key => `${key}=${randomBytes(32).toString('hex')}`).join('\n')}\n`);
-  console.log(missing.length ? 'Added missing secrets to existing .env; previous settings were preserved.' : 'Local .env already exists; its settings were preserved.');
+  console.log(missing.length ? 'В существующий .env добавлены недостающие секреты; прежние настройки сохранены.' : 'Локальный .env уже существует; его настройки сохранены.');
 }

@@ -1,7 +1,7 @@
 name: workify_course
 
 services:
-  # Application data and initialize a new database once
+  # хранилище данных приложения и однократная инициализация новой базы
   postgres:
     container_name: postgres_course
     image: postgres:17-alpine
@@ -25,7 +25,7 @@ services:
       start_period: 10s
     restart: unless-stopped
 
-  # Application API
+  # серверная часть (API) приложения
   backend:
     container_name: backend_course
     image: workify_course_backend
@@ -72,7 +72,7 @@ services:
     init: true
     restart: unless-stopped
 
-  # Serve the React bundle and forward API requests to the backend
+  # раздача сборки React и проксирование API-запросов на backend
   proxy:
     container_name: proxy_course
     image: nginx:alpine
@@ -96,7 +96,7 @@ services:
       start_period: 10s
     restart: unless-stopped
 
-# Keep database records and uploads when containers are recreated
+# сохранение данных базы и загруженных файлов при пересоздании контейнеров
 volumes:
   postgres_data:
   uploads_data:
