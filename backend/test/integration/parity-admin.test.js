@@ -114,3 +114,173 @@ test('последнего активного администратора не�
     code: 'LAST_ADMIN',
   });
 });
+
+test('самоудаление админа, повышение заблокированного, предупреждение удаленному и хвосты при удалении защищены', async (context) => {
+  const app = await marketplace(context, pool, config);
+  const admin1 = await app.register();
+  const admin2 = await app.register();
+  const customer = await app.register();
+  const freelancer = await app.register();
+  const third = await app.register();
+
+  await pool.query("UPDATE workify.users SET role='ADMIN' WHERE id = ANY($1::uuid[])", [
+    [admin1.id, admin2.id],
+  ]);
+
+  // 2.1. Самоудаление при нескольких админах дает 409 SELF_DELETE_FORBIDDEN (а не 500 от CHECK-ограничения)
+  assert.equal(
+    expect(
+      await app.api(admin1, `/admin/users/${admin1.id}`, 'DELETE', { reason: 'Самоудаление' }),
+      409,
+    ).error.code,
+    'SELF_DELETE_FORBIDDEN',
+  );
+
+  // 2.2. Заблокированного клиента нельзя повысить до ADMIN до снятия блокировки
+  expect(
+    await app.api(admin1, `/admin/users/${third.id}/block`, 'POST', {
+      type: 'PERMANENT_BLOCK',
+      reason: 'Бан перед повышением',
+      expiresAt: null,
+    }),
+    200,
+  );
+  assert.equal(
+    expect(await app.api(admin1, `/admin/users/${third.id}`, 'PATCH', { role: 'ADMIN' }), 409).error
+      .code,
+    'ACCOUNT_BLOCKED',
+  );
+  expect(
+    await app.api(admin1, `/admin/users/${third.id}/unblock`, 'POST', { reason: 'Разбан' }),
+    200,
+  );
+  expect(await app.api(admin1, `/admin/users/${third.id}`, 'PATCH', { role: 'ADMIN' }), 200);
+
+  // 2.3 + 2.4. Завершаем заказ с отзывом-картинкой и жалобой
+  const completedOrder = await app.order(customer, freelancer);
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  const imgForm = new FormData();
+
+  imgForm.append('file', new Blob([png], { type: 'image/png' }), 'review.png');
+
+  const reviewFile = (
+    await app.request('/api/files', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${customer.token}` },
+      body: imgForm,
+    })
+  ).body.file;
+  const sub = expect(
+    await app.api(freelancer, `/orders/${completedOrder.id}/submissions`, 'POST', {
+      comment: 'Готово',
+      links: ['https://example.org/done'],
+    }),
+    201,
+  );
+
+  expect(
+    await app.api(
+      customer,
+      `/orders/${completedOrder.id}/submissions/${sub.submissionId}/accept`,
+      'POST',
+      {},
+    ),
+    200,
+  );
+  expect(
+    await app.api(customer, `/orders/${completedOrder.id}/reviews`, 'POST', {
+      rating: 5,
+      text: 'Отлично',
+      fileIds: [reviewFile.id],
+    }),
+    201,
+  );
+
+  const complaint = expect(
+    await app.api(customer, `/orders/${completedOrder.id}/complaints`, 'POST', {
+      reason: 'Спор',
+      description: 'Описание спора',
+    }),
+    201,
+  ).complaint;
+
+  expect(await app.api(admin1, `/admin/complaints/${complaint.id}/claim`, 'POST', {}), 200);
+
+  // Пока жалоба IN_REVIEW, нельзя удалить ответчика (предотвращает тупик при резолве)
+  assert.equal(
+    expect(
+      await app.api(admin2, `/admin/users/${freelancer.id}`, 'DELETE', {
+        reason: 'Попытка удалить во время жалобы',
+      }),
+      409,
+    ).error.code,
+    'ACCOUNT_IN_USE',
+  );
+
+  // Резолв жалобы банит исполнителя, но админ по-прежнему может открыть картинку отзыва по жалобе
+  expect(
+    await app.api(admin1, `/admin/complaints/${complaint.id}/resolve`, 'POST', {
+      resolutionNote: 'Бан нарушителя',
+      actions: [
+        { targetId: freelancer.id, type: 'PERMANENT_BLOCK', reason: 'Нарушение', expiresAt: null },
+      ],
+    }),
+    200,
+  );
+  assert.equal((await app.api(admin1, `/files/${reviewFile.id}`)).response.status, 200);
+
+  // Удаление пользователя с аватаром, открытым проектом, откликом и приглашением закрывает хвосты
+  const victim = await app.register();
+  const avatarForm = new FormData();
+
+  avatarForm.append('file', new Blob([png], { type: 'image/png' }), 'avatar.png');
+
+  const avatar = (
+    await app.request('/api/files', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${victim.token}` },
+      body: avatarForm,
+    })
+  ).body.file;
+
+  expect(await app.api(victim, '/me/avatar', 'PUT', { fileId: avatar.id }), 200);
+
+  const victimProject = await app.project(victim);
+  const customerProject = await app.project(customer);
+  const victimProposal = await app.proposal(victim, customerProject);
+  const victimInvitation = await app.invitation(customer, customerProject, victim);
+
+  expect(
+    await app.api(admin1, `/admin/users/${victim.id}`, 'DELETE', { reason: 'Полная очистка' }),
+    200,
+  );
+  // Предупреждение удаленному пользователю запрещено (404)
+  expect(
+    await app.api(admin1, `/admin/users/${victim.id}/warnings`, 'POST', {
+      message: 'Запоздалое предупреждение',
+    }),
+    404,
+  );
+  assert.equal((await app.api(null, `/projects/${victimProject.id}`)).response.status, 404);
+  assert.equal(
+    (await pool.query('SELECT status FROM workify.proposals WHERE id=$1', [victimProposal.id]))
+      .rows[0].status,
+    'WITHDRAWN',
+  );
+  assert.equal(
+    (
+      await pool.query('SELECT status FROM workify.project_invitations WHERE id=$1', [
+        victimInvitation.id,
+      ])
+    ).rows[0].status,
+    'EXPIRED',
+  );
+  assert.equal(
+    (await pool.query('SELECT count(*) FROM workify.profile_files WHERE user_id=$1', [victim.id]))
+      .rows[0].count,
+    '0',
+  );
+});

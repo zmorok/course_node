@@ -113,6 +113,23 @@ export const adminResolve = object({
       });
     }
 
+    const blockedTargets = new Set();
+
+    for (const item of result.filter(Boolean)) {
+      if (item.type === 'TEMPORARY_BLOCK' || item.type === 'PERMANENT_BLOCK') {
+        if (blockedTargets.has(item.targetId)) {
+          issues.push({
+            field,
+            message:
+              'Нельзя одновременно назначить временную и постоянную блокировку одному участнику',
+          });
+          break;
+        }
+
+        blockedTargets.add(item.targetId);
+      }
+    }
+
     return result;
   },
 });

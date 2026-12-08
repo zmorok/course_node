@@ -16,8 +16,18 @@ const fields = () => [
   ['country', t('Страна'), 100, 'text', t('Введите страну')],
 ];
 
+const buildDraft = (user) =>
+  Object.fromEntries([
+    ...fields().map(([key]) => [key, user?.[key] ?? '']),
+    ['gender', user?.gender ?? ''],
+    ['role', user?.role ?? 'CLIENT'],
+    ['password', ''],
+    ['newPassword', ''],
+  ]);
+
 export function AdminAccountEditor({
   user,
+  currentAdminId = null,
   onSaved,
   middleAction = null,
   extraAction = null,
@@ -27,15 +37,7 @@ export function AdminAccountEditor({
   const Heading = user ? 'h2' : 'h1';
   const creating = !user;
   const [open, setOpen] = useState(creating);
-  const [draft, setDraft] = useState(() =>
-    Object.fromEntries([
-      ...fields().map(([key]) => [key, user?.[key] ?? '']),
-      ['gender', user?.gender ?? ''],
-      ['role', user?.role ?? 'CLIENT'],
-      ['password', ''],
-      ['newPassword', ''],
-    ]),
-  );
+  const [draft, setDraft] = useState(() => buildDraft(user));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [removing, setRemoving] = useState(false);
@@ -145,11 +147,21 @@ export function AdminAccountEditor({
       <ErrorMessage error={topError} />
       {!open && !removing && !extraOpen && (
         <div className="proposal-actions">
-          <button onClick={() => setOpen(true)}>{t('Изменить данные и роль')}</button>
-          {middleAction}
-          <button className="secondary danger" onClick={() => setRemoving(true)}>
-            {t('Удалить пользователя')}
+          <button
+            onClick={() => {
+              setDraft(buildDraft(user));
+              setError(null);
+              setOpen(true);
+            }}
+          >
+            {t('Изменить данные и роль')}
           </button>
+          {middleAction}
+          {(!currentAdminId || user.id !== currentAdminId) && (
+            <button className="secondary danger" onClick={() => setRemoving(true)}>
+              {t('Удалить пользователя')}
+            </button>
+          )}
           {extraAction}
         </div>
       )}

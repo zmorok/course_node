@@ -41,6 +41,18 @@ test('модерация требует явные причины и типиз�
     { resolutionNote: '', actions: [action] },
     { resolutionNote: 'x', actions: [] },
     { resolutionNote: 'x', actions: [action, action] },
+    {
+      resolutionNote: 'x',
+      actions: [
+        { targetId: action.targetId, type: 'PERMANENT_BLOCK', reason: 'x', expiresAt: null },
+        {
+          targetId: action.targetId,
+          type: 'TEMPORARY_BLOCK',
+          reason: 'y',
+          expiresAt: '2030-01-01T00:00:00Z',
+        },
+      ],
+    },
     { resolutionNote: 'x', actions: [{ ...action, adminId: randomUUID() }] },
     { resolutionNote: 'x', actions: [{ ...action, type: 'REJECT' }] },
   ]) {

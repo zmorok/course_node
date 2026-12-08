@@ -225,6 +225,7 @@ export async function marketplace(
 
   const adminService = createAdminService({
     repository: createAdminRepository(prisma),
+    fileService,
     transaction: (op) =>
       withTransaction(prisma, (c) => {
         const repo = createAdminRepository(c);

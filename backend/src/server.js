@@ -205,6 +205,7 @@ try {
   // сервис администрирования: пользователи, жалобы, санкции и блокировки
   const adminService = createAdminService({
     repository: createAdminRepository(prisma),
+    fileService,
     realtime: realtimeService,
     transaction: (operation) =>
       withTransaction(prisma, (client) => operation(createAdminRepository(client))),

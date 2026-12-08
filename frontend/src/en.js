@@ -1484,5 +1484,10 @@ Object.assign(english, {
     'Invitation response deadline cannot be later than the work deadline',
   'Заказ отменен с указанием причины. Проект закрыт':
     'Order cancelled with reason. The project has been closed',
+  'Нельзя удалить собственный аккаунт': 'You cannot delete your own account',
+  'Сначала снимите блокировку, прежде чем назначить администратором':
+    'Unblock the account before granting administrator role',
+  'Нельзя одновременно назначить временную и постоянную блокировку одному участнику':
+    'Cannot assign both temporary and permanent blocks to the same participant',
   'Ожидается UUID': 'Expected a valid UUID',
 });

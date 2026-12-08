@@ -8,6 +8,7 @@ export function createAdminAccountsService({
   repository,
   transaction,
   dto: toUserDto,
+  fileService = null,
   realtime = null,
 }) {
   // выполнение операции с аккаунтом в транзакции с повторной проверкой прав
@@ -50,6 +51,18 @@ export function createAdminAccountsService({
         409,
         'LAST_ADMIN',
         'Нельзя удалить или понизить последнего администратора',
+      );
+    }
+
+    const isBlocked =
+      target.status === 'BLOCKED' &&
+      (!target.blocked_until || new Date(target.blocked_until).getTime() > Date.now());
+
+    if (next === 'ADMIN' && isBlocked) {
+      throw new AppError(
+        409,
+        'ACCOUNT_BLOCKED',
+        'Сначала снимите блокировку, прежде чем назначить администратором',
       );
     }
 
@@ -155,11 +168,15 @@ export function createAdminAccountsService({
       return result;
     },
 
-    // метод удаления аккаунта с защитой последнего администратора и активных связей
+    // метод удаления аккаунта с защитой последнего администратора, себя и активных связей
     deleteUser: async (actor, id, input) => {
       const result = await runAccountOperation(actor, id, async (transactionRepository, target) => {
         if (target.role === 'ADMIN' && (await transactionRepository.activeAdmins()) <= 1) {
           throw new AppError(409, 'LAST_ADMIN', 'Нельзя удалить последнего администратора');
+        }
+
+        if (actor.id === id) {
+          throw new AppError(409, 'SELF_DELETE_FORBIDDEN', 'Нельзя удалить собственный аккаунт');
         }
 
         if (await transactionRepository.accountInUse(id)) {
@@ -178,6 +195,8 @@ export function createAdminAccountsService({
 
         return { removed: true };
       });
+
+      await fileService?.drainDeletes();
 
       realtime?.emitSessionRevoked(id, {
         code: 'ACCOUNT_DELETED',

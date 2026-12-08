@@ -39,7 +39,7 @@ export function createWarningService({ repository, transaction, realtime = null 
 
         const target = users.find((user) => user.id === targetId);
 
-        if (!target || target.role !== 'CLIENT') {
+        if (!target || target.deleted_at || target.role !== 'CLIENT') {
           throw new AppError(404, 'USER_NOT_FOUND', 'Клиент не найден');
         }
 

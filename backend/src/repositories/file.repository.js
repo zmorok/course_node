@@ -106,6 +106,7 @@ export function createFileRepository(database) {
           ? [
               { ref_profile_files: { isNot: null } },
               { ref_complaint_files: { some: {} } },
+              { ref_review_files: { some: { parent: { order: { complaints: { some: {} } } } } } },
               { ref_order_files: { some: { parent: { complaints: { some: {} } } } } },
               {
                 ref_submission_files: { some: { parent: { order: { complaints: { some: {} } } } } },

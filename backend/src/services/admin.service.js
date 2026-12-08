@@ -85,7 +85,12 @@ function validateModerationAction(action) {
   }
 }
 
-export function createAdminService({ repository, transaction, realtime = null }) {
+export function createAdminService({
+  repository,
+  transaction,
+  fileService = null,
+  realtime = null,
+}) {
   // выполнение операции с жалобой в транзакции с блокировкой связанных записей
   async function runComplaintOperation(actor, id, operation) {
     requireAdmin(actor);
@@ -190,7 +195,13 @@ export function createAdminService({ repository, transaction, realtime = null })
   }
 
   return {
-    ...createAdminAccountsService({ repository, transaction, dto: toUserDto, realtime }),
+    ...createAdminAccountsService({
+      repository,
+      transaction,
+      dto: toUserDto,
+      fileService,
+      realtime,
+    }),
     // метод получения списка пользователей по фильтрам
     async users(actor, query) {
       requireAdmin(actor);
@@ -553,6 +564,7 @@ export function createAdminService({ repository, transaction, realtime = null })
     // метод завершения рассмотрения назначенной жалобы с применением выбранных санкций
     resolve: async (actor, id, input) => {
       let reporterId = null;
+      const blockedTargets = new Map();
 
       const result = await runComplaintOperation(
         actor,
@@ -575,15 +587,15 @@ export function createAdminService({ repository, transaction, realtime = null })
           const actionIds = [];
 
           for (const action of input.actions) {
+            const target = users.find((user) => user.id === action.targetId);
+
             actionIds.push(
-              await applySanction(
-                transactionRepository,
-                actor.id,
-                users.find((user) => user.id === action.targetId),
-                action,
-                id,
-              ),
+              await applySanction(transactionRepository, actor.id, target, action, id),
             );
+
+            if (action.type !== 'WARNING' && target) {
+              blockedTargets.set(action.targetId, target.blocked_until ?? null);
+            }
           }
           await transactionRepository.finish(id, 'RESOLVED', input.resolutionNote);
           await transactionRepository.audit(actor.id, 'COMPLAINT_RESOLVED', 'complaint', id, {
@@ -600,8 +612,6 @@ export function createAdminService({ repository, transaction, realtime = null })
         },
       );
 
-      const blockedIds = new Set();
-
       for (const action of input.actions) {
         if (action.type === 'WARNING') {
           realtime?.emitToUser(action.targetId, 'notification.created', {
@@ -612,20 +622,21 @@ export function createAdminService({ repository, transaction, realtime = null })
           realtime?.emitToUser(action.targetId, 'data.changed', {
             scopes: ['notifications', 'warnings'],
           });
-        } else {
-          blockedIds.add(action.targetId);
-          realtime?.emitSessionRevoked(action.targetId, {
-            code: 'ACCOUNT_BLOCKED',
-            message:
-              action.type === 'PERMANENT_BLOCK'
-                ? 'Аккаунт заблокирован навсегда'
-                : 'Аккаунт временно заблокирован',
-            blockedUntil: action.expiresAt ?? null,
-          });
         }
       }
 
-      if (reporterId && !blockedIds.has(reporterId)) {
+      for (const [targetId, blockedUntil] of blockedTargets) {
+        realtime?.emitSessionRevoked(targetId, {
+          code: 'ACCOUNT_BLOCKED',
+          message:
+            blockedUntil === null
+              ? 'Аккаунт заблокирован навсегда'
+              : 'Аккаунт временно заблокирован',
+          blockedUntil,
+        });
+      }
+
+      if (reporterId && !blockedTargets.has(reporterId)) {
         realtime?.emitToUser(reporterId, 'notification.created', {
           type: 'COMPLAINT_RESOLVED',
           message: 'Ваша жалоба рассмотрена. Решение сохранено',

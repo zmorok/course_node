@@ -699,7 +699,7 @@ function SanctionsHistory({ userId }) {
   );
 }
 
-function AdminUser({ id }) {
+function AdminUser({ id, currentAdminId }) {
   const remote = useRemote(`/admin/users/${id}`);
   const command = useCommand(remote.reload);
   const [draft, setDraft] = useState(null);
@@ -797,6 +797,7 @@ function AdminUser({ id }) {
             </section>
             <AdminAccountEditor
               user={user}
+              currentAdminId={currentAdminId}
               onSaved={() => remote.reload()}
               middleAction={
                 user.role === 'CLIENT' ? (
@@ -1707,7 +1708,7 @@ export function AdminPage({ user }) {
           match[2] === 'new' ? (
             <AdminAccountEditor />
           ) : (
-            <AdminUser id={match[2]} />
+            <AdminUser id={match[2]} currentAdminId={user.id} />
           )
         ) : (
           <AdminComplaint id={match[2]} user={user} />

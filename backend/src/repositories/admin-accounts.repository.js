@@ -1,4 +1,5 @@
 import { createAuthRepository } from './auth.repository.js';
+import { createFileRepository } from './file.repository.js';
 import {
   lockAccountChanges,
   databaseNow,
@@ -54,7 +55,10 @@ export function createAdminAccountsRepository(database) {
         ) ||
         Boolean(
           await database.complaints.findFirst({
-            where: { assigned_admin_id: id, status: 'IN_REVIEW' },
+            where: {
+              status: 'IN_REVIEW',
+              OR: [{ assigned_admin_id: id }, { target_id: id }, { reporter_id: id }],
+            },
             select: { id: true },
           }),
         )
@@ -82,9 +86,44 @@ export function createAdminAccountsRepository(database) {
         await database.profiles.updateMany({ where: { user_id: id }, data: profileData });
     },
 
-    // метод обезличивания и пометки аккаунта как удаленного с блокировкой доступа
+    // метод обезличивания и пометки аккаунта как удаленного с закрытием открытых предложений и проектов
     async deleteAccount(id, actorId, reason) {
       const now = await databaseNow(database);
+      const files = createFileRepository(database);
+      const avatarFileId = await files.avatar(id);
+      const openProjects = await database.projects.findMany({
+        where: { customer_id: id, status: 'OPEN' },
+        select: { id: true },
+      });
+      const openProjectIds = openProjects.map((project) => project.id);
+
+      if (openProjectIds.length) {
+        await database.proposals.updateMany({
+          where: { project_id: { in: openProjectIds }, status: 'PENDING' },
+          data: { status: 'REJECTED', decided_at: now, closure_reason: 'PROJECT_CANCELLED' },
+        });
+        await database.project_invitations.updateMany({
+          where: { project_id: { in: openProjectIds }, status: 'PENDING' },
+          data: { status: 'EXPIRED', decided_at: now, closure_reason: 'PROJECT_CANCELLED' },
+        });
+        await database.projects.updateMany({
+          where: { id: { in: openProjectIds }, status: 'OPEN' },
+          data: {
+            status: 'CANCELLED',
+            cancelled_at: now,
+            cancellation_reason: 'Аккаунт заказчика удален администратором',
+          },
+        });
+      }
+
+      await database.proposals.updateMany({
+        where: { freelancer_id: id, status: 'PENDING' },
+        data: { status: 'WITHDRAWN', decided_at: now, closure_reason: 'ACCOUNT_DELETED' },
+      });
+      await database.project_invitations.updateMany({
+        where: { freelancer_id: id, status: 'PENDING' },
+        data: { status: 'EXPIRED', decided_at: now, closure_reason: 'ACCOUNT_DELETED' },
+      });
 
       await database.users.updateMany({
         where: { id },
@@ -113,6 +152,11 @@ export function createAdminAccountsRepository(database) {
           country: null,
         },
       });
+
+      if (avatarFileId) {
+        await files.setAvatar(id, null);
+        await files.markUnusedDeleted([avatarFileId]);
+      }
     },
   };
 }
