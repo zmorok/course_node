@@ -77,6 +77,31 @@ export function CharCounter({ value, max }) {
   );
 }
 
+export function AutoScrollList({ count, className, children }) {
+  const listRef = useRef(null);
+  const prevCountRef = useRef(count);
+
+  useEffect(() => {
+    if (count > prevCountRef.current && listRef.current) {
+      const element = listRef.current;
+
+      if (typeof element.scrollTo === 'function') {
+        element.scrollTo({ top: element.scrollHeight, behavior: 'smooth' });
+      } else {
+        element.scrollTop = element.scrollHeight;
+      }
+    }
+
+    prevCountRef.current = count;
+  }, [count]);
+
+  return (
+    <div ref={listRef} className={className}>
+      {children}
+    </div>
+  );
+}
+
 export function Pagination({
   data,
   page = data.page,

@@ -1,7 +1,12 @@
 import { Link } from './Navigation.jsx';
 import { uiMessage, t, locale } from './i18n.js';
 import { Icon } from './Icon.jsx';
-import { Pagination as CommonPagination, ErrorMessage, CharCounter } from './Ui.jsx';
+import {
+  Pagination as CommonPagination,
+  ErrorMessage,
+  CharCounter,
+  AutoScrollList,
+} from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
 import { useRealtimeRefresh } from './realtime.js';
@@ -479,7 +484,7 @@ export function OrderWorkPanel({
               {draft.files.length}/8
             </h3>
             {draft.files.length > 0 && (
-              <div className="attachment-rows-scroll">
+              <AutoScrollList className="attachment-rows-scroll" count={draft.files.length}>
                 {draft.files.map((file) => (
                   <div className="attachment-row" key={file.id}>
                     <FileLink file={file} privateFile />
@@ -498,7 +503,7 @@ export function OrderWorkPanel({
                     </button>
                   </div>
                 ))}
-              </div>
+              </AutoScrollList>
             )}
             <label className="upload-label">
               {uploading ? t('Загружаем…') : t('+ Загрузить файл результата')}

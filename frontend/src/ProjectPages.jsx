@@ -1,7 +1,7 @@
 import { navigate, getLocation } from './navigation.js';
 import { Link } from './Navigation.jsx';
 import { uiMessage, t, locale, formatByn } from './i18n.js';
-import { Pagination, ErrorMessage, StatusBadge, CharCounter } from './Ui.jsx';
+import { Pagination, ErrorMessage, StatusBadge, CharCounter, AutoScrollList } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
 import { useRealtimeRefresh } from './realtime.js';
@@ -1104,7 +1104,10 @@ export function ProjectEditorPage({ projectId, user }) {
                     {draft.files.length}/8
                   </h2>
                   {draft.files.length > 0 && (
-                    <div className="project-editor-attachments">
+                    <AutoScrollList
+                      className="project-editor-attachments"
+                      count={draft.files.length}
+                    >
                       {draft.files.map((file) => (
                         <div className="attachment-row" key={file.id}>
                           <FileLink file={file} privateFile />
@@ -1123,7 +1126,7 @@ export function ProjectEditorPage({ projectId, user }) {
                           </button>
                         </div>
                       ))}
-                    </div>
+                    </AutoScrollList>
                   )}
                   <label className="upload-label">
                     {uploading ? t('Загружаем…') : t('+ Прикрепить файл')}

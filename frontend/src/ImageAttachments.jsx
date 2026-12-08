@@ -2,7 +2,7 @@ import { t, locale } from './i18n.js';
 import React, { useState } from 'react';
 import { IMAGE_ACCEPT, uploadImage } from './files.js';
 import { FileLink } from './PortfolioPanel.jsx';
-import { ErrorMessage } from './Ui.jsx';
+import { ErrorMessage, AutoScrollList } from './Ui.jsx';
 
 export function ImageAttachments({ files = [], onChange, disabled = false, onBusy = () => {} }) {
   const [busy, setBusy] = useState(false);
@@ -40,7 +40,7 @@ export function ImageAttachments({ files = [], onChange, disabled = false, onBus
         {files.length}/8
       </h3>
       {files.length > 0 && (
-        <div className="attachment-rows-scroll">
+        <AutoScrollList className="attachment-rows-scroll" count={files.length}>
           {files.map((file) => (
             <div className="attachment-row" key={file.id}>
               <FileLink file={file} privateFile />
@@ -54,7 +54,7 @@ export function ImageAttachments({ files = [], onChange, disabled = false, onBus
               </button>
             </div>
           ))}
-        </div>
+        </AutoScrollList>
       )}
       <label className="upload-label">
         {busy ? t('Загружаем…') : t('Добавить изображение')}

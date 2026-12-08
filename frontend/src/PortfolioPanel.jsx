@@ -1,6 +1,6 @@
 import { Link } from './Navigation.jsx';
 import { uiMessage, t, locale } from './i18n.js';
-import { ErrorMessage, CharCounter } from './Ui.jsx';
+import { ErrorMessage, CharCounter, AutoScrollList } from './Ui.jsx';
 import { Icon } from './Icon.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
@@ -720,7 +720,7 @@ export function PortfolioPanel({ userId, editable = false }) {
                     {draft.files.length}/8
                   </h3>
                   {draft.files.length > 0 && (
-                    <div className="attachment-rows-scroll">
+                    <AutoScrollList className="attachment-rows-scroll" count={draft.files.length}>
                       {draft.files.map((file) => (
                         <div className="attachment-row" key={file.id}>
                           <FileLink file={file} privateFile />
@@ -739,7 +739,7 @@ export function PortfolioPanel({ userId, editable = false }) {
                           </button>
                         </div>
                       ))}
-                    </div>
+                    </AutoScrollList>
                   )}
                   <label className={`upload-label ${draft.files.length >= 8 ? 'disabled' : ''}`}>
                     {uploading ? t('Загружаем…') : t('+ Загрузить файл')}
