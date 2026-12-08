@@ -31,6 +31,7 @@ function ComplaintActions({ complaint, onSaved }) {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState(null);
   const [error, setError] = useState(null);
 
   if (!complaint.canEdit) {
@@ -43,6 +44,7 @@ function ComplaintActions({ complaint, onSaved }) {
     event.preventDefault();
     setBusy(true);
     setError(null);
+    setUploadError(null);
 
     try {
       await api(`/me/complaints/${complaint.id}`, {
@@ -91,14 +93,14 @@ function ComplaintActions({ complaint, onSaved }) {
     }
 
     setUploading(true);
-    setError(null);
+    setUploadError(null);
 
     try {
       const saved = await uploadFile(file);
 
       setDraft((previous) => ({ ...previous, files: [...previous.files, saved] }));
     } catch (problem) {
-      setError(problem);
+      setUploadError(problem);
     } finally {
       setUploading(false);
     }
@@ -111,7 +113,10 @@ function ComplaintActions({ complaint, onSaved }) {
         <div className="proposal-actions">
           <button
             className="secondary"
-            onClick={() => setDraft({ ...complaint, files: [...complaint.files] })}
+            onClick={() => {
+              setUploadError(null);
+              setDraft({ ...complaint, files: [...complaint.files] });
+            }}
           >
             {t('Изменить жалобу')}
           </button>
@@ -180,12 +185,13 @@ function ComplaintActions({ complaint, onSaved }) {
                     <button
                       type="button"
                       className="text-button danger"
-                      onClick={() =>
+                      onClick={() => {
+                        setUploadError(null);
                         setDraft({
                           ...draft,
                           files: draft.files.filter((item) => item.id !== file.id),
-                        })
-                      }
+                        });
+                      }}
                     >
                       {t('Убрать')}
                     </button>
@@ -203,6 +209,7 @@ function ComplaintActions({ complaint, onSaved }) {
               />
             </label>
             <p className="profile-help">{t('До 8 необязательных файлов по 10 МБ.')}</p>
+            <ErrorMessage error={uploadError} />
             <div className="proposal-actions">
               <button type="submit">{busy ? t('Сохраняем…') : t('Сохранить жалобу')}</button>
               <button
@@ -211,6 +218,7 @@ function ComplaintActions({ complaint, onSaved }) {
                 onClick={() => {
                   setDraft(null);
                   setError(null);
+                  setUploadError(null);
                 }}
               >
                 {t('Отмена')}
@@ -334,6 +342,7 @@ export function OrderComplaint({ order }) {
   const [libraryError, setLibraryError] = useState(null);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState(null);
   const [error, setError] = useState(null);
   const [message, setMessage] = useState('');
 
@@ -387,6 +396,7 @@ export function OrderComplaint({ order }) {
   async function open() {
     setDraft({ reason: '', description: '', files: [] });
     setError(null);
+    setUploadError(null);
     setAvailable([]);
     setLibraryError(null);
 
@@ -407,14 +417,14 @@ export function OrderComplaint({ order }) {
     }
 
     setUploading(true);
-    setError(null);
+    setUploadError(null);
 
     try {
       const saved = await uploadFile(file);
 
       setDraft((value) => (value ? { ...value, files: [...value.files, saved] } : value));
     } catch (problem) {
-      setError(problem);
+      setUploadError(problem);
     } finally {
       setUploading(false);
     }
@@ -424,6 +434,7 @@ export function OrderComplaint({ order }) {
     event.preventDefault();
     setBusy(true);
     setError(null);
+    setUploadError(null);
     setMessage('');
 
     try {
@@ -541,12 +552,13 @@ export function OrderComplaint({ order }) {
                     <button
                       type="button"
                       className="text-button"
-                      onClick={() =>
+                      onClick={() => {
+                        setUploadError(null);
                         setDraft({
                           ...draft,
                           files: draft.files.filter((value) => value.id !== file.id),
-                        })
-                      }
+                        });
+                      }}
                     >
                       {t('Убрать доказательство')}
                     </button>
@@ -567,6 +579,7 @@ export function OrderComplaint({ order }) {
             <p className="profile-help">
               {t('Укажите те материалы, которые помогут разобраться в ситуации.')}
             </p>
+            <ErrorMessage error={uploadError} />
             <ErrorMessage error={libraryError} />
             {showPreviouslyUploadedFiles && draft.files.length < 8 && free.length > 0 && (
               <details className="available-files">
@@ -591,6 +604,7 @@ export function OrderComplaint({ order }) {
                 onClick={() => {
                   setDraft(null);
                   setError(null);
+                  setUploadError(null);
                 }}
               >
                 {t('Отменить подачу')}

@@ -387,6 +387,7 @@ export function PortfolioPanel({ userId, editable = false }) {
   const [links, setLinks] = useState('');
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState(null);
   const [confirmId, setConfirmId] = useState(null);
   const [confirmSave, setConfirmSave] = useState(false);
   const [confirmFileId, setConfirmFileId] = useState(null);
@@ -443,6 +444,7 @@ export function PortfolioPanel({ userId, editable = false }) {
     setDraft({ ...item, files: [...item.files] });
     setLinks(item.links.join('\n'));
     setError(null);
+    setUploadError(null);
     setMessage('');
     setConfirmId(null);
     setConfirmSave(false);
@@ -475,6 +477,7 @@ export function PortfolioPanel({ userId, editable = false }) {
           : [item, ...previous],
       );
       setDraft(null);
+      setUploadError(null);
       setMessage(uiMessage('Работа сохранена'));
       await files();
     } catch (problem) {
@@ -487,6 +490,7 @@ export function PortfolioPanel({ userId, editable = false }) {
   function save(event) {
     event.preventDefault();
     setError(null);
+    setUploadError(null);
 
     const form = event.currentTarget;
     let valid = markFormValidity(form);
@@ -536,7 +540,7 @@ export function PortfolioPanel({ userId, editable = false }) {
     }
 
     setUploading(true);
-    setError(null);
+    setUploadError(null);
 
     try {
       const saved = await upload(file);
@@ -544,7 +548,7 @@ export function PortfolioPanel({ userId, editable = false }) {
       setDraft((previous) => ({ ...previous, files: [...previous.files, saved] }));
       await files();
     } catch (problem) {
-      setError(problem);
+      setUploadError(problem);
     } finally {
       setUploading(false);
     }
@@ -723,12 +727,13 @@ export function PortfolioPanel({ userId, editable = false }) {
                           <button
                             type="button"
                             className="text-button danger"
-                            onClick={() =>
+                            onClick={() => {
+                              setUploadError(null);
                               setDraft({
                                 ...draft,
                                 files: draft.files.filter((value) => value.id !== file.id),
-                              })
-                            }
+                              });
+                            }}
                           >
                             {t('Убрать')}
                           </button>
@@ -748,6 +753,7 @@ export function PortfolioPanel({ userId, editable = false }) {
                   <p className="profile-help">
                     {t('PNG, JPEG, WebP, GIF, BMP, PDF, TXT, DOCX, ZIP, MP4. До 10 МБ на файл.')}
                   </p>
+                  <ErrorMessage error={uploadError} />
                   {showPreviouslyUploadedFiles &&
                     draft.files.length < 8 &&
                     available.filter(
@@ -803,6 +809,7 @@ export function PortfolioPanel({ userId, editable = false }) {
                         setDraft(null);
                         setConfirmSave(false);
                         setError(null);
+                        setUploadError(null);
                       }}
                     >
                       {t('Отменить')}

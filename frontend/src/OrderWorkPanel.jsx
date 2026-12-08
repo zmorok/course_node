@@ -75,6 +75,7 @@ export function OrderWorkPanel({
   const [available, setAvailable] = useState([]);
   const [libraryError, setLibraryError] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState(null);
   const [deadlineDraft, setDeadlineDraft] = useState(null);
   const [review, setReview] = useState(null);
   const [deadlineDecision, setDeadlineDecision] = useState(null);
@@ -242,6 +243,7 @@ export function OrderWorkPanel({
   async function openSubmission() {
     setDraft((previous) => previous ?? createEmptySubmission());
     setError(null);
+    setUploadError(null);
     setLibraryError(null);
     setAvailable([]);
 
@@ -262,8 +264,7 @@ export function OrderWorkPanel({
     }
 
     setUploading(true);
-    setError(null);
-    setErrorArea('submission');
+    setUploadError(null);
 
     try {
       const uploaded = await uploadFile(file);
@@ -278,7 +279,7 @@ export function OrderWorkPanel({
         previous ? { ...previous, files: [...previous.files, uploaded] } : previous,
       );
     } catch (problem) {
-      setError(problem);
+      setUploadError(problem);
     } finally {
       setUploading(false);
     }
@@ -286,6 +287,7 @@ export function OrderWorkPanel({
 
   function submit(event) {
     event.preventDefault();
+    setUploadError(null);
 
     const form = event.currentTarget;
     const linksInput = form.querySelector('#submission-links');
@@ -484,12 +486,13 @@ export function OrderWorkPanel({
                     <button
                       type="button"
                       className="text-button"
-                      onClick={() =>
+                      onClick={() => {
+                        setUploadError(null);
                         setDraft({
                           ...draft,
                           files: draft.files.filter((value) => value.id !== file.id),
-                        })
-                      }
+                        });
+                      }}
                     >
                       {t('Убрать')}
                     </button>
@@ -511,6 +514,7 @@ export function OrderWorkPanel({
               <br />
               {t('До 8 файлов по 10 МБ.')}
             </p>
+            <ErrorMessage error={uploadError} />
             <ErrorMessage error={libraryError} />
             {showPreviouslyUploadedFiles && draft.files.length < 8 && freeFiles.length > 0 && (
               <details className="available-files">
@@ -536,6 +540,7 @@ export function OrderWorkPanel({
                 onClick={() => {
                   setDraft(null);
                   setError(null);
+                  setUploadError(null);
                 }}
               >
                 {t('Отменить сдачу')}

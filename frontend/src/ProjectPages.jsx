@@ -806,6 +806,7 @@ export function ProjectEditorPage({ projectId, user }) {
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState(null);
 
   useEffect(() => {
     if (user.role !== 'CLIENT') {
@@ -901,6 +902,7 @@ export function ProjectEditorPage({ projectId, user }) {
     event.preventDefault();
     setBusy(true);
     setError(null);
+    setUploadError(null);
 
     try {
       const body = {};
@@ -957,7 +959,7 @@ export function ProjectEditorPage({ projectId, user }) {
     }
 
     setUploading(true);
-    setError(null);
+    setUploadError(null);
 
     try {
       const uploaded = await uploadFile(file);
@@ -968,7 +970,7 @@ export function ProjectEditorPage({ projectId, user }) {
 
       setAvailable(result.files);
     } catch (problem) {
-      setError(problem);
+      setUploadError(problem);
     } finally {
       setUploading(false);
     }
@@ -1109,12 +1111,13 @@ export function ProjectEditorPage({ projectId, user }) {
                           <button
                             type="button"
                             className="text-button danger"
-                            onClick={() =>
+                            onClick={() => {
+                              setUploadError(null);
                               setDraft({
                                 ...draft,
                                 files: draft.files.filter((value) => value.id !== file.id),
-                              })
-                            }
+                              });
+                            }}
                           >
                             {t('Убрать')}
                           </button>
@@ -1132,6 +1135,7 @@ export function ProjectEditorPage({ projectId, user }) {
                     />
                   </label>
                   <p className="profile-help">{t('Размер файла до 10 МБ.')}</p>
+                  <ErrorMessage error={uploadError} />
                   {showPreviouslyUploadedFiles && draft.files.length < 8 && unused.length > 0 && (
                     <details className="available-files">
                       <summary>
