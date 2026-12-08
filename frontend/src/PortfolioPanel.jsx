@@ -833,33 +833,35 @@ export function PortfolioPanel({ userId, editable = false }) {
                   )}
                   <div className="portfolio-item-body">
                     <h3>{item.title}</h3>
-                    <p className="public-description">{item.description}</p>
-                    {item.experience && <p className="public-description">{item.experience}</p>}
-                    {(item.skills ?? []).length > 0 && (
-                      <div className="profile-tags">
-                        {(item.skills ?? []).map((skill) => (
-                          <span key={skill}>{skill}</span>
-                        ))}
-                      </div>
-                    )}
-                    {item.links.length > 0 && (
-                      <ul className="portfolio-links">
-                        {item.links.map((link, index) => (
-                          <li key={`${index}-${link}`}>
-                            <Link href={link} target="_blank" rel="noopener noreferrer">
-                              {link}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    {item.files.length > 0 && (
-                      <div className="attachment-list">
-                        {item.files.map((file) => (
-                          <FileLink key={file.id} file={file} />
-                        ))}
-                      </div>
-                    )}
+                    <div className="portfolio-item-content">
+                      <p className="public-description">{item.description}</p>
+                      {item.experience && <p className="public-description">{item.experience}</p>}
+                      {(item.skills ?? []).length > 0 && (
+                        <div className="profile-tags">
+                          {(item.skills ?? []).map((skill) => (
+                            <span key={skill}>{skill}</span>
+                          ))}
+                        </div>
+                      )}
+                      {item.links.length > 0 && (
+                        <ul className="portfolio-links">
+                          {item.links.map((link, index) => (
+                            <li key={`${index}-${link}`}>
+                              <Link href={link} target="_blank" rel="noopener noreferrer">
+                                {link}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {item.files.length > 0 && (
+                        <div className="attachment-list">
+                          {item.files.map((file) => (
+                            <FileLink key={file.id} file={file} />
+                          ))}
+                        </div>
+                      )}
+                    </div>
                     {editable && (
                       <div className="portfolio-actions">
                         <button

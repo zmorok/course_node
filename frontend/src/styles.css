@@ -1072,6 +1072,16 @@ footer {
   border-radius: 999px;
   font-size: 14px;
   line-height: 20px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.freelancer-card .profile-tags,
+.project-card .profile-tags,
+.profile-card > .profile-tags {
+  max-height: 112px;
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
 .profile-public-link {
@@ -1187,6 +1197,9 @@ footer {
   font-size: 16px;
   line-height: 24px;
   margin-bottom: 16px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 6px;
 }
 
 .project-description-scroll {
@@ -1508,6 +1521,7 @@ summary {
 .portfolio-items {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 16px;
   margin-top: 16px;
 }
@@ -1530,6 +1544,28 @@ summary {
 
 .portfolio-item-body {
   padding: 24px;
+}
+
+.portfolio-item-body h3 {
+  overflow-wrap: anywhere;
+  max-height: 96px;
+  overflow-y: auto;
+}
+
+.portfolio-item-content {
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.portfolio-item-content > :last-child {
+  margin-bottom: 0;
+}
+
+.portfolio-item-content .public-description {
+  max-height: none;
+  overflow-y: visible;
+  padding-right: 0;
 }
 
 .portfolio-item-body > :last-child,
@@ -1716,6 +1752,7 @@ summary {
   line-height: 24px;
   margin-bottom: 0;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .project-card-facts {
@@ -2114,6 +2151,12 @@ summary {
   line-height: 20px;
   color: var(--wf-text-secondary);
   overflow-wrap: anywhere;
+}
+
+.proposal-reason {
+  max-height: 160px;
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
 .proposal-terms {
