@@ -134,6 +134,42 @@ test('сбой транзакции метаданных удаляет уже �
   assert.equal(removed.length, 1);
   assert.match(removed[0], /^[a-f0-9-]{36}\.txt$/);
 });
+test('загрузка файла не ограничена прежней квотой в 50 файлов на пользователя', async () => {
+  const actor = { id: 'actor', role: 'CLIENT' };
+  let audited = false;
+
+  const service = createFileService({
+    repository: {},
+    storage: { save: async () => {}, remove: async () => {} },
+    transaction: async (operation) =>
+      operation({
+        lockActor: async () => actor,
+        countOwn: async () => 50,
+        insert: async (userId, file) => ({
+          id: 'file-51',
+          uploaded_by: userId,
+          original_name: file.originalName,
+          mime_type: file.mimeType,
+          size_bytes: file.sizeBytes,
+          sha256: file.sha256,
+          created_at: new Date('2026-01-01T00:00:00Z'),
+        }),
+        audit: async () => {
+          audited = true;
+        },
+      }),
+  });
+
+  const saved = await service.upload(actor, {
+    originalname: 'extra.txt',
+    mimetype: 'text/plain',
+    buffer: Buffer.from('51-й файл'),
+  });
+
+  assert.equal(saved.id, 'file-51');
+  assert.equal(saved.originalName, 'extra.txt');
+  assert.equal(audited, true);
+});
 test('сбой физического удаления сохраняет маркер удаления и повторяет попытку без раскрытия деталей', async () => {
   let fail = true;
   let finished = 0;

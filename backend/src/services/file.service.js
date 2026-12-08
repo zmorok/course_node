@@ -61,14 +61,6 @@ export function createFileService({
         const row = await transaction(async (transactionRepository) => {
           requireFileActor(await transactionRepository.lockActor(actor.id));
 
-          if ((await transactionRepository.countOwn(actor.id)) >= 50) {
-            throw new AppError(
-              409,
-              'FILE_QUOTA',
-              'Можно хранить не более 50 файлов. Удалите ненужные',
-            );
-          }
-
           await storage.save(storageKey, input.buffer);
           saved = true;
 
