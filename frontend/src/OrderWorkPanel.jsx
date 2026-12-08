@@ -18,6 +18,10 @@ import {
   setControlError,
   clearControlError,
   validateLinksInput,
+  MIN_DATE_YEAR,
+  MAX_DATE_YEAR,
+  MIN_DATETIME_LOCAL,
+  MAX_DATETIME_LOCAL,
 } from './formValidation.js';
 
 const formatDate = (value) =>
@@ -356,7 +360,24 @@ export function OrderWorkPanel({
     const proposed = new Date(deadlineDraft.date);
 
     if (!Number.isFinite(proposed.getTime())) {
-      setControlError(dateInput, uiMessage('Введите корректную дату и время'));
+      setControlError(
+        dateInput,
+        uiMessage('Введите корректную дату и время (максимальный год: {0})', [MAX_DATE_YEAR]),
+      );
+      dateInput?.focus();
+
+      return;
+    }
+
+    if (proposed.getUTCFullYear() > MAX_DATE_YEAR) {
+      setControlError(dateInput, uiMessage('Дата не может быть позже {0} года', [MAX_DATE_YEAR]));
+      dateInput?.focus();
+
+      return;
+    }
+
+    if (proposed.getUTCFullYear() < MIN_DATE_YEAR) {
+      setControlError(dateInput, uiMessage('Дата не может быть раньше {0} года', [MIN_DATE_YEAR]));
       dateInput?.focus();
 
       return;
@@ -810,7 +831,8 @@ export function OrderWorkPanel({
               <input
                 id="order-new-deadline"
                 type="datetime-local"
-                max="9999-12-31T23:59"
+                min={MIN_DATETIME_LOCAL}
+                max={MAX_DATETIME_LOCAL}
                 required
                 value={deadlineDraft.date}
                 onInput={() => {

@@ -109,3 +109,18 @@ test('квота проектов считает только активные �
     status: { in: ['DRAFT', 'OPEN', 'IN_PROGRESS'] },
   });
 });
+
+test('валидация дат проекта ограничивает год диапазоном 2000–2100', () => {
+  assert.throws(
+    () => projectPatch({ desiredDeadlineAt: '4343-01-01T00:00:00Z' }),
+    (error) => error.details?.some((issue) => issue.message.includes('2100')),
+  );
+  assert.throws(
+    () => projectPatch({ desiredDeadlineAt: '1999-12-31T23:59:59Z' }),
+    (error) => error.details?.some((issue) => issue.message.includes('2000')),
+  );
+
+  const accepted = projectPatch({ desiredDeadlineAt: '2100-12-31T23:59:59Z' });
+
+  assert.equal(accepted.desiredDeadlineAt, '2100-12-31T23:59:59.000Z');
+});

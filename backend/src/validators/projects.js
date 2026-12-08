@@ -3,6 +3,8 @@ import { text, uuid, optional, integer, oneOf } from './fields.js';
 import { ValidationError } from '../utils/app-error.js';
 
 export const projectStatuses = ['DRAFT', 'OPEN', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'];
+export const MIN_DATE_YEAR = 2000;
+export const MAX_DATE_YEAR = 2100;
 
 export function money({ zero = false, coerce = false } = {}) {
   return (input, field, issues) => {
@@ -64,7 +66,22 @@ export function deadline(input, field, issues) {
     return;
   }
 
-  return new Date(input).toISOString();
+  const parsed = new Date(input);
+  const year = parsed.getUTCFullYear();
+
+  if (year > MAX_DATE_YEAR) {
+    issues.push({ field, message: `Дата не может быть позже ${MAX_DATE_YEAR} года` });
+
+    return;
+  }
+
+  if (year < MIN_DATE_YEAR) {
+    issues.push({ field, message: `Дата не может быть раньше ${MIN_DATE_YEAR} года` });
+
+    return;
+  }
+
+  return parsed.toISOString();
 }
 
 function ids(max) {

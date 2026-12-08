@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { auditData } from '../../src/utils/audit-data.js';
 import { auditQuery } from '../../src/validators/audit.js';
 import { createAuditRepository } from '../../src/repositories/audit.repository.js';
+import { parseAuditArchive } from '../../src/services/audit-transfer.js';
 
 test('сериализация аудита рекурсивно удаляет учетные данные и не сохраняет ссылки на изменяемые объекты вызывающего кода', () => {
   const input = {
@@ -190,4 +191,49 @@ test('импортированный архив сортируется по да
     bySearch.items.map((item) => item.id),
     ['entry-newer-event'],
   );
+});
+
+test('parseAuditArchive отклоняет невалидные архивы, несуществующие даты, годы вне 2000–2100 и управляющие символы', () => {
+  const toBuffer = (value) => Buffer.from(JSON.stringify(value), 'utf8');
+
+  for (const invalidPayload of [
+    [],
+    Array.from({ length: 5001 }, () => ({
+      action: 'AUTH_LOGIN',
+      createdAt: '2026-05-01T12:00:00Z',
+    })),
+    [{ action: 'AUTH_LOGIN', createdAt: '999999-01-01' }],
+    [{ action: 'AUTH_LOGIN', createdAt: '4343-01-01T00:00:00Z' }],
+    [{ action: 'AUTH_LOGIN', createdAt: '1999-01-01T00:00:00Z' }],
+    [{ action: 'AUTH_LOGIN', createdAt: '2026-02-30T10:00:00Z' }],
+    [{ action: 'AUTH_LOGIN', createdAt: 1 }],
+    [{ action: 'LOGIN\u0007', createdAt: '2026-05-01T12:00:00Z' }],
+  ]) {
+    assert.throws(
+      () => parseAuditArchive(toBuffer(invalidPayload)),
+      (error) => error.statusCode === 422 && error.code === 'INVALID_AUDIT_ARCHIVE',
+      JSON.stringify(invalidPayload.slice(0, 1)),
+    );
+  }
+
+  const workifyArchive = parseAuditArchive(
+    toBuffer({
+      format: 'workify-audit',
+      version: 1,
+      entries: [
+        { action: 'AUTH_LOGIN', entityType: 'user', createdAt: '2026-05-01T12:00:00.000Z' },
+      ],
+    }),
+  );
+
+  assert.equal(workifyArchive.length, 1);
+  assert.equal(workifyArchive[0].data.action, 'AUTH_LOGIN');
+  assert.match(workifyArchive[0].digest, /^[0-9a-f]{64}$/);
+
+  const wpfArchive = parseAuditArchive(
+    toBuffer([{ action: 'UPDATE', table_name: 'users', changed_at: '2026-05-01T12:00:00Z' }]),
+  );
+
+  assert.equal(wpfArchive.length, 1);
+  assert.equal(wpfArchive[0].data.changed_at, '2026-05-01T12:00:00Z');
 });

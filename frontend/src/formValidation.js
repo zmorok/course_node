@@ -5,6 +5,11 @@ const CONTROL_SELECTOR =
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+export const MIN_DATE_YEAR = 2000;
+export const MAX_DATE_YEAR = 2100;
+export const MIN_DATETIME_LOCAL = `${MIN_DATE_YEAR}-01-01T00:00`;
+export const MAX_DATETIME_LOCAL = `${MAX_DATE_YEAR}-12-31T23:59`;
+
 export function isTrackedControl(element) {
   return Boolean(element?.matches?.(CONTROL_SELECTOR));
 }
@@ -76,7 +81,11 @@ export function fieldValidationMessage(control, customPatternMessage) {
   const { validity } = control;
 
   if (validity.badInput) {
-    if (['datetime-local', 'date', 'time'].includes(control.type)) {
+    if (['datetime-local', 'date'].includes(control.type)) {
+      return uiMessage('Введите корректную дату и время (максимальный год: {0})', [MAX_DATE_YEAR]);
+    }
+
+    if (control.type === 'time') {
       return uiMessage('Введите корректную дату и время');
     }
 
@@ -132,12 +141,24 @@ export function fieldValidationMessage(control, customPatternMessage) {
   }
 
   if (validity.rangeUnderflow) {
+    if (['datetime-local', 'date'].includes(control.type)) {
+      const minYear = control.min?.slice(0, 4) || String(MIN_DATE_YEAR);
+
+      return uiMessage('Дата не может быть раньше {0} года', [minYear]);
+    }
+
     return control.min
       ? uiMessage('Значение не должно быть меньше {0}', [control.min])
       : uiMessage('Значение слишком мало');
   }
 
   if (validity.rangeOverflow) {
+    if (['datetime-local', 'date'].includes(control.type)) {
+      const maxYear = control.max?.slice(0, 4) || String(MAX_DATE_YEAR);
+
+      return uiMessage('Дата не может быть позже {0} года', [maxYear]);
+    }
+
     return control.max
       ? uiMessage('Значение не должно быть больше {0}', [control.max])
       : uiMessage('Значение слишком велико');

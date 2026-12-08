@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { AppError } from '../utils/app-error.js';
 import { auditData } from '../utils/audit-data.js';
+import { MIN_DATE_YEAR, MAX_DATE_YEAR } from '../validators/projects.js';
 
 function stable(value) {
   if (Array.isArray(value)) {
@@ -43,6 +44,16 @@ export function parseAuditArchive(buffer) {
   }
 
   return entries.map((row) => {
+    const rawDate = row?.createdAt ?? row?.changed_at;
+    const parsedTime = typeof rawDate === 'string' ? Date.parse(rawDate) : NaN;
+    const validCalendarDate =
+      typeof rawDate === 'string' &&
+      (!/^\d{4}-\d{2}-\d{2}/.test(rawDate) ||
+        (Number.isFinite(Date.parse(`${rawDate.slice(0, 10)}T00:00:00Z`)) &&
+          new Date(`${rawDate.slice(0, 10)}T00:00:00Z`).toISOString().slice(0, 10) ===
+            rawDate.slice(0, 10)));
+    const parsedYear = Number.isFinite(parsedTime) ? new Date(parsedTime).getUTCFullYear() : NaN;
+
     if (
       !row ||
       typeof row !== 'object' ||
@@ -50,7 +61,11 @@ export function parseAuditArchive(buffer) {
       typeof row.action !== 'string' ||
       !row.action.trim() ||
       row.action.length > 100 ||
-      !Number.isFinite(Date.parse(row.createdAt ?? row.changed_at))
+      /[\u0000-\u001f\u007f]/.test(row.action) ||
+      !Number.isFinite(parsedTime) ||
+      !validCalendarDate ||
+      parsedYear < MIN_DATE_YEAR ||
+      parsedYear > MAX_DATE_YEAR
     ) {
       throw new AppError(
         422,

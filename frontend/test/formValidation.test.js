@@ -4,7 +4,14 @@ import {
   validatePortfolioSkillsInput,
   validateLinksInput,
   normalizeMoneyInput,
+  fieldValidationMessage,
+  MIN_DATE_YEAR,
+  MAX_DATE_YEAR,
+  MIN_DATETIME_LOCAL,
+  MAX_DATETIME_LOCAL,
 } from '../src/formValidation.js';
+import { t } from '../src/i18n.js';
+import { getLanguage, setLanguage } from '../src/preferences.js';
 
 test('validatePortfolioSkillsInput проверяет лимиты числа навыков и длины каждого навыка', () => {
   assert.equal(validatePortfolioSkillsInput(''), null);
@@ -64,4 +71,50 @@ test('normalizeMoneyInput нормализует ведущие нули, + и �
   assert.equal(normalizeMoneyInput('000'), '0');
   assert.equal(normalizeMoneyInput('1e3'), '1000.00');
   assert.equal(normalizeMoneyInput('9999999999.99'), '9999999999.99');
+});
+
+test('fieldValidationMessage показывает максимальный (2100) и минимальный (2000) годы для полей даты', () => {
+  const prevLanguage = getLanguage();
+  const baseControl = (overrides) => ({
+    type: 'datetime-local',
+    min: MIN_DATETIME_LOCAL,
+    max: MAX_DATETIME_LOCAL,
+    dataset: {},
+    validity: {
+      badInput: false,
+      valueMissing: false,
+      typeMismatch: false,
+      tooShort: false,
+      tooLong: false,
+      patternMismatch: false,
+      rangeUnderflow: false,
+      rangeOverflow: false,
+      stepMismatch: false,
+      ...overrides,
+    },
+  });
+
+  try {
+    setLanguage('ru');
+
+    const overflowRu = t(fieldValidationMessage(baseControl({ rangeOverflow: true })));
+    const underflowRu = t(fieldValidationMessage(baseControl({ rangeUnderflow: true })));
+    const badInputRu = t(fieldValidationMessage(baseControl({ badInput: true })));
+
+    assert(overflowRu.includes(String(MAX_DATE_YEAR)), overflowRu);
+    assert(underflowRu.includes(String(MIN_DATE_YEAR)), underflowRu);
+    assert(badInputRu.includes(String(MAX_DATE_YEAR)), badInputRu);
+
+    setLanguage('en');
+
+    const overflowEn = t(fieldValidationMessage(baseControl({ rangeOverflow: true })));
+    const underflowEn = t(fieldValidationMessage(baseControl({ rangeUnderflow: true })));
+    const badInputEn = t(fieldValidationMessage(baseControl({ badInput: true })));
+
+    assert(overflowEn.includes(String(MAX_DATE_YEAR)), overflowEn);
+    assert(underflowEn.includes(String(MIN_DATE_YEAR)), underflowEn);
+    assert(badInputEn.includes(String(MAX_DATE_YEAR)), badInputEn);
+  } finally {
+    setLanguage(prevLanguage);
+  }
 });

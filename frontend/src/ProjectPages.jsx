@@ -22,6 +22,8 @@ import {
   setControlError,
   clearControlError,
   normalizeMoneyInput,
+  MIN_DATETIME_LOCAL,
+  MAX_DATETIME_LOCAL,
 } from './formValidation.js';
 
 const getProjectStatusLabels = () => ({
@@ -1063,7 +1065,8 @@ export function ProjectEditorPage({ projectId, user }) {
                     <input
                       id="project-deadline"
                       type="datetime-local"
-                      max="9999-12-31T23:59"
+                      min={MIN_DATETIME_LOCAL}
+                      max={MAX_DATETIME_LOCAL}
                       value={draft.desiredDeadlineAt}
                       onChange={(event) =>
                         setDraft({ ...draft, desiredDeadlineAt: event.target.value })

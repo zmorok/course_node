@@ -6,7 +6,7 @@ import { api } from './api.js';
 import { useRealtimeRefresh } from './realtime.js';
 import { FileLink } from './PortfolioPanel.jsx';
 import { Icon } from './Icon.jsx';
-import { normalizeMoneyInput } from './formValidation.js';
+import { normalizeMoneyInput, MIN_DATETIME_LOCAL, MAX_DATETIME_LOCAL } from './formValidation.js';
 
 const getProposalStatusLabels = () => ({
   PENDING: t('Ожидает решения'),
@@ -673,7 +673,8 @@ export function ProjectProposals({ project, user, onProjectChange }) {
                   <input
                     id="proposal-deadline"
                     type="datetime-local"
-                    max="9999-12-31T23:59"
+                    min={MIN_DATETIME_LOCAL}
+                    max={MAX_DATETIME_LOCAL}
                     required
                     value={draft.offeredDeadlineAt}
                     onChange={(event) =>

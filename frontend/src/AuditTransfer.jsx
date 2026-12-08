@@ -7,6 +7,7 @@ import { Icon } from './Icon.jsx';
 import { useRemote, RemoteState, Pages, listPage, ErrorMessage } from './Ui.jsx';
 
 let pendingImportNotice = '';
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const auditLabels = () => ({
   AUTH_REGISTERED: t('Регистрация'),
@@ -153,7 +154,7 @@ export function ImportedAudit({ search }) {
                           <div>
                             <dt>{t('Кем выполнено:')}</dt>
                             <dd>
-                              {actor?.id ? (
+                              {typeof actor?.id === 'string' && UUID_RE.test(actor.id) ? (
                                 <>
                                   <Link className="text-link" href={`/admin/users/${actor.id}`}>
                                     {actorLabel}
@@ -246,6 +247,8 @@ export function AuditTransfer({ showArchive, onToggleArchive, onImported, compac
       const params = new URLSearchParams(getLocation().search);
 
       params.delete('archive');
+      params.delete('page');
+      params.delete('pageSize');
 
       const suffix = params.toString() ? `?${params}` : '';
       const blob = await api(`/admin/audit/export${suffix}`, { responseType: 'blob' });

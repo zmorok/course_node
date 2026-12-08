@@ -1493,5 +1493,11 @@ Object.assign(english, {
     'This complaint is already under review or closed. Editing is no longer available.',
   'Состояние заказа изменилось. Форма проверки закрыта.':
     'Order status changed. The review form has been closed.',
+  'Дата не может быть позже 2100 года': 'Date cannot be later than year 2100',
+  'Дата не может быть раньше 2000 года': 'Date cannot be earlier than year 2000',
+  'Дата не может быть позже {0} года': 'Date cannot be later than year {0}',
+  'Дата не может быть раньше {0} года': 'Date cannot be earlier than year {0}',
+  'Введите корректную дату и время (максимальный год: {0})':
+    'Enter a valid date and time (maximum year: {0})',
   'Ожидается UUID': 'Expected a valid UUID',
 });

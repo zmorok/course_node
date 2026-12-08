@@ -7,7 +7,15 @@ import { api } from './api.js';
 import { useRealtimeRefresh } from './realtime.js';
 import { Agreement } from './ProposalPages.jsx';
 import { Icon } from './Icon.jsx';
-import { normalizeMoneyInput, setControlError, clearControlError } from './formValidation.js';
+import {
+  normalizeMoneyInput,
+  setControlError,
+  clearControlError,
+  MIN_DATE_YEAR,
+  MAX_DATE_YEAR,
+  MIN_DATETIME_LOCAL,
+  MAX_DATETIME_LOCAL,
+} from './formValidation.js';
 
 const getInvitationStatusLabels = () => ({
   PENDING: t('Ожидает ответа'),
@@ -131,35 +139,71 @@ export function InvitationComposer({ profile, user }) {
     event.preventDefault();
 
     const form = event.currentTarget;
+    const deadlineInput = form.querySelector('#invitation-deadline');
     const expiresInput = form.querySelector('#invitation-expires');
+    const offeredDate = new Date(draft.offeredDeadlineAt);
+    const expiresDate = draft.expiresAt ? new Date(draft.expiresAt) : null;
 
-    if (
-      !Number.isFinite(new Date(draft.offeredDeadlineAt).getTime()) ||
-      (draft.expiresAt && !Number.isFinite(new Date(draft.expiresAt).getTime()))
-    ) {
-      setError({ message: uiMessage('Укажите корректные дату и время.') });
-
-      return;
-    }
-
-    if (
-      draft.expiresAt &&
-      new Date(draft.expiresAt).getTime() > new Date(draft.offeredDeadlineAt).getTime()
-    ) {
-      const message = uiMessage('Срок действия приглашения не может быть позже срока выполнения');
-
-      if (expiresInput) {
-        setControlError(expiresInput, message);
-        expiresInput.focus({ preventScroll: false });
-      } else {
-        setError({ message });
-      }
-
-      return;
+    if (deadlineInput) {
+      clearControlError(deadlineInput);
     }
 
     if (expiresInput) {
       clearControlError(expiresInput);
+    }
+
+    const reportFieldError = (input, message) => {
+      if (input) {
+        setControlError(input, message);
+        input.focus({ preventScroll: false });
+      } else {
+        setError({ message });
+      }
+    };
+
+    const dateChecks = [
+      { date: offeredDate, input: deadlineInput },
+      ...(expiresDate ? [{ date: expiresDate, input: expiresInput }] : []),
+    ];
+
+    for (const check of dateChecks) {
+      if (!Number.isFinite(check.date.getTime())) {
+        reportFieldError(
+          check.input,
+          uiMessage('Введите корректную дату и время (максимальный год: {0})', [MAX_DATE_YEAR]),
+        );
+
+        return;
+      }
+
+      const year = check.date.getUTCFullYear();
+
+      if (year > MAX_DATE_YEAR) {
+        reportFieldError(
+          check.input,
+          uiMessage('Дата не может быть позже {0} года', [MAX_DATE_YEAR]),
+        );
+
+        return;
+      }
+
+      if (year < MIN_DATE_YEAR) {
+        reportFieldError(
+          check.input,
+          uiMessage('Дата не может быть раньше {0} года', [MIN_DATE_YEAR]),
+        );
+
+        return;
+      }
+    }
+
+    if (expiresDate && expiresDate.getTime() > offeredDate.getTime()) {
+      reportFieldError(
+        expiresInput,
+        uiMessage('Срок действия приглашения не может быть позже срока выполнения'),
+      );
+
+      return;
     }
 
     setBusy(true);
@@ -288,7 +332,8 @@ export function InvitationComposer({ profile, user }) {
                 <input
                   id="invitation-deadline"
                   type="datetime-local"
-                  max="9999-12-31T23:59"
+                  min={MIN_DATETIME_LOCAL}
+                  max={MAX_DATETIME_LOCAL}
                   required
                   value={draft.offeredDeadlineAt}
                   onChange={(event) => {
@@ -313,7 +358,8 @@ export function InvitationComposer({ profile, user }) {
                 <input
                   id="invitation-expires"
                   type="datetime-local"
-                  max="9999-12-31T23:59"
+                  min={MIN_DATETIME_LOCAL}
+                  max={MAX_DATETIME_LOCAL}
                   value={draft.expiresAt}
                   onChange={(event) => {
                     const nextExpires = event.target.value;
