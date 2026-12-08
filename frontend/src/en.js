@@ -1473,4 +1473,11 @@ Object.assign(english, {
   'Удаление отзыва': 'Review deleted',
   'Удален автором': 'Deleted by author',
   'Дата удаления:': 'Deleted:',
+  'До 50 навыков через запятую, каждый до 100 символов.':
+    'Up to 50 comma-separated skills, up to 100 characters each.',
+  'Каждый навык должен содержать от 1 до 100 символов':
+    'Each skill must be 1 to 100 characters long',
+  'Каждая ссылка должна быть не длиннее 2048 символов':
+    'Each link must be at most 2048 characters long',
+  'Ожидается UUID': 'Expected a valid UUID',
 });

@@ -6,7 +6,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
 import { useRealtimeRefresh } from './realtime.js';
 import { IMAGE_ACCEPT, uploadFile as upload, uploadImage } from './files.js';
-import { markFormValidity } from './formValidation.js';
+import {
+  markFormValidity,
+  setControlError,
+  clearControlError,
+  validatePortfolioSkillsInput,
+  validateLinksInput,
+} from './formValidation.js';
 
 const accept = '.png,.jpg,.jpeg,.webp,.gif,.bmp,.pdf,.txt,.docx,.zip,.mp4';
 const imageName = /\.(png|jpe?g|webp|gif|bmp)$/i;
@@ -482,7 +488,38 @@ export function PortfolioPanel({ userId, editable = false }) {
     event.preventDefault();
     setError(null);
 
-    if (!markFormValidity(event.currentTarget)) {
+    const form = event.currentTarget;
+    let valid = markFormValidity(form);
+    const skillsInput = form.querySelector('#portfolio-skills');
+    const linksInput = form.querySelector('#portfolio-links');
+    const skillsIssue = validatePortfolioSkillsInput(draft.skills);
+    const linksIssue = validateLinksInput(links);
+
+    if (skillsInput) {
+      if (skillsIssue) {
+        setControlError(skillsInput, uiMessage(skillsIssue));
+        if (valid) {
+          skillsInput.focus({ preventScroll: false });
+        }
+        valid = false;
+      } else {
+        clearControlError(skillsInput);
+      }
+    }
+
+    if (linksInput) {
+      if (linksIssue) {
+        setControlError(linksInput, uiMessage(linksIssue));
+        if (valid) {
+          linksInput.focus({ preventScroll: false });
+        }
+        valid = false;
+      } else {
+        clearControlError(linksInput);
+      }
+    }
+
+    if (!valid) {
       return;
     }
 
@@ -616,14 +653,33 @@ export function PortfolioPanel({ userId, editable = false }) {
                   <label htmlFor="portfolio-skills">{t('Навыки этой работы через запятую')}</label>
                   <input
                     id="portfolio-skills"
-                    data-max-length={5000}
                     value={(draft.skills ?? []).join(',')}
                     onChange={(event) => {
-                      setDraft({ ...draft, skills: event.target.value.split(',') });
+                      const nextSkills = event.target.value.split(',');
+                      const issue = validatePortfolioSkillsInput(nextSkills);
+
+                      setDraft({ ...draft, skills: nextSkills });
                       setConfirmSave(false);
+
+                      if (issue) {
+                        setControlError(event.currentTarget, uiMessage(issue));
+                      } else {
+                        clearControlError(event.currentTarget);
+                      }
                     }}
                   />
-                  <CharCounter value={(draft.skills ?? []).join(',')} max={5000} />
+                  {(() => {
+                    const skillsCount = (draft.skills ?? [])
+                      .map((value) => value.trim())
+                      .filter(Boolean).length;
+
+                    return (
+                      <small className={`char-counter${skillsCount > 50 ? ' is-over' : ''}`}>
+                        {skillsCount} / 50
+                      </small>
+                    );
+                  })()}
+                  <small>{t('До 50 навыков через запятую, каждый до 100 символов.')}</small>
                 </div>
                 <div className="field">
                   <label htmlFor="portfolio-links">{t('Ссылки на результат')}</label>
@@ -633,8 +689,20 @@ export function PortfolioPanel({ userId, editable = false }) {
                     rows={2}
                     value={links}
                     onChange={(event) => {
-                      setLinks(event.target.value);
+                      const nextLinks = event.target.value;
+
+                      setLinks(nextLinks);
                       setConfirmSave(false);
+
+                      if (event.currentTarget.dataset.invalid === 'true') {
+                        const issue = validateLinksInput(nextLinks);
+
+                        if (issue) {
+                          setControlError(event.currentTarget, uiMessage(issue));
+                        } else {
+                          clearControlError(event.currentTarget);
+                        }
+                      }
                     }}
                     aria-describedby="portfolio-links-help"
                   />

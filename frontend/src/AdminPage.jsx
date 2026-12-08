@@ -11,7 +11,7 @@ import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
 import { FileLink } from './PortfolioPanel.jsx';
 import { Icon } from './Icon.jsx';
-import { clearFormErrors } from './formValidation.js';
+import { clearFormErrors, setControlError, clearControlError } from './formValidation.js';
 
 const formatDate = (value) => (value ? new Date(value).toLocaleString(locale()) : '–');
 const formatDateMinutes = (value) =>
@@ -179,6 +179,16 @@ export function FilterForm({ path, fields, advancedFields = [], extraParams = nu
   function renderField([key, label, options, type, placeholder, emptyLabel]) {
     const value =
       params.get(key) ?? (key === 'sort' ? 'newest' : key === 'assignment' ? 'all' : '');
+    const isUuidField = [
+      'id',
+      'orderId',
+      'projectId',
+      'categoryId',
+      'userId',
+      'assignedAdminId',
+      'actorId',
+      'entityId',
+    ].includes(key);
     const local =
       type === 'datetime-local' && Number.isFinite(Date.parse(value))
         ? new Date(Date.parse(value) - new Date(value).getTimezoneOffset() * 60000)
@@ -209,6 +219,30 @@ export function FilterForm({ path, fields, advancedFields = [], extraParams = nu
             placeholder={placeholder}
             defaultValue={local}
             data-max-length={type === 'datetime-local' ? undefined : 100}
+            pattern={
+              isUuidField
+                ? '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}'
+                : undefined
+            }
+            data-pattern-message={isUuidField ? 'Ожидается UUID' : undefined}
+            onInput={
+              key === 'createdFrom' || key === 'createdTo'
+                ? (event) => {
+                    const form = event.currentTarget.form;
+                    const fromVal = form?.querySelector('#admin-createdFrom')?.value;
+                    const toInput = form?.querySelector('#admin-createdTo');
+
+                    if (
+                      toInput &&
+                      (!fromVal ||
+                        !toInput.value ||
+                        new Date(fromVal).getTime() <= new Date(toInput.value).getTime())
+                    ) {
+                      clearControlError(toInput);
+                    }
+                  }
+                : undefined
+            }
           />
         )}
       </div>
@@ -224,7 +258,26 @@ export function FilterForm({ path, fields, advancedFields = [], extraParams = nu
       onSubmit={(event) => {
         event.preventDefault();
 
-        const query = new URLSearchParams(new FormData(event.currentTarget));
+        const form = event.currentTarget;
+        const fromInput = form.querySelector('#admin-createdFrom');
+        const toInput = form.querySelector('#admin-createdTo');
+
+        if (
+          fromInput?.value &&
+          toInput?.value &&
+          new Date(fromInput.value).getTime() > new Date(toInput.value).getTime()
+        ) {
+          setControlError(toInput, uiMessage('Конец периода должен быть не раньше начала'));
+          toInput.focus({ preventScroll: false });
+
+          return;
+        }
+
+        if (toInput) {
+          clearControlError(toInput);
+        }
+
+        const query = new URLSearchParams(new FormData(form));
 
         for (const [key, value] of [...query]) {
           if (!value) {

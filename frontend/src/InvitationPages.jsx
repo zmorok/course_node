@@ -7,6 +7,7 @@ import { api } from './api.js';
 import { useRealtimeRefresh } from './realtime.js';
 import { Agreement } from './ProposalPages.jsx';
 import { Icon } from './Icon.jsx';
+import { normalizeMoneyInput } from './formValidation.js';
 
 const getInvitationStatusLabels = () => ({
   PENDING: t('Ожидает ответа'),
@@ -147,7 +148,7 @@ export function InvitationComposer({ profile, user }) {
         body: {
           freelancerId: profile.id,
           message: draft.message,
-          offeredPrice: draft.offeredPrice || null,
+          offeredPrice: normalizeMoneyInput(draft.offeredPrice) || null,
           offeredDeadlineAt: new Date(draft.offeredDeadlineAt).toISOString(),
           expiresAt: draft.expiresAt ? new Date(draft.expiresAt).toISOString() : null,
         },

@@ -265,3 +265,79 @@ export function clearValidControl(element) {
     clearControlError(element);
   }
 }
+
+export function validatePortfolioSkillsInput(value) {
+  const rawItems = Array.isArray(value) ? value : String(value ?? '').split(',');
+  const items = rawItems.map((item) => String(item ?? '').trim()).filter(Boolean);
+
+  if (items.length > 50) {
+    return 'Укажите не более 50 навыков';
+  }
+
+  if (items.some((item) => item.length > 100)) {
+    return 'Каждый навык должен содержать от 1 до 100 символов';
+  }
+
+  return null;
+}
+
+export function validateLinksInput(rawValue) {
+  const items = String(rawValue ?? '')
+    .split('\n')
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  if (items.length > 5) {
+    return 'Укажите не более 5 ссылок';
+  }
+
+  for (const item of items) {
+    if (item.length > 2048) {
+      return 'Каждая ссылка должна быть не длиннее 2048 символов';
+    }
+
+    try {
+      const url = new URL(item);
+
+      if (
+        !['http:', 'https:'].includes(url.protocol) ||
+        url.username ||
+        url.password ||
+        /[\u0000-\u0020\u007f]/.test(item)
+      ) {
+        throw new Error('INVALID_URL');
+      }
+    } catch {
+      return 'Нужна полная ссылка http:// или https:// без логина и пароля';
+    }
+  }
+
+  return null;
+}
+
+export function normalizeMoneyInput(rawValue) {
+  const trimmed = String(rawValue ?? '').trim();
+
+  if (!trimmed) {
+    return '';
+  }
+
+  const unsigned = trimmed.startsWith('+') ? trimmed.slice(1) : trimmed;
+
+  if (/^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/.test(unsigned)) {
+    const [wholeRaw, fraction] = unsigned.split('.');
+    const whole = (wholeRaw || '0').replace(/^0+(?=\d)/, '') || '0';
+
+    return fraction !== undefined ? `${whole}.${fraction}` : whole;
+  }
+
+  if (/^[+-]?(?:\d+\.?\d*|\.\d+)[eE][+-]?\d+$/.test(trimmed)) {
+    const num = Number(trimmed);
+
+    if (Number.isFinite(num) && num >= 0 && num <= 9999999999.99) {
+      return num.toFixed(2);
+    }
+  }
+
+  return trimmed;
+}

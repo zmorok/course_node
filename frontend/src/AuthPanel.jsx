@@ -50,17 +50,19 @@ export function AuthPanel({ onAuthenticate, restoring, notice }) {
         if (name === 'confirmPassword' && form) {
           const passwordValue = form.elements.password?.value ?? '';
 
-          return !event.currentTarget.validity.valid || event.currentTarget.value !== passwordValue;
+          return (
+            !isControlValid(event.currentTarget) || event.currentTarget.value !== passwordValue
+          );
         }
 
-        return !event.currentTarget.validity.valid;
+        return !isControlValid(event.currentTarget);
       }
 
       if (name === 'password' && item.field === 'body.confirmPassword' && form) {
         const confirmInput = form.elements.confirmPassword;
 
         return confirmInput
-          ? !confirmInput.validity.valid || confirmInput.value !== event.currentTarget.value
+          ? !isControlValid(confirmInput) || confirmInput.value !== event.currentTarget.value
           : true;
       }
 

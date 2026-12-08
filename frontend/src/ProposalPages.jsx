@@ -6,6 +6,7 @@ import { api } from './api.js';
 import { useRealtimeRefresh } from './realtime.js';
 import { FileLink } from './PortfolioPanel.jsx';
 import { Icon } from './Icon.jsx';
+import { normalizeMoneyInput } from './formValidation.js';
 
 const getProposalStatusLabels = () => ({
   PENDING: t('Ожидает решения'),
@@ -609,7 +610,7 @@ export function ProjectProposals({ project, user, onProjectChange }) {
         method: 'POST',
         body: {
           message: draft.message,
-          offeredPrice: draft.offeredPrice || null,
+          offeredPrice: normalizeMoneyInput(draft.offeredPrice) || null,
           offeredDeadlineAt: new Date(draft.offeredDeadlineAt).toISOString(),
         },
       });

@@ -10,7 +10,12 @@ import { FileLink } from './PortfolioPanel.jsx';
 import { ProjectProposals } from './ProposalPages.jsx';
 import { InvitationList } from './InvitationPages.jsx';
 import { Icon } from './Icon.jsx';
-import { clearFormErrors } from './formValidation.js';
+import {
+  clearFormErrors,
+  setControlError,
+  clearControlError,
+  normalizeMoneyInput,
+} from './formValidation.js';
 
 const getProjectStatusLabels = () => ({
   DRAFT: t('Черновик'),
@@ -162,9 +167,32 @@ export function ProjectListPage({ user, mine = false }) {
   function filter(event) {
     event.preventDefault();
 
+    const form = event.currentTarget;
+    const normalizedFilters = {
+      ...filters,
+      minBudget: filters.minBudget ? normalizeMoneyInput(filters.minBudget) : '',
+      maxBudget: filters.maxBudget ? normalizeMoneyInput(filters.maxBudget) : '',
+    };
+    const maxBudgetInput = form.querySelector('#filter-maxBudget');
+
+    if (
+      normalizedFilters.minBudget &&
+      normalizedFilters.maxBudget &&
+      Number(normalizedFilters.minBudget) > Number(normalizedFilters.maxBudget)
+    ) {
+      setControlError(maxBudgetInput, uiMessage('Верхняя граница меньше нижней'));
+      maxBudgetInput?.focus({ preventScroll: false });
+
+      return;
+    }
+
+    if (maxBudgetInput) {
+      clearControlError(maxBudgetInput);
+    }
+
     const params = new URLSearchParams();
 
-    for (const [key, value] of Object.entries(filters)) {
+    for (const [key, value] of Object.entries(normalizedFilters)) {
       if (value) {
         params.set(key, value);
       }
@@ -189,9 +217,24 @@ export function ProjectListPage({ user, mine = false }) {
         type={type}
         value={filters[key]}
         min={type === 'number' ? '0' : undefined}
+        max={type === 'number' ? '9999999999.99' : undefined}
         step={type === 'number' ? '0.01' : undefined}
         data-max-length={key === 'search' ? 100 : undefined}
-        onChange={(event) => setFilters({ ...filters, [key]: event.target.value })}
+        onChange={(event) => {
+          const nextFilters = { ...filters, [key]: event.target.value };
+
+          setFilters(nextFilters);
+
+          if (key === 'minBudget' || key === 'maxBudget') {
+            const maxInput = event.currentTarget.form?.querySelector('#filter-maxBudget');
+            const min = normalizeMoneyInput(nextFilters.minBudget);
+            const max = normalizeMoneyInput(nextFilters.maxBudget);
+
+            if (maxInput && (!min || !max || Number(min) <= Number(max))) {
+              clearControlError(maxInput);
+            }
+          }
+        }}
       />
     </div>
   );
@@ -869,9 +912,11 @@ export function ProjectEditorPage({ projectId, user }) {
               ? draft[key]
                 ? new Date(draft[key]).toISOString()
                 : null
-              : ['categoryId', 'budget'].includes(key)
-                ? draft[key] || null
-                : draft[key];
+              : key === 'budget'
+                ? normalizeMoneyInput(draft[key]) || null
+                : key === 'categoryId'
+                  ? draft[key] || null
+                  : draft[key];
         }
       }
 

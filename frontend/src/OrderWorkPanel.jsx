@@ -7,7 +7,12 @@ import { api } from './api.js';
 import { useRealtimeRefresh } from './realtime.js';
 import { uploadFile } from './files.js';
 import { FileLink } from './PortfolioPanel.jsx';
-import { markFormValidity, setControlError } from './formValidation.js';
+import {
+  markFormValidity,
+  setControlError,
+  clearControlError,
+  validateLinksInput,
+} from './formValidation.js';
 
 const formatDate = (value) =>
   value
@@ -263,6 +268,12 @@ export function OrderWorkPanel({
     try {
       const uploaded = await uploadFile(file);
 
+      const linksInput = document.getElementById('submission-links');
+
+      if (linksInput && !validateLinksInput(linksInput.value)) {
+        clearControlError(linksInput);
+      }
+
       setDraft((previous) =>
         previous ? { ...previous, files: [...previous.files, uploaded] } : previous,
       );
@@ -275,16 +286,32 @@ export function OrderWorkPanel({
 
   function submit(event) {
     event.preventDefault();
+
+    const form = event.currentTarget;
+    const linksInput = form.querySelector('#submission-links');
+    const parsedLinks = draft.links
+      .split('\n')
+      .map((value) => value.trim())
+      .filter(Boolean);
+    const linksIssue = validateLinksInput(draft.links);
+
+    if (linksInput) {
+      if (linksIssue || (!parsedLinks.length && !draft.files.length)) {
+        setControlError(
+          linksInput,
+          uiMessage(linksIssue ?? 'Добавьте хотя бы один файл или ссылку на результат'),
+        );
+        linksInput.focus({ preventScroll: false });
+
+        return;
+      }
+
+      clearControlError(linksInput);
+    }
+
     sendOrderCommand(
       'submissions',
-      {
-        comment: draft.comment,
-        links: draft.links
-          .split('\n')
-          .map((value) => value.trim())
-          .filter(Boolean),
-        fileIds: draft.files.map((file) => file.id),
-      },
+      { comment: draft.comment, links: parsedLinks, fileIds: draft.files.map((file) => file.id) },
       t('Новая версия передана заказчику на проверку.'),
       () => setDraft(null),
     );
@@ -417,7 +444,31 @@ export function OrderWorkPanel({
                 className="textarea-fixed"
                 rows={2}
                 value={draft.links}
-                onChange={(event) => setDraft({ ...draft, links: event.target.value })}
+                onChange={(event) => {
+                  const nextLinks = event.target.value;
+
+                  setDraft({ ...draft, links: nextLinks });
+
+                  if (event.currentTarget.dataset.invalid === 'true') {
+                    const issue = validateLinksInput(nextLinks);
+                    const hasAnyResult =
+                      nextLinks
+                        .split('\n')
+                        .map((value) => value.trim())
+                        .filter(Boolean).length > 0 || draft.files.length > 0;
+
+                    if (issue) {
+                      setControlError(event.currentTarget, uiMessage(issue));
+                    } else if (!hasAnyResult) {
+                      setControlError(
+                        event.currentTarget,
+                        uiMessage('Добавьте хотя бы один файл или ссылку на результат'),
+                      );
+                    } else {
+                      clearControlError(event.currentTarget);
+                    }
+                  }
+                }}
               />
               <small>{t('До 5 полных ссылок http:// или https://, каждая с новой строки.')}</small>
             </div>
@@ -616,7 +667,7 @@ export function OrderWorkPanel({
                                   event.preventDefault();
                                   sendOrderCommand(
                                     `submissions/${review.id}/${review.kind}`,
-                                    review.comment ? { comment: review.comment } : {},
+                                    review.comment.trim() ? { comment: review.comment } : {},
                                     review.kind === 'accept'
                                       ? t('Результат принят. Заказ и проект завершены.')
                                       : t('Замечания переданы исполнителю. Ожидаем новую версию.'),
@@ -881,7 +932,7 @@ export function OrderWorkPanel({
                                     event.preventDefault();
                                     sendOrderCommand(
                                       `deadline-requests/${deadlineDecision.id}/${deadlineDecision.kind}`,
-                                      deadlineDecision.reason
+                                      deadlineDecision.reason.trim()
                                         ? { reason: deadlineDecision.reason }
                                         : {},
                                       deadlineDecision.kind === 'approve'
