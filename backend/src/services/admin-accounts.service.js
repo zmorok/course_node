@@ -40,8 +40,8 @@ export function createAdminAccountsService({
     }
   }
 
-  // проверка смены роли с защитой последнего администратора и активных связей
-  async function canChangeRole(transactionRepository, target, next) {
+  // проверка смены роли с защитой последнего администратора, собственной роли и активных связей
+  async function canChangeRole(transactionRepository, actor, target, next) {
     if (target.role === next) {
       return;
     }
@@ -52,6 +52,10 @@ export function createAdminAccountsService({
         'LAST_ADMIN',
         'Нельзя удалить или понизить последнего администратора',
       );
+    }
+
+    if (actor.id === target.id) {
+      throw new AppError(409, 'SELF_ROLE_CHANGE_FORBIDDEN', 'Нельзя изменить собственную роль');
     }
 
     const isBlocked =
@@ -109,7 +113,7 @@ export function createAdminAccountsService({
 
       const result = await runAccountOperation(actor, id, async (transactionRepository, target) => {
         if (input.role) {
-          await canChangeRole(transactionRepository, target, input.role);
+          await canChangeRole(transactionRepository, actor, target, input.role);
         }
 
         const before = toUserDto(await transactionRepository.user(id));

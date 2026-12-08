@@ -1504,4 +1504,6 @@ Object.assign(english, {
   'Аккаунт уже заблокирован навсегда. Чтобы изменить блокировку, сначала снимите её.':
     'Account is already permanently blocked. Unblock it first to change the restriction.',
   Действует: 'Active',
+  'Изменить данные': 'Edit details',
+  'Нельзя изменить собственную роль': 'You cannot change your own role',
 });

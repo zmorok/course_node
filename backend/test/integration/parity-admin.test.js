@@ -127,13 +127,18 @@ test('самоудаление админа, повышение заблокир
     [admin1.id, admin2.id],
   ]);
 
-  // 2.1. Самоудаление при нескольких админах дает 409 SELF_DELETE_FORBIDDEN (а не 500 от CHECK-ограничения)
+  // 2.1. Самоудаление и смена собственной роли при нескольких админах дают 409 (а не 500 от CHECK-ограничения)
   assert.equal(
     expect(
       await app.api(admin1, `/admin/users/${admin1.id}`, 'DELETE', { reason: 'Самоудаление' }),
       409,
     ).error.code,
     'SELF_DELETE_FORBIDDEN',
+  );
+  assert.equal(
+    expect(await app.api(admin1, `/admin/users/${admin1.id}`, 'PATCH', { role: 'CLIENT' }), 409)
+      .error.code,
+    'SELF_ROLE_CHANGE_FORBIDDEN',
   );
 
   // 2.2. Заблокированного клиента нельзя повысить до ADMIN до снятия блокировки

@@ -36,6 +36,7 @@ export function AdminAccountEditor({
 }) {
   const Heading = user ? 'h2' : 'h1';
   const creating = !user;
+  const isSelf = !creating && Boolean(currentAdminId && user?.id === currentAdminId);
   const [open, setOpen] = useState(creating);
   const [draft, setDraft] = useState(() => buildDraft(user));
   const [busy, setBusy] = useState(false);
@@ -154,10 +155,10 @@ export function AdminAccountEditor({
               setOpen(true);
             }}
           >
-            {t('Изменить данные и роль')}
+            {isSelf ? t('Изменить данные') : t('Изменить данные и роль')}
           </button>
           {middleAction}
-          {(!currentAdminId || user.id !== currentAdminId) && (
+          {!isSelf && (
             <button className="secondary danger" onClick={() => setRemoving(true)}>
               {t('Удалить пользователя')}
             </button>
@@ -288,6 +289,7 @@ export function AdminAccountEditor({
                 <select
                   id="admin-edit-role"
                   name="role"
+                  disabled={isSelf}
                   value={draft.role}
                   aria-invalid={Boolean(fieldIssue('role'))}
                   onChange={(event) => {
@@ -303,6 +305,7 @@ export function AdminAccountEditor({
                     {t('Администратор')}
                   </option>
                 </select>
+                {isSelf && <small>{t('Нельзя изменить собственную роль')}</small>}
                 {!creating && user?.status === 'BLOCKED' && user?.role !== 'ADMIN' && (
                   <small>
                     {t('Сначала снимите блокировку, прежде чем назначить администратором')}
