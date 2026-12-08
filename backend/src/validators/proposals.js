@@ -40,6 +40,10 @@ const pageFields = {
 export const projectProposalQuery = object(pageFields, { field: 'query' });
 
 export const ownProposalQuery = object(
-  { ...pageFields, projectId: optional(uuid()) },
+  {
+    ...pageFields,
+    pageSize: optional(integer({ min: 1, max: 24, coerce: true }), 11),
+    projectId: optional(uuid()),
+  },
   { field: 'query' },
 );

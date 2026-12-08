@@ -39,6 +39,7 @@ export const ownReviewQuery = object(
     mode: optional(oneOf(['customer', 'freelancer']), 'customer'),
     direction: optional(oneOf(['received', 'written']), 'received'),
     ...pagination,
+    pageSize: optional(integer({ min: 1, max: 24, coerce: true }), 11),
   },
   { field: 'query' },
 );

@@ -342,11 +342,6 @@ function AdminList({ kind }) {
   const path = `/admin/${kind}`;
   const users = kind === 'users';
   const params = new URLSearchParams(getLocation().search);
-
-  if (!users && !params.has('pageSize')) {
-    params.set('pageSize', '24');
-  }
-
   const query = params.toString();
   const remote = useRemote(query ? `${path}?${query}` : path);
   const fields = users

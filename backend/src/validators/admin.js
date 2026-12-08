@@ -4,10 +4,10 @@ import { content } from './proposals.js';
 import { deadline } from './projects.js';
 import { ValidationError } from '../utils/app-error.js';
 
-const pages = {
+const pages = (pageSize) => ({
   page: optional(integer({ min: 1, max: 10000, coerce: true }), 1),
-  pageSize: optional(integer({ min: 1, max: 24, coerce: true }), 12),
-};
+  pageSize: optional(integer({ min: 1, max: 24, coerce: true }), pageSize),
+});
 
 const search = () => optional(text({ max: 100, pattern: /^[^\u0000-\u001f\u007f]*$/ }));
 
@@ -17,7 +17,7 @@ export const adminUserQuery = object(
     role: optional(oneOf(['CLIENT', 'ADMIN'])),
     status: optional(oneOf(['ACTIVE', 'BLOCKED'])),
     sort: optional(oneOf(['newest', 'name']), 'newest'),
-    ...pages,
+    ...pages(9),
   },
   { field: 'query' },
 );
@@ -39,7 +39,7 @@ const queue = object(
     createdFrom: optional(deadline),
     createdTo: optional(deadline),
     sort: optional(oneOf(['oldest', 'newest']), 'oldest'),
-    ...pages,
+    ...pages(14),
   },
   { field: 'query' },
 );

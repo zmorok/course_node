@@ -34,6 +34,7 @@ export const projectInvitationQuery = object(fields, { field: 'query' });
 export const ownInvitationQuery = object(
   {
     ...fields,
+    pageSize: optional(integer({ min: 1, max: 24, coerce: true }), 11),
     box: optional(oneOf(['incoming', 'sent']), 'incoming'),
     projectId: optional(uuid()),
   },

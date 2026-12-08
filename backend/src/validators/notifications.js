@@ -5,7 +5,7 @@ export const notificationQuery = object(
   {
     read: optional(oneOf(['all', 'unread', 'read']), 'all'),
     page: optional(integer({ min: 1, max: 10000, coerce: true }), 1),
-    pageSize: optional(integer({ min: 1, max: 24, coerce: true }), 12),
+    pageSize: optional(integer({ min: 1, max: 24, coerce: true }), 11),
   },
   { field: 'query' },
 );
