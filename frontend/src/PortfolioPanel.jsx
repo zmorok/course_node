@@ -821,88 +821,95 @@ export function PortfolioPanel({ userId, editable = false }) {
           )}
           {items.length > 0 && (
             <div className="portfolio-items">
-              {items.map((item) => (
-                <article className="portfolio-item" key={item.id}>
-                  {item.files.find((file) => file.mimeType.startsWith('image/')) && (
-                    <img
-                      className="portfolio-cover"
-                      src={`/api/files/${item.files.find((file) => file.mimeType.startsWith('image/')).id}`}
-                      alt=""
-                      loading="lazy"
-                    />
-                  )}
-                  <div className="portfolio-item-body">
-                    <h3>{item.title}</h3>
-                    <div className="portfolio-item-content">
-                      <p className="public-description">{item.description}</p>
-                      {item.experience && <p className="public-description">{item.experience}</p>}
-                      {(item.skills ?? []).length > 0 && (
-                        <div className="profile-tags">
-                          {(item.skills ?? []).map((skill) => (
-                            <span key={skill}>{skill}</span>
-                          ))}
-                        </div>
-                      )}
-                      {item.links.length > 0 && (
-                        <ul className="portfolio-links">
-                          {item.links.map((link, index) => (
-                            <li key={`${index}-${link}`}>
-                              <Link href={link} target="_blank" rel="noopener noreferrer">
-                                {link}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                      {item.files.length > 0 && (
-                        <div className="attachment-list">
-                          {item.files.map((file) => (
-                            <FileLink key={file.id} file={file} />
-                          ))}
+              {items.map((item) => {
+                const coverFile = item.files.find((file) => file.mimeType.startsWith('image/'));
+
+                return (
+                  <article
+                    className={`portfolio-item${coverFile ? ' portfolio-item-with-cover' : ''}`}
+                    key={item.id}
+                  >
+                    {coverFile && (
+                      <img
+                        className="portfolio-cover"
+                        src={`/api/files/${coverFile.id}`}
+                        alt=""
+                        loading="lazy"
+                      />
+                    )}
+                    <div className="portfolio-item-body">
+                      <h3>{item.title}</h3>
+                      <div className="portfolio-item-content">
+                        <p className="public-description">{item.description}</p>
+                        {item.experience && <p className="public-description">{item.experience}</p>}
+                        {(item.skills ?? []).length > 0 && (
+                          <div className="profile-tags">
+                            {(item.skills ?? []).map((skill) => (
+                              <span key={skill}>{skill}</span>
+                            ))}
+                          </div>
+                        )}
+                        {item.links.length > 0 && (
+                          <ul className="portfolio-links">
+                            {item.links.map((link, index) => (
+                              <li key={`${index}-${link}`}>
+                                <Link href={link} target="_blank" rel="noopener noreferrer">
+                                  {link}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {item.files.length > 0 && (
+                          <div className="attachment-list">
+                            {item.files.map((file) => (
+                              <FileLink key={file.id} file={file} />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      {editable && (
+                        <div className="portfolio-actions">
+                          <button
+                            className="text-button"
+                            disabled={locked || Boolean(draft)}
+                            onClick={() => edit(item)}
+                          >
+                            {t('Редактировать')}
+                          </button>
+                          {confirmId === item.id ? (
+                            <>
+                              <span>{t('Удалить работу и вложения?')}</span>
+                              <button
+                                className="text-button danger"
+                                disabled={locked}
+                                onClick={() => removeItem(item.id)}
+                              >
+                                {t('Да, удалить')}
+                              </button>
+                              <button
+                                className="text-button"
+                                disabled={locked}
+                                onClick={() => setConfirmId(null)}
+                              >
+                                {t('Отмена')}
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              className="text-button danger"
+                              disabled={locked || Boolean(draft)}
+                              onClick={() => setConfirmId(item.id)}
+                            >
+                              {t('Удалить работу')}
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
-                    {editable && (
-                      <div className="portfolio-actions">
-                        <button
-                          className="text-button"
-                          disabled={locked || Boolean(draft)}
-                          onClick={() => edit(item)}
-                        >
-                          {t('Редактировать')}
-                        </button>
-                        {confirmId === item.id ? (
-                          <>
-                            <span>{t('Удалить работу и вложения?')}</span>
-                            <button
-                              className="text-button danger"
-                              disabled={locked}
-                              onClick={() => removeItem(item.id)}
-                            >
-                              {t('Да, удалить')}
-                            </button>
-                            <button
-                              className="text-button"
-                              disabled={locked}
-                              onClick={() => setConfirmId(null)}
-                            >
-                              {t('Отмена')}
-                            </button>
-                          </>
-                        ) : (
-                          <button
-                            className="text-button danger"
-                            disabled={locked || Boolean(draft)}
-                            onClick={() => setConfirmId(item.id)}
-                          >
-                            {t('Удалить работу')}
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </article>
-              ))}
+                  </article>
+                );
+              })}
             </div>
           )}
           {!items.length && !draft && (

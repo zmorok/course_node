@@ -1520,8 +1520,7 @@ summary {
 
 .portfolio-items {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
+  grid-template-columns: 1fr;
   gap: 16px;
   margin-top: 16px;
 }
@@ -1533,6 +1532,14 @@ summary {
   border-radius: 12px;
 }
 
+.portfolio-item-with-cover {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  padding: 24px;
+}
+
 .portfolio-cover {
   width: 100%;
   height: auto;
@@ -1542,8 +1549,18 @@ summary {
   background: var(--wf-surface-subtle);
 }
 
+.portfolio-item-with-cover .portfolio-cover {
+  aspect-ratio: 4/3;
+  border-radius: 8px;
+}
+
 .portfolio-item-body {
   padding: 24px;
+}
+
+.portfolio-item-with-cover .portfolio-item-body {
+  padding: 0;
+  min-width: 0;
 }
 
 .portfolio-item-body h3 {
@@ -3231,10 +3248,6 @@ pre.audit-details {
     flex-direction: column;
   }
 
-  .portfolio-items {
-    grid-template-columns: 1fr;
-  }
-
   footer {
     width: calc(100% - 48px);
   }
@@ -3572,6 +3585,21 @@ pre.audit-details {
 
   .portfolio-item-body {
     padding: 16px;
+  }
+
+  .portfolio-item-with-cover {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .portfolio-item-with-cover .portfolio-cover {
+    aspect-ratio: 16/9;
+    max-height: 220px;
+  }
+
+  .portfolio-item-with-cover .portfolio-item-body {
+    padding: 0;
   }
 
   footer {

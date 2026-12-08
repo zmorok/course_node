@@ -83,13 +83,7 @@ export function AutoScrollList({ count, className, children }) {
 
   useEffect(() => {
     if (count > prevCountRef.current && listRef.current) {
-      const element = listRef.current;
-
-      if (typeof element.scrollTo === 'function') {
-        element.scrollTo({ top: element.scrollHeight, behavior: 'smooth' });
-      } else {
-        element.scrollTop = element.scrollHeight;
-      }
+      listRef.current.scrollTop = listRef.current.scrollHeight;
     }
 
     prevCountRef.current = count;
