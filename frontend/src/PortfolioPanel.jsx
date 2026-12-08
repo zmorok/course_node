@@ -820,7 +820,9 @@ export function PortfolioPanel({ userId, editable = false }) {
             </form>
           )}
           {items.length > 0 && (
-            <div className="portfolio-items">
+            <div
+              className={editable ? 'portfolio-items' : 'portfolio-items portfolio-items-scroll'}
+            >
               {items.map((item) => {
                 const coverFile = item.files.find((file) => file.mimeType.startsWith('image/'));
 

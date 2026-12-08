@@ -1525,6 +1525,12 @@ summary {
   margin-top: 16px;
 }
 
+.portfolio-items-scroll {
+  max-height: 640px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
 .portfolio-item {
   min-width: 0;
   overflow: hidden;
