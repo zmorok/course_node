@@ -1,10 +1,12 @@
 import { getLocation } from './navigation.js';
 import { Link } from './Navigation.jsx';
 import { uiMessage, t, locale } from './i18n.js';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ApiError, api } from './api.js';
 import { Icon } from './Icon.jsx';
-import { useRemote, RemoteState, Pages, ErrorMessage } from './Ui.jsx';
+import { useRemote, RemoteState, Pages, listPage, ErrorMessage } from './Ui.jsx';
+
+let pendingImportNotice = '';
 
 export const auditLabels = () => ({
   AUTH_REGISTERED: t('Регистрация'),
@@ -77,9 +79,13 @@ export const auditEntities = () => ({
   audit_archive: t('Архив аудита'),
 });
 
-export function ImportedAudit() {
+export function ImportedAudit({ search }) {
   const [page, setPage] = useState(1);
-  const remote = useRemote(`/admin/audit/imported?page=${page}`);
+  const path =
+    search !== undefined
+      ? `/admin/audit/imported?${search}`
+      : `/admin/audit/imported?page=${page}&pageSize=24`;
+  const remote = useRemote(path);
   const labels = auditLabels();
   const entities = auditEntities();
 
@@ -211,7 +217,7 @@ export function ImportedAudit() {
             {!remote.data.total && (
               <p className="portfolio-empty">{t('По выбранным фильтрам событий нет.')}</p>
             )}
-            <Pages data={remote.data} onPage={setPage} />
+            <Pages data={remote.data} onPage={search !== undefined ? listPage : setPage} />
           </>
         )}
       </RemoteState>
@@ -222,7 +228,11 @@ export function ImportedAudit() {
 export function AuditTransfer({ showArchive, onToggleArchive, onImported, compact = false }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState(() => pendingImportNotice);
+
+  useEffect(() => {
+    pendingImportNotice = '';
+  }, []);
   const [internalShow, setInternalShow] = useState(false);
   const [internalVersion, setInternalVersion] = useState(0);
   const managed = typeof onToggleArchive === 'function';
@@ -233,9 +243,12 @@ export function AuditTransfer({ showArchive, onToggleArchive, onImported, compac
     setError(null);
 
     try {
-      const blob = await api(`/admin/audit/export${getLocation().search}`, {
-        responseType: 'blob',
-      });
+      const params = new URLSearchParams(getLocation().search);
+
+      params.delete('archive');
+
+      const suffix = params.toString() ? `?${params}` : '';
+      const blob = await api(`/admin/audit/export${suffix}`, { responseType: 'blob' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
 
@@ -284,16 +297,17 @@ export function AuditTransfer({ showArchive, onToggleArchive, onImported, compac
 
       const result = await api('/admin/audit/import', { method: 'POST', body: form });
 
-      setNotice(
-        uiMessage('Импортировано: {0}. Повторных записей: {1}.', [
-          result.imported,
-          result.duplicates,
-        ]),
-      );
+      const noticeMessage = uiMessage('Импортировано: {0}. Повторных записей: {1}.', [
+        result.imported,
+        result.duplicates,
+      ]);
 
       if (managed) {
+        pendingImportNotice = noticeMessage;
+        setNotice(noticeMessage);
         onImported?.();
       } else {
+        setNotice(noticeMessage);
         setInternalVersion((value) => value + 1);
         setInternalShow(true);
       }
@@ -315,9 +329,11 @@ export function AuditTransfer({ showArchive, onToggleArchive, onImported, compac
         </p>
       )}
       <div className={compact ? 'admin-audit-transfer-actions' : 'proposal-actions'}>
-        <button disabled={busy} onClick={download}>
-          {t('Экспортировать JSON')}
-        </button>
+        {!show && (
+          <button disabled={busy} onClick={download}>
+            {t('Экспортировать JSON')}
+          </button>
+        )}
         <label className="upload-label">
           {t('Импортировать JSON')}
           <input type="file" accept=".json,application/json" disabled={busy} onChange={upload} />

@@ -169,11 +169,12 @@ function useCommand(onSaved) {
   return { run, busy, error, message, version };
 }
 
-export function FilterForm({ path, fields, advancedFields = [] }) {
+export function FilterForm({ path, fields, advancedFields = [], extraParams = null }) {
   const search = getLocation().search;
   const params = new URLSearchParams(search);
   const [expanded, setExpanded] = useState(false);
   const hasAdvancedActive = advancedFields.some(([key]) => Boolean(params.get(key)));
+  const resetHref = extraParams ? `${path}?${new URLSearchParams(extraParams)}` : path;
 
   function renderField([key, label, options, type, placeholder, emptyLabel]) {
     const value =
@@ -237,6 +238,10 @@ export function FilterForm({ path, fields, advancedFields = [] }) {
           query.set('sort', params.get('sort'));
         }
 
+        for (const [key, value] of Object.entries(extraParams ?? {})) {
+          query.set(key, value);
+        }
+
         navigate(`${path}?${query}`);
       }}
     >
@@ -264,7 +269,7 @@ export function FilterForm({ path, fields, advancedFields = [] }) {
           <button className="secondary">{t('Применить фильтры')}</button>
           <Link
             className="text-link filter-reset"
-            href={path}
+            href={resetHref}
             onClick={(event) => clearFormErrors(event.currentTarget.closest('form'))}
           >
             {t('Сбросить')}
