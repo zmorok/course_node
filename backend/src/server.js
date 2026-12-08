@@ -178,6 +178,7 @@ try {
   // сервис отзывов: оценки, редактирование и публичные рейтинги
   const reviewService = createReviewService({
     repository: createReviewRepository(prisma),
+    fileService,
     realtime: realtimeService,
     transaction: (operation) =>
       withTransaction(prisma, (client) => operation(createReviewRepository(client))),

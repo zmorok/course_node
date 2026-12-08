@@ -31,7 +31,12 @@ function toReviewDto(row, isPublic = false) {
   };
 }
 
-export function createReviewService({ repository, transaction, realtime = null }) {
+export function createReviewService({
+  repository,
+  transaction,
+  fileService = null,
+  realtime = null,
+}) {
   // замена изображений отзыва с проверкой владельца и очисткой старых вложений
   async function replaceReviewAttachments(transactionRepository, actor, id, ids = []) {
     const before = (await transactionRepository.find(id)).files ?? [];
@@ -142,6 +147,8 @@ export function createReviewService({ repository, transaction, realtime = null }
       },
     );
 
+    await fileService?.drainDeletes();
+
     realtime?.emitToUsers([result.author.id, result.recipient.id], 'data.changed', {
       scopes: ['reviews', 'orders'],
       orderId: result.order.id,
@@ -208,6 +215,8 @@ export function createReviewService({ repository, transaction, realtime = null }
       },
     );
 
+    await fileService?.drainDeletes();
+
     realtime?.emitToUsers([result.authorId, result.recipientId], 'data.changed', {
       scopes: ['reviews', 'orders'],
       orderId: result.orderId,
@@ -258,6 +267,8 @@ export function createReviewService({ repository, transaction, realtime = null }
           return toReviewDto(await transactionRepository.find(id));
         },
       );
+
+      await fileService?.drainDeletes();
 
       realtime?.emitToUsers([result.author.id, result.recipient.id], 'data.changed', {
         scopes: ['reviews', 'orders'],

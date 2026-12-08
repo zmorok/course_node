@@ -68,6 +68,8 @@ test('проверка файлов отклоняет подмену MIME, ис
   for (const input of [
     { originalname: 'x.png', mimetype: 'image/png', buffer: Buffer.from('<html>fake</html>') },
     { originalname: '../x.txt', mimetype: 'text/plain', buffer: Buffer.from('text') },
+    { originalname: '..', mimetype: 'text/plain', buffer: Buffer.from('text') },
+    { originalname: '.', mimetype: 'text/plain', buffer: Buffer.from('text') },
     { originalname: 'C:\\x.txt', mimetype: 'text/plain', buffer: Buffer.from('text') },
     { originalname: 'x.svg', mimetype: 'image/svg+xml', buffer: Buffer.from('<svg/>') },
     { originalname: 'x.txt', mimetype: 'text/plain', buffer: Buffer.from([0xff, 0, 0]) },
@@ -78,13 +80,24 @@ test('проверка файлов отклоняет подмену MIME, ис
   }
 
   const result = await inspectFile({
-    originalname: 'Описание.txt',
+    originalname: 'Описание...финал.txt',
     mimetype: 'text/plain',
     buffer: Buffer.from('Описание\nпроекта'),
   });
 
   assert.equal(result.mimeType, 'text/plain');
   assert.match(result.sha256, /^[a-f0-9]{64}$/);
+
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+    'base64',
+  );
+
+  assert.equal(
+    (await inspectFile({ originalname: 'макет..v2.png', mimetype: 'image/png', buffer: png }))
+      .mimeType,
+    'image/png',
+  );
 });
 test('локальное хранилище запрещает выход за пределы каталога и симлинки, не перезаписывает файлы и удаляет идемпотентно', async (context) => {
   const root = await mkdtemp(join(tmpdir(), 'workify-storage-'));

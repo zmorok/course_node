@@ -59,7 +59,8 @@ export function validateFileHeader(file) {
     !name.trim() ||
     name.length > 255 ||
     /[/\\\u0000-\u001f\u007f]/.test(name) ||
-    name.includes('..')
+    name.trim() === '.' ||
+    name.trim() === '..'
   ) {
     throw new AppError(422, 'INVALID_FILE_NAME', 'Недопустимое имя файла');
   }

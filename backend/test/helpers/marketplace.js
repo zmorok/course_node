@@ -171,6 +171,7 @@ export async function marketplace(
 
   const reviewService = createReviewService({
     repository: createReviewRepository(prisma),
+    fileService,
     transaction: (op) =>
       withTransaction(prisma, (c) => {
         const repo = createReviewRepository(c);

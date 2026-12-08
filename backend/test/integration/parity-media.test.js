@@ -82,6 +82,11 @@ test('изображения отзыва публикуются только в
 
   assert.deepEqual(updated.files, []);
   assert.equal((await app.request(`/api/files/${uploaded.id}`)).response.status, 404);
+  assert.equal(
+    (await pool.query('SELECT count(*) FROM workify.stored_files WHERE id=$1', [uploaded.id]))
+      .rows[0].count,
+    '0',
+  );
 
   const reuploaded = await app.upload(a, png, 'next.png', 'image/png');
 
@@ -96,5 +101,10 @@ test('изображения отзыва публикуются только в
   assert.equal((await app.request(`/api/files/${reuploaded.id}`)).response.status, 200);
   expect(await app.api(a, `/reviews/${review.id}`, 'DELETE'), 200);
   assert.equal((await app.request(`/api/files/${reuploaded.id}`)).response.status, 404);
+  assert.equal(
+    (await pool.query('SELECT count(*) FROM workify.stored_files WHERE id=$1', [reuploaded.id]))
+      .rows[0].count,
+    '0',
+  );
   expect(await app.api(a, `/reviews/${review.id}/restore`, 'POST', {}), 404);
 });
