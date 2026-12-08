@@ -3,7 +3,7 @@ import { Link } from './Navigation.jsx';
 import { uiMessage, t, locale } from './i18n.js';
 import { Icon } from './Icon.jsx';
 import { StatusBadge } from './Ui.jsx';
-import { Pagination, ErrorMessage, CharCounter, AutoScrollList } from './Ui.jsx';
+import { Pagination, ErrorMessage, CharCounter, AutoScrollList, usePendingUploads } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
 import { useRealtimeRefresh } from './realtime.js';
@@ -33,6 +33,7 @@ function ComplaintActions({ complaint, onSaved }) {
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState(null);
   const [error, setError] = useState(null);
+  const pendingUploads = usePendingUploads();
 
   if (!complaint.canEdit) {
     return null;
@@ -55,6 +56,7 @@ function ComplaintActions({ complaint, onSaved }) {
           fileIds: draft.files.map((file) => file.id),
         },
       });
+      pendingUploads.commit();
       setDraft(null);
       setBusy(false);
       await onSaved();
@@ -98,6 +100,7 @@ function ComplaintActions({ complaint, onSaved }) {
     try {
       const saved = await uploadFile(file);
 
+      pendingUploads.track(saved.id);
       setDraft((previous) => ({ ...previous, files: [...previous.files, saved] }));
     } catch (problem) {
       setUploadError(problem);
@@ -114,6 +117,7 @@ function ComplaintActions({ complaint, onSaved }) {
           <button
             className="secondary"
             onClick={() => {
+              pendingUploads.discard();
               setUploadError(null);
               setDraft({ ...complaint, files: [...complaint.files] });
             }}
@@ -187,6 +191,7 @@ function ComplaintActions({ complaint, onSaved }) {
                       className="text-button danger"
                       onClick={() => {
                         setUploadError(null);
+                        pendingUploads.remove(file.id);
                         setDraft({
                           ...draft,
                           files: draft.files.filter((item) => item.id !== file.id),
@@ -216,6 +221,7 @@ function ComplaintActions({ complaint, onSaved }) {
                 type="button"
                 className="secondary"
                 onClick={() => {
+                  pendingUploads.discard();
                   setDraft(null);
                   setError(null);
                   setUploadError(null);
@@ -345,6 +351,7 @@ export function OrderComplaint({ order }) {
   const [uploadError, setUploadError] = useState(null);
   const [error, setError] = useState(null);
   const [message, setMessage] = useState('');
+  const pendingUploads = usePendingUploads();
 
   useEffect(() => {
     let active = true;
@@ -357,6 +364,7 @@ export function OrderComplaint({ order }) {
           setData(value);
 
           if (value.complaint) {
+            pendingUploads.discard();
             setDraft(null);
           }
         }
@@ -375,7 +383,7 @@ export function OrderComplaint({ order }) {
     return () => {
       active = false;
     };
-  }, [path, order.status, attempt]);
+  }, [path, order.status, attempt, pendingUploads]);
 
   useRealtimeRefresh(
     ['complaints', 'orders'],
@@ -385,6 +393,7 @@ export function OrderComplaint({ order }) {
           setData(value);
 
           if (value.complaint) {
+            pendingUploads.discard();
             setDraft(null);
           }
         })
@@ -394,6 +403,7 @@ export function OrderComplaint({ order }) {
   );
 
   async function open() {
+    pendingUploads.discard();
     setDraft({ reason: '', description: '', files: [] });
     setError(null);
     setUploadError(null);
@@ -422,6 +432,7 @@ export function OrderComplaint({ order }) {
     try {
       const saved = await uploadFile(file);
 
+      pendingUploads.track(saved.id);
       setDraft((value) => (value ? { ...value, files: [...value.files, saved] } : value));
     } catch (problem) {
       setUploadError(problem);
@@ -447,6 +458,7 @@ export function OrderComplaint({ order }) {
         },
       });
 
+      pendingUploads.commit();
       setData({ ...data, complaint: result.complaint, canComplain: false });
       setDraft(null);
       setMessage(uiMessage('Жалоба подана. Статус доступен в разделе "Жалобы".'));
@@ -554,6 +566,7 @@ export function OrderComplaint({ order }) {
                       className="text-button"
                       onClick={() => {
                         setUploadError(null);
+                        pendingUploads.remove(file.id);
                         setDraft({
                           ...draft,
                           files: draft.files.filter((value) => value.id !== file.id),
@@ -602,6 +615,7 @@ export function OrderComplaint({ order }) {
                 type="button"
                 className="secondary"
                 onClick={() => {
+                  pendingUploads.discard();
                   setDraft(null);
                   setError(null);
                   setUploadError(null);

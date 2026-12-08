@@ -41,6 +41,14 @@ export async function uploadFile(file) {
   return (await api('/files', { method: 'POST', body })).file;
 }
 
+export function deleteUnusedFile(id) {
+  if (!id) {
+    return Promise.resolve();
+  }
+
+  return api(`/files/${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {});
+}
+
 export async function uploadImage(file) {
   if (file && file.size > MAX_FILE_BYTES) {
     throw new ApiError(413, {

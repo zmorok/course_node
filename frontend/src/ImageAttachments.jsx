@@ -4,7 +4,14 @@ import { IMAGE_ACCEPT, uploadImage } from './files.js';
 import { FileLink } from './PortfolioPanel.jsx';
 import { ErrorMessage, AutoScrollList } from './Ui.jsx';
 
-export function ImageAttachments({ files = [], onChange, disabled = false, onBusy = () => {} }) {
+export function ImageAttachments({
+  files = [],
+  onChange,
+  disabled = false,
+  onBusy = () => {},
+  onUploaded = () => {},
+  onRemoved = () => {},
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
@@ -24,6 +31,7 @@ export function ImageAttachments({ files = [], onChange, disabled = false, onBus
     try {
       const saved = await uploadImage(file);
 
+      onUploaded(saved);
       onChange([...files, saved]);
     } catch (problem) {
       setError(problem);
@@ -48,7 +56,10 @@ export function ImageAttachments({ files = [], onChange, disabled = false, onBus
                 className="text-button"
                 type="button"
                 disabled={busy || disabled}
-                onClick={() => onChange(files.filter((item) => item.id !== file.id))}
+                onClick={() => {
+                  onRemoved(file);
+                  onChange(files.filter((item) => item.id !== file.id));
+                }}
               >
                 {t('Убрать изображение')}
               </button>

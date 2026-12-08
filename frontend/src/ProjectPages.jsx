@@ -1,7 +1,14 @@
 import { navigate, getLocation } from './navigation.js';
 import { Link } from './Navigation.jsx';
 import { uiMessage, t, locale, formatByn } from './i18n.js';
-import { Pagination, ErrorMessage, StatusBadge, CharCounter, AutoScrollList } from './Ui.jsx';
+import {
+  Pagination,
+  ErrorMessage,
+  StatusBadge,
+  CharCounter,
+  AutoScrollList,
+  usePendingUploads,
+} from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
 import { useRealtimeRefresh } from './realtime.js';
@@ -807,6 +814,7 @@ export function ProjectEditorPage({ projectId, user }) {
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState(null);
+  const pendingUploads = usePendingUploads();
 
   useEffect(() => {
     if (user.role !== 'CLIENT') {
@@ -941,6 +949,7 @@ export function ProjectEditorPage({ projectId, user }) {
         body,
       });
 
+      pendingUploads.commit();
       navigate(`/projects/${result.project.id}`);
     } catch (problem) {
       setError(problem);
@@ -964,6 +973,7 @@ export function ProjectEditorPage({ projectId, user }) {
     try {
       const uploaded = await uploadFile(file);
 
+      pendingUploads.track(uploaded.id);
       setDraft((previous) => ({ ...previous, files: [...previous.files, uploaded] }));
 
       const result = await api('/files');
@@ -1116,6 +1126,7 @@ export function ProjectEditorPage({ projectId, user }) {
                             className="text-button danger"
                             onClick={() => {
                               setUploadError(null);
+                              pendingUploads.remove(file.id);
                               setDraft({
                                 ...draft,
                                 files: draft.files.filter((value) => value.id !== file.id),

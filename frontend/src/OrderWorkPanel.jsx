@@ -6,6 +6,7 @@ import {
   ErrorMessage,
   CharCounter,
   AutoScrollList,
+  usePendingUploads,
 } from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
@@ -88,6 +89,7 @@ export function OrderWorkPanel({
   const [error, setError] = useState(null);
   const [errorArea, setErrorArea] = useState(null);
   const [needsRefresh, setNeedsRefresh] = useState(false);
+  const pendingUploads = usePendingUploads();
 
   useEffect(() => {
     let mounted = true;
@@ -152,9 +154,10 @@ export function OrderWorkPanel({
   }, [order.pendingDeadlineRequest?.id, order.status]);
   useEffect(() => {
     if (!order.permissions.submit) {
+      pendingUploads.discard();
       setDraft(null);
     }
-  }, [order.permissions.submit]);
+  }, [order.permissions.submit, pendingUploads]);
   useEffect(() => {
     if (!order.permissions.requestDeadline) {
       setDeadlineDraft(null);
@@ -274,6 +277,7 @@ export function OrderWorkPanel({
     try {
       const uploaded = await uploadFile(file);
 
+      pendingUploads.track(uploaded.id);
       const linksInput = document.getElementById('submission-links');
 
       if (linksInput && !validateLinksInput(linksInput.value)) {
@@ -320,7 +324,10 @@ export function OrderWorkPanel({
       'submissions',
       { comment: draft.comment, links: parsedLinks, fileIds: draft.files.map((file) => file.id) },
       t('Новая версия передана заказчику на проверку.'),
-      () => setDraft(null),
+      () => {
+        pendingUploads.commit();
+        setDraft(null);
+      },
     );
   }
 
@@ -493,6 +500,7 @@ export function OrderWorkPanel({
                       className="text-button"
                       onClick={() => {
                         setUploadError(null);
+                        pendingUploads.remove(file.id);
                         setDraft({
                           ...draft,
                           files: draft.files.filter((value) => value.id !== file.id),
@@ -543,6 +551,7 @@ export function OrderWorkPanel({
                 type="button"
                 className="secondary"
                 onClick={() => {
+                  pendingUploads.discard();
                   setDraft(null);
                   setError(null);
                   setUploadError(null);

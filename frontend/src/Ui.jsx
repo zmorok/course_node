@@ -4,6 +4,7 @@ import { t, locale } from './i18n.js';
 import { Icon } from './Icon.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
+import { deleteUnusedFile } from './files.js';
 import { useRealtimeRefresh } from './realtime.js';
 
 export function ErrorMessage({ error, autoHideMs = 6000, dismissible = true, onDismiss }) {
@@ -94,6 +95,42 @@ export function AutoScrollList({ count, className, children }) {
       {children}
     </div>
   );
+}
+
+export function usePendingUploads() {
+  const idsRef = useRef(new Set());
+  const actionsRef = useRef(null);
+
+  if (!actionsRef.current) {
+    actionsRef.current = {
+      track(id) {
+        if (id) {
+          idsRef.current.add(id);
+        }
+      },
+      remove(id) {
+        if (id && idsRef.current.delete(id)) {
+          deleteUnusedFile(id);
+        }
+      },
+      commit() {
+        idsRef.current.clear();
+      },
+      discard() {
+        const ids = [...idsRef.current];
+
+        idsRef.current.clear();
+
+        for (const id of ids) {
+          deleteUnusedFile(id);
+        }
+      },
+    };
+  }
+
+  useEffect(() => () => actionsRef.current.discard(), []);
+
+  return actionsRef.current;
 }
 
 export function Pagination({

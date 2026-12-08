@@ -1,6 +1,6 @@
 import { Link } from './Navigation.jsx';
 import { uiMessage, t, locale } from './i18n.js';
-import { ErrorMessage, CharCounter, AutoScrollList } from './Ui.jsx';
+import { ErrorMessage, CharCounter, AutoScrollList, usePendingUploads } from './Ui.jsx';
 import { Icon } from './Icon.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
@@ -391,6 +391,7 @@ export function PortfolioPanel({ userId, editable = false }) {
   const [confirmId, setConfirmId] = useState(null);
   const [confirmSave, setConfirmSave] = useState(false);
   const [confirmFileId, setConfirmFileId] = useState(null);
+  const pendingUploads = usePendingUploads();
   const path = editable ? '/me/portfolio' : `/users/${encodeURIComponent(userId)}/portfolio`;
 
   async function files() {
@@ -441,6 +442,7 @@ export function PortfolioPanel({ userId, editable = false }) {
   );
 
   function edit(item) {
+    pendingUploads.discard();
     setDraft({ ...item, files: [...item.files] });
     setLinks(item.links.join('\n'));
     setError(null);
@@ -476,6 +478,7 @@ export function PortfolioPanel({ userId, editable = false }) {
           ? previous.map((value) => (value.id === item.id ? item : value))
           : [item, ...previous],
       );
+      pendingUploads.commit();
       setDraft(null);
       setUploadError(null);
       setMessage(uiMessage('Работа сохранена'));
@@ -545,6 +548,7 @@ export function PortfolioPanel({ userId, editable = false }) {
     try {
       const saved = await upload(file);
 
+      pendingUploads.track(saved.id);
       setDraft((previous) => ({ ...previous, files: [...previous.files, saved] }));
       await files();
     } catch (problem) {
@@ -729,6 +733,7 @@ export function PortfolioPanel({ userId, editable = false }) {
                             className="text-button danger"
                             onClick={() => {
                               setUploadError(null);
+                              pendingUploads.remove(file.id);
                               setDraft({
                                 ...draft,
                                 files: draft.files.filter((value) => value.id !== file.id),
@@ -806,6 +811,7 @@ export function PortfolioPanel({ userId, editable = false }) {
                       type="button"
                       className="secondary"
                       onClick={() => {
+                        pendingUploads.discard();
                         setDraft(null);
                         setConfirmSave(false);
                         setError(null);

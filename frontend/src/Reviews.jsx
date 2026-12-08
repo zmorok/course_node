@@ -2,7 +2,12 @@ import { getLocation } from './navigation.js';
 import { Link } from './Navigation.jsx';
 import { uiMessage, t, locale } from './i18n.js';
 import { Icon } from './Icon.jsx';
-import { Pagination as CommonPagination, ErrorMessage, CharCounter } from './Ui.jsx';
+import {
+  Pagination as CommonPagination,
+  ErrorMessage,
+  CharCounter,
+  usePendingUploads,
+} from './Ui.jsx';
 import React, { useEffect, useState } from 'react';
 import { api } from './api.js';
 import { useRealtimeRefresh } from './realtime.js';
@@ -163,6 +168,7 @@ export function OrderReviews({ order }) {
   const [error, setError] = useState(null);
   const [message, setMessage] = useState('');
   const [needsRefresh, setNeedsRefresh] = useState(false);
+  const pendingUploads = usePendingUploads();
 
   useEffect(() => {
     let active = true;
@@ -227,6 +233,11 @@ export function OrderReviews({ order }) {
     try {
       await api(url, { method, body });
       saved = true;
+      if (method !== 'DELETE') {
+        pendingUploads.commit();
+      } else {
+        pendingUploads.discard();
+      }
       setDraft(null);
       setConfirmDelete(false);
       setData(await api(path));
@@ -411,6 +422,8 @@ export function OrderReviews({ order }) {
                 <ImageAttachments
                   files={draft.files}
                   onChange={(files) => setDraft({ ...draft, files })}
+                  onUploaded={(file) => pendingUploads.track(file.id)}
+                  onRemoved={(file) => pendingUploads.remove(file.id)}
                   disabled={busy}
                   onBusy={setUploading}
                 />
@@ -426,6 +439,7 @@ export function OrderReviews({ order }) {
                     type="button"
                     className="secondary"
                     onClick={() => {
+                      pendingUploads.discard();
                       setDraft(null);
                       setError(null);
                     }}
